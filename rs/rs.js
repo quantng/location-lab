@@ -489,7 +489,7 @@ function drawClsButtons() { $('#cs-c').innerHTML = CS.cls.map(([n, col], i) => `
 function drawClsPts() { map.getSource('pts').setData(FC(CS.pts.map(p => ({ type: 'Feature', properties: { col: CS.cls[p.c][1], n: '' }, geometry: { type: 'Point', coordinates: p.ll } })))); clsCount(); }
 function clsCount() { if (CS.map) return; const n = CS.cls.map((_, i) => CS.pts.filter(p => p.c === i).length); $('#cs-out').innerHTML = `Examples: ${CS.cls.map(([nm, col], i) => `<span style="color:${col};font-weight:700">${nm.split(' (')[0]}</span> ${n[i]}`).join(' · ')}. ${n.filter(x => x >= 3).length < 2 ? 'Add at least 3 examples for two or more classes.' : 'Press Train and classify when ready.'}`; }
 function addTrain(ll) { CS.pts.push({ ll, c: CS.c }); CS.map = null; drawClsPts(); }
-TABFN.cls = () => guard(async () => { drawClsButtons(); drawClsPts(); const bg = $('#cs-bg .on').dataset.b; aerial(bg === 'hr'); if (!isS2Main()) setTiles('main', await s2URL(s2.tc())); if (CS.canvas) { setImage('img', CS.canvas, CS.R.g, +$('#cs-a').value / 100); clsLegend(); } }, '#cs-out');
+TABFN.cls = () => guard(async () => { drawClsButtons(); drawClsPts(); const bg = $('#cs-bg .on').dataset.b; aerial(bg === 'hr'); if (!isS2Main()) setTiles('main', await s2URL(s2.tc())); if (CS.canvas) { setImage('img', CS.canvas, CS.R.g, +$('#cs-a').value / 100); clsLegend(); } else setImage('img', null); }, '#cs-out');
 function seasons() { const y = +(S.d1 || '').slice(0, 4) || LASTFULL; const yy = Math.min(y, LASTFULL); return { dry: [`${yy}-02-01`, `${yy}-04-30`], wet: [`${yy - 1}-10-01`, `${yy - 1}-12-15`] }; }
 async function featureStack(g, prog, useS1) {
   const { dry, wet } = seasons(), cl = Math.max(S.cloud, 30), L = [];
@@ -573,7 +573,7 @@ const EUSTEPS = [
   ['Export maps and numbers for XYZ Paper Co.', 'Export', () => show('exp')]];
 function setDates([a, b]) { $('#d0').value = a; $('#d1').value = b; readForm(); }
 function segOn(sel, v) { $$(sel + ' button').forEach(b => b.classList.toggle('on', Object.values(b.dataset)[0] === v)); }
-TABFN.eu = () => { drawRings(); if (!isTCmos()) guard(async () => setTiles('main', await s2URL(s2.tc())), '#eu-out'); if (S.euCanvas) { setImage('img', S.euCanvas, S.euR.g, 0.9); euLegend(); } else $('#eu-out').innerHTML = `The mill: <b>${EU.name}</b> (${EU.lat.toFixed(3)}, ${EU.lon.toFixed(3)}). ${EU.note}`; };
+TABFN.eu = () => { drawRings(); if (!isTCmos()) guard(async () => setTiles('main', await s2URL(s2.tc())), '#eu-out'); if (S.euCanvas) { setImage('img', S.euCanvas, S.euR.g, 0.9); euLegend(); } else { setImage('img', null); $('#eu-out').innerHTML = `The mill: <b>${EU.name}</b> (${EU.lat.toFixed(3)}, ${EU.lon.toFixed(3)}). ${EU.note}`; } };
 function euLegend() { legend(`<b>Evergreen tree cover (candidate eucalyptus)</b>${sw('#ff00aa', 'Green in the dry season and after the monsoon')}<div class="ga-small">background: dry-season true colour · dashed: distance rings from the mill</div>`); }
 async function runEU() {
   show('eu'); const t1 = +$('#eu-t1').value, t2 = +$('#eu-t2').value, { dry, wet } = seasons(), g = tooBig(planGrid(S.bbox, 16, 13));
