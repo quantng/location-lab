@@ -82,6 +82,7 @@ function setTiles(slot, url, opts = {}) {
   map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': opts.opacity ?? 1, 'raster-fade-duration': opts.fade ?? 200 } }, opts.before || beforeId(slot));
 }
 const ORDER = ['main', 'img', 'over'];
+const isTCmos = () => (S.main || '').includes('color_formula') && (S.main || '').includes('/mosaic/');
 const isS2Main = () => map.getLayer('r-main') && (S.main || '').includes('sentinel-2');
 function beforeId(slot) { const i = ORDER.indexOf(slot); for (const s of ORDER.slice(i + 1)) if (map.getLayer('r-' + s)) return 'r-' + s; return map.getLayer('hr') && map.getLayoutProperty('hr', 'visibility') === 'visible' && slot !== 'over' && slot !== 'img' ? 'hr' : 'foot-fill'; }
 function setImage(slot, canvas, grid, opacity = 0.85) {
@@ -311,7 +312,7 @@ function drawSpectra() {
   g.font = '15px Segoe UI, Arial'; g.fillStyle = '#4a5568'; g.textAlign = 'right';
   for (let k = 0; k <= 4; k++) { const v = mx * k / 4; g.strokeStyle = '#e5e5e5'; g.beginPath(); g.moveTo(P.l, Y(v)); g.lineTo(W - P.r, Y(v)); g.stroke(); g.fillText(v.toFixed(2), P.l - 6, Y(v) + 5); }
   [[400, 700, 'visible', '#f4f0ff'], [700, 1300, 'near-infrared', '#fff4f0'], [1300, 2300, 'short-wave infrared', '#f4f8ff']].forEach(([a, b, n, col]) => { g.fillStyle = col; g.fillRect(X(a), P.t, X(b) - X(a), H - P.t - P.b); g.fillStyle = '#4a5568'; g.textAlign = 'center'; g.fillText(n, (X(a) + X(b)) / 2, P.t + 16); });
-  g.textAlign = 'center'; [['B02', 'Blue'], ['B04', 'Red'], ['B06', 'Red edge'], ['B08', 'NIR'], ['B11', 'SWIR 1'], ['B12', 'SWIR 2']].forEach(([k, nm]) => { const b = BANDS.find(x => x[0] === k); g.fillStyle = '#14213d'; g.fillText(nm, X(b[2]), H - P.b + 20); g.strokeStyle = '#999'; g.beginPath(); g.moveTo(X(b[2]), H - P.b); g.lineTo(X(b[2]), H - P.b + 5); g.stroke(); });
+  g.textAlign = 'center'; [['B02', 'Blue'], ['B04', 'Red'], ['B08', 'NIR'], ['B11', 'SWIR 1'], ['B12', 'SWIR 2']].forEach(([k, nm]) => { const b = BANDS.find(x => x[0] === k); g.fillStyle = '#14213d'; g.fillText(nm, X(b[2]), H - P.b + 20); g.strokeStyle = '#999'; g.beginPath(); g.moveTo(X(b[2]), H - P.b); g.lineTo(X(b[2]), H - P.b + 5); g.stroke(); });
   g.fillText('Wavelength: 400 to 2,300 nanometres', (P.l + W - P.r) / 2, H - 12);
   g.save(); g.translate(18, (P.t + H - P.b) / 2); g.rotate(-Math.PI / 2); g.fillText('Reflectance (share of light)', 0, 0); g.restore();
   BD.spectra.forEach((s, i) => { g.strokeStyle = SPC[i]; g.fillStyle = SPC[i]; g.lineWidth = 3; g.beginPath(); let on = false; BANDS.forEach((b, j) => { const v = s.refl[j]; if (v == null || ['B01', 'B09'].includes(b[0])) return; on ? g.lineTo(X(b[2]), Y(v)) : g.moveTo(X(b[2]), Y(v)); on = true; }); g.stroke(); BANDS.forEach((b, j) => { const v = s.refl[j]; if (v == null || ['B01', 'B09'].includes(b[0])) return; g.beginPath(); g.arc(X(b[2]), Y(v), 4, 0, 7); g.fill(); }); g.textAlign = 'left'; g.font = 'bold 15px Segoe UI, Arial'; g.fillText('Pixel ' + (i + 1), W - P.r - 90, P.t + 40 + i * 20); g.font = '15px Segoe UI, Arial'; });
@@ -572,7 +573,7 @@ const EUSTEPS = [
   ['Export maps and numbers for XYZ Paper Co.', 'Export', () => show('exp')]];
 function setDates([a, b]) { $('#d0').value = a; $('#d1').value = b; readForm(); }
 function segOn(sel, v) { $$(sel + ' button').forEach(b => b.classList.toggle('on', Object.values(b.dataset)[0] === v)); }
-TABFN.eu = () => { drawRings(); if (!(S.main || '').includes('color_formula')) guard(async () => setTiles('main', await s2URL(s2.tc())), '#eu-out'); if (S.euCanvas) { setImage('img', S.euCanvas, S.euR.g, 0.9); euLegend(); } else $('#eu-out').innerHTML = `The mill: <b>${EU.name}</b> (${EU.lat.toFixed(3)}, ${EU.lon.toFixed(3)}). ${EU.note}`; };
+TABFN.eu = () => { drawRings(); if (!isTCmos()) guard(async () => setTiles('main', await s2URL(s2.tc())), '#eu-out'); if (S.euCanvas) { setImage('img', S.euCanvas, S.euR.g, 0.9); euLegend(); } else $('#eu-out').innerHTML = `The mill: <b>${EU.name}</b> (${EU.lat.toFixed(3)}, ${EU.lon.toFixed(3)}). ${EU.note}`; };
 function euLegend() { legend(`<b>Evergreen tree cover (candidate eucalyptus)</b>${sw('#ff00aa', 'Green in the dry season and after the monsoon')}<div class="ga-small">background: dry-season true colour · dashed: distance rings from the mill</div>`); }
 async function runEU() {
   show('eu'); const t1 = +$('#eu-t1').value, t2 = +$('#eu-t2').value, { dry, wet } = seasons(), g = tooBig(planGrid(S.bbox, 16, 13));
@@ -583,7 +584,7 @@ async function runEU() {
   for (let i = 0; i < N; i++) { if (!A.ok[i] || !B.ok[i]) continue; ok[i] = 1; tot++; const e = A.ch[0][i] >= t1 && B.ch[0][i] >= t2 ? 2 : B.ch[0][i] >= t2 ? 1 : 0; cls[i] = e; if (e === 2) ev++;
     if (e === 2) { const [lo, la] = pixLL(g, i), dk = Math.hypot((lo - EU.lon) * 111.32 * Math.cos(EU.lat * Math.PI / 180), (la - EU.lat) * 110.57); const j = rk.findIndex(r => dk <= r); if (j >= 0) area[j][0]++; } }
   const R = { g, ch: [cls], ok }; S.euR = R; S.euCanvas = paintGrid(R, i => cls[i] === 2 ? [255, 0, 170, 255] : null); S.last = { R, name: `evergreen_screen_${dry[0].slice(0, 4)}`, band: 0, int: true };
-  if (!(S.main || '').includes('color_formula')) setTiles('main', await s2URL(s2.tc(), { d0: dry[0], d1: dry[1], cloud: 30 }));
+  if (!isTCmos()) setTiles('main', await s2URL(s2.tc(), { d0: dry[0], d1: dry[1], cloud: 30 }));
   setImage('img', S.euCanvas, g, 0.9); drawRings(); euLegend();
   const bx = S.bbox, kx = 111.32 * Math.cos(EU.lat * Math.PI / 180), maxR = Math.min((EU.lon - bx[0]) * kx, (bx[2] - EU.lon) * kx, (EU.lat - bx[1]) * 110.57, (bx[3] - EU.lat) * 110.57);
   let cum = 0; const rows = rk.map((r, j) => { cum += area[j][0]; return `<tr><td>within ${r} km${r > maxR + 0.5 ? ' <span class="ga-small">(only the part inside your box)</span>' : ''}</td><td class="n">${fmtHa(cum * ha)}</td></tr>`; }).join('');
