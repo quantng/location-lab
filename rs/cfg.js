@@ -1,6 +1,6 @@
 // Location Lab · Remote sensing — data settings (tested endpoints; see the deck for sources).
 const enc = o => encodeURIComponent(JSON.stringify(o));
-const EU = { lat: 21.1667, lon: 73.5667, name: 'XYZ Paper Co. mill, Songadh', note: 'Pulp and paper mill near Songadh, Tapi district, Gujarat. Much of its wood comes from eucalyptus grown by farmers around it.' };
+const EU = { lat: 21.2075, lon: 73.5770, name: 'XYZ Paper Co. mill, Songadh', note: 'Pulp and paper mill near Songadh, Tapi district, Gujarat. Much of its wood comes from eucalyptus grown by farmers around it.' };
 const dx = 25 / (111.32 * Math.cos(EU.lat * Math.PI / 180)), dy = 25 / 110.57;
 export const CFG = {
   firstYear: 2017,
