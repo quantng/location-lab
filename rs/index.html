@@ -6,7 +6,7 @@
 <title>Remote sensing · Location Lab</title>
 <meta name="description" content="Remote sensing in the browser: Sentinel-2, Sentinel-1, Landsat, night lights and land cover. Bands, colour composites, NDVI and other indices, clouds and composites, time-lapse, time series, change, radar, classification, and the EUCA Detect eucalyptus workflow. Live data, no login.">
 <link rel="stylesheet" href="../lib/maplibre-gl.css">
-<link rel="stylesheet" href="rs.css?v=2">
+<link rel="stylesheet" href="rs.css?v=3">
 <script src="../lib/maplibre-gl.js"></script>
 <script src="../lib/geotiff.js"></script>
 </head>
@@ -101,7 +101,7 @@
       <h2>5 · NDVI and other indices</h2>
       <p class="ga-lead">An index combines two bands into one number per pixel. NDVI = (NIR − Red) / (NIR + Red): near 1 for dense green plants, 0 for bare ground, below 0 for water.</p>
       <div class="ga-row"><div class="ga-seg rs-wrap" id="ix-i"><button data-i="ndvi" class="on">NDVI (plants)</button><button data-i="ndwi">NDWI (water)</button><button data-i="ndbi">NDBI (built-up)</button><button data-i="ndmi">NDMI (moisture)</button><button data-i="nbr">NBR (burns)</button></div></div>
-      <div class="ga-row"><span class="ga-lab">Palette</span><select id="ix-pal"><option value="rdylgn">Red–yellow–green</option><option value="greens">Greens</option><option value="viridis">Viridis</option><option value="spectral">Spectral</option><option value="gray">Grey</option></select></div>
+      <div class="ga-row"><span class="ga-lab">Palette</span><select id="ix-pal"><option value="rdylgn">Red–yellow–green</option><option value="greens">Greens</option><option value="viridis">Viridis</option><option value="spectral">Spectral</option><option value="gray">Grey</option><option value="rdylbu">Red–yellow–blue</option><option value="magma">Magma</option></select></div>
       <div class="ga-row"><span class="ga-lab">Stretch</span><input type="number" id="ix-lo" value="-0.2" step="0.05" style="width:74px"><span>to</span><input type="number" id="ix-hi" value="0.9" step="0.05" style="width:74px"><button class="ga-chip" id="ix-full">−1 to 1</button><button class="ga-chip" id="ix-auto">Min–max of my area</button></div>
       <div class="ga-row"><button id="ix-run" class="ga-primary">Measure my area</button><span id="ix-prog" class="ga-small"></span></div>
       <div id="ix-out" class="ga-card">Click the map for a value, or press Measure my area for the histogram.</div>
@@ -144,7 +144,7 @@
     <section class="ga-pane" id="p-sar" hidden>
       <h2>9 · Radar (Sentinel-1)</h2>
       <p class="ga-lead">Radar sends its own microwaves and sees through clouds, day and night. Smooth water reflects them away (dark); buildings and trees send them back (bright).</p>
-      <div class="ga-row"><div class="ga-seg rs-wrap" id="sr-v"><button data-v="vv" class="on">VV</button><button data-v="vh">VH</button><button data-v="rgb">VV · VH · ratio</button><button data-v="water">Water (VH <button data-v="water">Water (VV &lt; −18 dB)</button>lt; −20 dB)</button></div></div>
+      <div class="ga-row"><div class="ga-seg rs-wrap" id="sr-v"><button data-v="vv" class="on">VV</button><button data-v="vh">VH</button><button data-v="rgb">VV · VH · ratio</button><button data-v="water">Water (VH &lt; −20 dB)</button></div></div>
       <div class="ga-row"><span class="ga-lab">Pass</span><div class="ga-seg" id="sr-o"><button data-o="any" class="on">Both</button><button data-o="ascending">Ascending (evening)</button><button data-o="descending">Descending (morning)</button></div></div>
       <div class="ga-row"><button id="sr-run" class="ga-primary">Measure water area</button><span id="sr-prog" class="ga-small"></span></div>
       <div id="sr-out" class="ga-card"></div>
@@ -183,7 +183,7 @@
       <h2>★ EUCA Detect: eucalyptus around XYZ Paper Co., Songadh</h2>
       <p class="ga-lead">Where is the eucalyptus that feeds the mill, how much is there, and when will it be ready? Work through the steps.</p>
       <ol class="rs-steps" id="eu-steps"></ol>
-      <div class="ga-row"><span class="ga-lab">Rings (km)</span><input type="text" id="eu-r" value="10, 25, 50" style="width:120px"><button id="eu-ring" class="ga-ghostbtn">Draw rings</button></div>
+      <div class="ga-row"><span class="ga-lab">Rings (km)</span><input type="text" id="eu-r" value="10, 25" style="width:120px"><button id="eu-ring" class="ga-ghostbtn">Draw rings</button></div>
       <div class="ga-row"><span class="ga-lab">Dry-season NDVI ≥</span><input type="range" id="eu-t1" min="0.3" max="0.8" step="0.01" value="0.55"><b id="eu-t1v">0.55</b></div>
       <div class="ga-row"><span class="ga-lab">Monsoon NDVI ≥</span><input type="range" id="eu-t2" min="0.4" max="0.9" step="0.01" value="0.65"><b id="eu-t2v">0.65</b></div>
       <div class="ga-row"><button id="eu-run" class="ga-primary">Find evergreen tree cover</button><span id="eu-prog" class="ga-small"></span></div>
@@ -206,6 +206,6 @@
     <div id="swatch" class="rs-tag" hidden></div>
   </div>
 </main>
-<script type="module" src="rs.js?v=3"></script>
+<script type="module" src="rs.js?v=4"></script>
 </body>
 </html>

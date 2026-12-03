@@ -1,7 +1,7 @@
 // Location Lab · Remote sensing — live Sentinel-2 / Sentinel-1 / Landsat / land cover / night lights in the browser.
 // Data: Microsoft Planetary Computer data API (TiTiler-pgSTAC mosaics: server-side median composites, band maths, colour maps) and NASA GIBS.
 import { GIFEncoder, quantize, applyPalette } from '../lib/gifenc.esm.js';
-import { CFG } from './cfg.js';
+import { CFG } from './cfg.js?v=3';
 
 const PC = 'https://planetarycomputer.microsoft.com/api/data/v1', STAC = 'https://planetarycomputer.microsoft.com/api/stac/v1';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -38,7 +38,7 @@ const offFor = (d0, d1) => (Date.parse(d0) + Date.parse(d1)) / 2 >= Date.parse('
 
 // ---------- presets ----------
 const PRESETS = [
-  { k: 'eu', n: 'Songadh (XYZ Paper Co.)', b: CFG.euBox, d: [`${LASTFULL}-01-15`, `${LASTFULL}-04-30`] },
+  { k: 'eu', n: 'Songadh (XYZ Paper Co.)', b: CFG.euBox, d: [`${LASTFULL}-02-01`, `${LASTFULL}-04-30`] },
   { k: 'mdi', n: 'Gurugram (MDI)', b: [76.98, 28.40, 77.16, 28.52] },
   { k: 'del', n: 'Delhi Airport', b: [77.03, 28.52, 77.17, 28.60] },
   { k: 'kaz', n: 'Kaziranga', b: [93.10, 26.52, 93.62, 26.78] },
@@ -58,7 +58,7 @@ function initMap() {
     map.addSource('hr', { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19, attribution: 'Esri World Imagery: Esri, Maxar, Earthstar Geographics' });
     map.addLayer({ id: 'hr', type: 'raster', source: 'hr', layout: { visibility: 'none' } }, firstSym);
     for (const s of ['aoi', 'foot', 'pts', 'rings', 'mill']) map.addSource(s, { type: 'geojson', data: FC([]) });
-    map.addLayer({ id: 'foot-fill', type: 'fill', source: 'foot', paint: { 'fill-color': ['get', 'col'], 'fill-opacity': 0.18 } });
+    map.addLayer({ id: 'foot-fill', type: 'fill', source: 'foot', paint: { 'fill-color': ['get', 'col'], 'fill-opacity': 0.04 } });
     map.addLayer({ id: 'foot', type: 'line', source: 'foot', paint: { 'line-color': ['get', 'col'], 'line-width': 1.6 } });
     map.addLayer({ id: 'rings', type: 'line', source: 'rings', paint: { 'line-color': '#c00000', 'line-width': 2, 'line-dasharray': [3, 2] } });
     map.addLayer({ id: 'rings-lab', type: 'symbol', source: 'rings', layout: { 'symbol-placement': 'line', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13 }, paint: { 'text-color': '#c00000', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
@@ -90,10 +90,10 @@ function setImage(slot, canvas, grid, opacity = 0.85) {
   if (!canvas) return;
   const [w, s, e, n] = gridBounds(grid);
   map.addSource(id, { type: 'image', url: canvas.toDataURL('image/png'), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
-  map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': opacity, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, beforeId(slot));
+  map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': opacity, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, map.getLayer('r-over') ? 'r-over' : 'foot-fill');
 }
 function clearSlots(...slots) { for (const s of slots) setTiles(s, null); }
-function aerial(on) { map.setLayoutProperty('hr', 'visibility', on ? 'visible' : 'none'); if (on) { map.moveLayer('hr', 'foot-fill'); } }
+function aerial(on) { S.aerial = on; map.setLayoutProperty('hr', 'visibility', on ? 'visible' : 'none'); if (on) map.moveLayer('hr', map.getLayer('r-img') ? 'r-img' : map.getLayer('r-over') ? 'r-over' : 'foot-fill'); }
 
 // ---------- area of interest ----------
 function setAOI(b, fit = false) {
@@ -156,6 +156,7 @@ const x2lon = (x, z) => x / 2 ** z * 360 - 180, y2lat = (y, z) => Math.atan(Math
 function planGrid(bbox, maxTiles = 64, zmax = 14) {
   for (let z = zmax; z >= 8; z--) { const x0 = Math.floor(lon2x(bbox[0], z)), x1 = Math.floor(lon2x(bbox[2], z)), y0 = Math.floor(lat2y(bbox[3], z)), y1 = Math.floor(lat2y(bbox[1], z)); const nx = x1 - x0 + 1, ny = y1 - y0 + 1; if (nx * ny <= maxTiles || z === 8) return { z, x0, y0, nx, ny, W: nx * TS, H: ny * TS, bbox }; }
 }
+function tooBig(g) { if (g.z === 8 && g.nx * g.ny > 25) throw new Error('your box is too large for pixel analysis. Keep it under about 100 km a side (draw a smaller box in tab 0)'); return g; }
 function gridBounds(g) { return [x2lon(g.x0, g.z), y2lat(g.y0 + g.ny, g.z), x2lon(g.x0 + g.nx, g.z), y2lat(g.y0, g.z)]; }
 const pxArea = g => { const lat = (g.bbox[1] + g.bbox[3]) / 2 * Math.PI / 180; const m = 40075016.686 * Math.cos(lat) / 2 ** (g.z + ZO); return m * m; }; // m² per pixel
 const pxSize = g => Math.sqrt(pxArea(g));
@@ -201,7 +202,8 @@ function validVals(R, b = 0) { const v = []; for (let k = 0; k < R.ok.length; k+
 const TABFN = {};
 function show(t) {
   S.tab = t; $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $$('.ga-pane').forEach(p => p.hidden = p.id !== 'p-' + t);
-  if (!window.__ready) return; legend(null);
+  if (!window.__ready) return; if (t === 'exp') return;
+  legend(null); if (t !== 'nl') setTiles('over', null);
   if (!['scenes', 'nl'].includes(t) && map.getZoom() < 8.6) { const [w, s, e, n] = S.bbox; map.fitBounds([[w, s], [e, n]], { padding: 40, duration: 0 }); if (map.getZoom() < 9) map.setZoom(9); } $('#swatch').hidden = true; stopPlay();
   if (t !== 'tl') hideFrames(); if (t !== 'scenes') map.getSource('foot').setData(FC([])); if (t !== 'ts' && t !== 'cls') map.getSource('pts').setData(FC([]));
   if (t === 'ts') drawTsPts(); if (t === 'cls') drawClsPts();
@@ -222,7 +224,7 @@ function onMapClick(e) {
 
 // ---------- 0 area ----------
 function seasonChips() {
-  const y = LASTFULL, Q = [[`Dry ${y} (Jan–Apr)`, `${y}-01-15`, `${y}-04-30`], [`Pre-monsoon ${y} (Mar–May)`, `${y}-03-01`, `${y}-05-31`], [`Post-monsoon ${y - 1} (Oct–Nov)`, `${y - 1}-10-01`, `${y - 1}-11-30`], [`Whole year ${y - 1}`, `${y - 1}-01-01`, `${y - 1}-12-31`], ['Last 3 months', iso(new Date(Date.now() - 92 * 864e5)), iso(TODAY)]];
+  const y = LASTFULL, Q = [[`Dry season ${y} (Feb–Apr)`, `${y}-02-01`, `${y}-04-30`], [`Post-monsoon ${y - 1} (Oct–Nov)`, `${y - 1}-10-01`, `${y - 1}-11-30`], [`Whole year ${y - 1}`, `${y - 1}-01-01`, `${y - 1}-12-31`], ['Last 3 months', iso(new Date(Date.now() - 92 * 864e5)), iso(TODAY)]];
   $('#quick').innerHTML = Q.map(([n, a, b]) => `<button class="ga-chip" data-a="${a}" data-b="${b}">${n}</button>`).join('');
   $$('#quick button').forEach(b => b.onclick = () => { $('#d0').value = b.dataset.a; $('#d1').value = b.dataset.b; readForm(); });
 }
@@ -257,7 +259,8 @@ function showScene(id) {
   const col = SC.sat; let p;
   if (col === 'sentinel-2-l2a') p = s2.tc(); else if (col === 'sentinel-1-rtc') p = CFG.s1.vvItem; else p = CFG.landsat.tc;
   setTiles('main', itemURL(col, id, p), { attr: 'Copernicus Sentinel / USGS Landsat · Microsoft Planetary Computer' });
-  $('#sc-prog').textContent = 'Showing scene ' + id;
+  const f = SC.items.find(x => x.id === id); map.getSource('foot').setData(FC(f ? [{ type: 'Feature', properties: { id, col: '#ffd400' }, geometry: f.geometry }] : []));
+  $('#sc-prog').innerHTML = `Showing one scene: <b>${f ? f.properties.datetime.slice(0, 10) : ''}</b>${f && f.properties['eo:cloud_cover'] != null ? ', ' + fmt(f.properties['eo:cloud_cover'], 0) + '% cloud' : ''}. Press Find scenes to see all outlines again.`;
 }
 
 // ---------- 2 clouds ----------
@@ -325,7 +328,7 @@ TABFN.comp = () => guard(async () => {
   setTiles('main', await s2URL(CP.p === 'tc' ? s2.tc() : s2.rgb(bs)));
   const nm = b => BANDS.find(x => x[0] === b)[1];
   legend(`<b>${CP.p === 'custom' ? 'Custom composite' : COMPN[CP.p]}</b>${sw('#e41a1c', 'Red channel: ' + bs[0] + ' ' + nm(bs[0]))}${sw('#4daf4a', 'Green channel: ' + bs[1] + ' ' + nm(bs[1]))}${sw('#377eb8', 'Blue channel: ' + bs[2] + ' ' + nm(bs[2]))}`);
-  $('#cp-out').innerHTML = { tc: 'What your eye would see: plants green, soil brown, water dark, roofs grey or white.', fc: '<b>Healthy plants are bright red</b> (they reflect near-infrared strongly); water is black; towns are blue-grey; bare soil is pink-brown. Dense, healthy plantations look deep, even red.', sw: 'Short-wave infrared shows moisture and heat: built-up and bare ground in magenta-brown, plants green, water black, fresh burn scars dark red.', ag: 'Crops and trees in bright green, bare fields in magenta-brown: a quick view of farmland.', custom: 'Your own choice: any band can go into any screen colour.' }[CP.p];
+  $('#cp-out').innerHTML = { tc: 'What your eye would see: plants green, soil brown, water dark, roofs grey or white.', fc: '<b>Healthy plants are bright red</b> (they reflect near-infrared strongly); water is black; towns are blue-grey; bare soil is pink-brown. Dense, healthy plantations look deep, even red.', sw: 'Short-wave infrared responds to moisture in soil and leaves: built-up and bare ground in magenta-brown, plants green, water black, fresh burn scars dark red.', ag: 'Crops and trees in bright green, bare fields in magenta-brown: a quick view of farmland.', custom: 'Your own choice: any band can go into any screen colour.' }[CP.p];
 }, '#cp-out');
 
 // ---------- 5 indices ----------
@@ -333,7 +336,7 @@ let IX = { i: 'ndvi', R: null };
 TABFN.idx = () => guard(async () => { const I = INDEX[IX.i]; setTiles('main', await s2URL(s2.idx(IX.i, +$('#ix-lo').value, +$('#ix-hi').value, $('#ix-pal').value))); idxLegend(); if (IX.R && IX.R.k === IX.i) histogram(); else { $('#ix-out').innerHTML = `<b>${I.n}</b>: ${I.f} = (${I.a} − ${I.b}) / (${I.a} + ${I.b}). High values: ${I.what}. Click the map for a value, or press Measure my area.`; $('#ix-c').hidden = true; } }, '#ix-out');
 function idxLegend() { const I = INDEX[IX.i]; legend(`<b>${I.n} · ${S.d0} to ${S.d1}</b><div class="ramp" style="background:${rampCSS($('#ix-pal').value)}"></div><div class="rl"><span>${$('#ix-lo').value}</span><span>${((+$('#ix-lo').value + +$('#ix-hi').value) / 2).toFixed(2)}</span><span>${$('#ix-hi').value}</span></div>`); }
 async function readIndex(k, opts = {}, maxTiles = 16, prog) {
-  const g = planGrid(opts.bbox || S.bbox, maxTiles, 13); const url = await s2URL(s2.idxRaw(k), opts);
+  const g = tooBig(planGrid(opts.bbox || S.bbox, maxTiles, 13)); const url = await s2URL(s2.idxRaw(k), opts);
   return readGrid(url, [[-1, 1]], g, prog);
 }
 async function measureIdx() {
@@ -413,14 +416,14 @@ async function addTsPoint(ll) {
 function drawTsChart() {
   const c = $('#ts-c'), g = c.getContext('2d'), W = c.width, H = c.height, P = { l: 64, r: 16, t: 18, b: 52 }; g.clearRect(0, 0, W, H);
   const y0 = Math.min(+$('#ts-y0').value, +$('#ts-y1').value), y1 = Math.max(+$('#ts-y0').value, +$('#ts-y1').value), t0 = Date.UTC(y0, 0, 1), t1 = Date.UTC(y1 + 1, 0, 1), lo = TSS.i === 'ndvi' ? -0.2 : -0.4, hi = 1;
-  const X = t => P.l + (t - t0) / (t1 - t0) * (W - P.l - P.r), Y = v => H - P.b - (v - lo) / (hi - lo) * (H - P.t - P.b);
-  for (let y = y0; y <= y1; y++) { g.fillStyle = '#fff3e0'; g.fillRect(X(Date.UTC(y, 2, 1)), P.t, X(Date.UTC(y, 5, 1)) - X(Date.UTC(y, 2, 1)), H - P.t - P.b); g.fillStyle = '#e8f1fb'; g.fillRect(X(Date.UTC(y, 6, 1)), P.t, X(Date.UTC(y, 9, 1)) - X(Date.UTC(y, 6, 1)), H - P.t - P.b); g.fillStyle = '#14213d'; g.font = '15px Segoe UI, Arial'; g.textAlign = 'center'; g.fillText(y, X(Date.UTC(y, 6, 1)), H - P.b + 20); }
+  const X = t => P.l + (t - t0) / (t1 - t0) * (W - P.l - P.r), Y = v => H - P.b - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (H - P.t - P.b);
+  for (let y = y0; y <= y1; y++) { g.fillStyle = '#fff3e0'; g.fillRect(X(Date.UTC(y, 1, 1)), P.t, X(Date.UTC(y, 4, 1)) - X(Date.UTC(y, 1, 1)), H - P.t - P.b); g.fillStyle = '#e8f1fb'; g.fillRect(X(Date.UTC(y, 6, 1)), P.t, X(Date.UTC(y, 9, 1)) - X(Date.UTC(y, 6, 1)), H - P.t - P.b); g.fillStyle = '#14213d'; g.font = '15px Segoe UI, Arial'; g.textAlign = 'center'; g.fillText(y, X(Date.UTC(y, 6, 1)), H - P.b + 20); }
   g.textAlign = 'right'; g.fillStyle = '#4a5568'; for (let v = lo < 0 ? 0 : lo; v <= hi + 1e-9; v += 0.2) { g.strokeStyle = '#e2e2e2'; g.beginPath(); g.moveTo(P.l, Y(v)); g.lineTo(W - P.r, Y(v)); g.stroke(); g.fillText(v.toFixed(1), P.l - 6, Y(v) + 5); }
   g.save(); g.translate(16, (P.t + H - P.b) / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText(INDEX[TSS.i].n, 0, 0); g.restore();
-  g.textAlign = 'left'; g.font = '13px Segoe UI, Arial'; g.fillStyle = '#b26a00'; g.fillText('■ dry season (Mar–May)', P.l + 4, H - 10); g.fillStyle = '#1f5fa8'; g.fillText('■ monsoon (Jul–Sep)', P.l + 190, H - 10);
+  g.textAlign = 'left'; g.font = '13px Segoe UI, Arial'; g.fillStyle = '#b26a00'; g.fillText('■ dry season (Feb–Apr)', P.l + 4, H - 10); g.fillStyle = '#1f5fa8'; g.fillText('■ monsoon (Jul–Sep)', P.l + 190, H - 10);
   TSS.pts.forEach((p, i) => { const s = p.s.filter(x => isFinite(x[TSS.i]) && x.t >= t0 && x.t < t1); g.strokeStyle = TSC[i]; g.fillStyle = TSC[i]; g.lineWidth = 2; g.beginPath(); s.forEach((x, k) => k ? g.lineTo(X(x.t), Y(x[TSS.i])) : g.moveTo(X(x.t), Y(x[TSS.i]))); g.stroke(); s.forEach(x => { g.beginPath(); g.arc(X(x.t), Y(x[TSS.i]), 3, 0, 7); g.fill(); }); g.font = 'bold 14px Segoe UI, Arial'; g.fillText(`Place ${i + 1}${p.done ? '' : ' …'}`, W - P.r - 90, P.t + 18 + i * 18); });
   g.lineWidth = 1;
-  if (TSS.pts.length) $('#ts-out').innerHTML = TSS.pts.map((p, i) => { const s = p.s.filter(x => isFinite(x[TSS.i])); if (!s.length) return `<div><b style="color:${TSC[i]}">Place ${i + 1}</b>: ${p.done ? 'no clear scenes' : 'loading…'}</div>`; const dry = s.filter(x => [2, 3, 4].includes(new Date(x.t).getUTCMonth())).map(x => x[TSS.i]), wet = s.filter(x => [8, 9, 10].includes(new Date(x.t).getUTCMonth())).map(x => x[TSS.i]); const md = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : NaN; let drop = 0; for (let k = 5; k < s.length - 2; k++) { const before = md(s.slice(k - 5, k).map(x => x[TSS.i])), after = md(s.slice(k, k + 3).map(x => x[TSS.i])); if (before >= 0.55) drop = Math.min(drop, after - before); } return `<div><b style="color:${TSC[i]}">Place ${i + 1}</b>: ${s.length} clear looks · dry-season median ${fmt(md(dry))} · post-monsoon median ${fmt(md(wet))}${drop < -0.3 ? ` · <b>sustained drop of ${fmt(-drop)}</b> from a green level (harvest or clearing?)` : ''}</div>`; }).join('');
+  if (TSS.pts.length) $('#ts-out').innerHTML = TSS.pts.map((p, i) => { const s = p.s.filter(x => isFinite(x[TSS.i])); if (!s.length) return `<div><b style="color:${TSC[i]}">Place ${i + 1}</b>: ${p.done ? 'no clear scenes' : 'loading…'}</div>`; const dry = s.filter(x => [1, 2, 3].includes(new Date(x.t).getUTCMonth())).map(x => x[TSS.i]), wet = s.filter(x => [8, 9, 10].includes(new Date(x.t).getUTCMonth())).map(x => x[TSS.i]); const md = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : NaN; let drop = 0; for (let k = 5; k < s.length - 2; k++) { const before = md(s.slice(k - 5, k).map(x => x[TSS.i])), after = md(s.slice(k, k + 3).map(x => x[TSS.i])); if (before >= 0.55) drop = Math.min(drop, after - before); } return `<div><b style="color:${TSC[i]}">Place ${i + 1}</b>: ${s.length} clear looks · dry-season median ${fmt(md(dry))} · post-monsoon median ${fmt(md(wet))}${drop < -0.3 ? ` · <b>sustained drop of ${fmt(-drop)}</b> from a green level (harvest or clearing?)` : ''}</div>`; }).join('');
 }
 
 // ---------- 8 change ----------
@@ -428,7 +431,7 @@ TABFN.chg = () => { if (S.lastChg) { setImage('img', S.lastChg.canvas, S.lastChg
 function chgLegend() { const t = $('#ch-t').value; legend(`<b>Change in ${INDEX[S.lastChg.k].n} (period B − period A)</b>${sw('#d7191c', S.lastChg.k === 'ndbi' ? 'More built-up (rise ≥ ' + t + ')' : 'Lost green cover (drop ≥ ' + t + ')')}${sw('#1a9641', S.lastChg.k === 'ndbi' ? 'Less built-up' : 'Gained green cover (rise ≥ ' + t + ')')}`); }
 async function runChange() {
   const k = $('#ch-i .on').dataset.i, t = +$('#ch-t').value, A = [$('#ch-a0').value, $('#ch-a1').value], B = [$('#ch-b0').value, $('#ch-b1').value];
-  busy(true, 'Reading period A…'); const g = planGrid(S.bbox, 16, 13);
+  busy(true, 'Reading period A…'); const g = tooBig(planGrid(S.bbox, 16, 13));
   const ra = await readGrid(await s2URL(s2.idxRaw(k), { d0: A[0], d1: A[1], cloud: Math.max(S.cloud, 30) }), [[-1, 1]], g, (d, n) => $('#ch-prog').textContent = `A: ${d} of ${n}`);
   busy(true, 'Reading period B…'); const rb = await readGrid(await s2URL(s2.idxRaw(k), { d0: B[0], d1: B[1], cloud: Math.max(S.cloud, 30) }), [[-1, 1]], g, (d, n) => $('#ch-prog').textContent = `B: ${d} of ${n}`);
   busy(false); $('#ch-prog').textContent = '';
@@ -437,7 +440,8 @@ async function runChange() {
   const R = { g, ch: [D], ok }, inv = k === 'ndbi'; const canvas = paintGrid(R, i => { const d = D[i]; if (Math.abs(d) < t) return null; return (inv ? -d : d) < 0 ? [215, 25, 28, 255] : [26, 150, 65, 255]; });
   S.lastChg = { R, canvas, k }; S.last = { R, name: `change_${k}_${A[0]}_${B[0]}`, band: 0 }; setImage('img', canvas, g, 0.9); chgLegend();
   const ha = pxArea(g) / 1e4;
-  $('#ch-out').innerHTML = `Compared ${n.toLocaleString('en-IN')} pixels (${pxSize(g).toFixed(0)} m). <b>Loss</b> (drop ≥ ${t}): <b>${fmtHa(loss * ha)}</b> (${(loss / n * 100).toFixed(1)}%). <b>Gain</b>: ${fmtHa(gain * ha)} (${(gain / n * 100).toFixed(1)}%).<br><span class="ga-small">Compare the same season in both periods, or crops will look like change. For eucalyptus, a dry-season loss patch with straight edges is usually a harvest (clear-cut).</span>`;
+  const [L1, L2] = inv ? ['More built-up', 'Less built-up'] : ['Lost green cover', 'Gained green cover'], [n1, n2] = inv ? [gain, loss] : [loss, gain];
+  $('#ch-out').innerHTML = `Compared ${n.toLocaleString('en-IN')} pixels (${pxSize(g).toFixed(0)} m). <b>${L1}</b> (change ≥ ${t}): <b>${fmtHa(n1 * ha)}</b> (${(n1 / n * 100).toFixed(1)}%). <b>${L2}</b>: ${fmtHa(n2 * ha)} (${(n2 / n * 100).toFixed(1)}%).<br><span class="ga-small">Compare the same season in both periods, or crops will look like change. For eucalyptus, a dry-season loss patch with straight edges is usually a harvest (clear-cut).</span>`;
 }
 
 // ---------- 9 radar ----------
@@ -446,10 +450,11 @@ async function s1URL(params) { const id = await mosaic('sentinel-1-rtc', S.d0, S
 TABFN.sar = () => guard(async () => {
   busy(true, 'Combining radar scenes…'); setTiles('main', await s1URL(CFG.s1[SR.v]), { attr: 'Contains modified Copernicus Sentinel-1 data · Microsoft Planetary Computer (RTC)' }); busy(false);
   const L = { vv: '<b>VV backscatter (dB)</b><div class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="rl"><span>−25 dark: smooth water</span><span>0 bright: buildings</span></div>', vh: '<b>VH backscatter (dB)</b><div class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="rl"><span>−30 smooth</span><span>−5 canopy, volume</span></div>', rgb: `<b>Radar composite</b>${sw('#e41a1c', 'Red: VV')}${sw('#4daf4a', 'Green: VH (trees, crops)')}${sw('#377eb8', 'Blue: VV ÷ VH')}`, water: `<b>Water from radar</b>${sw('#005aff', 'VH below −20 dB: open water')}` };
-  legend(L[SR.v]); $('#sr-out').innerHTML = `Median of Sentinel-1 radar scenes ${S.d0} to ${S.d1}${SR.o === 'any' ? '' : ', ' + SR.o + ' passes only'}. Clouds and night make no difference. Try the monsoon months for floods: set the dates in tab 0.`;
+  legend(L[SR.v]); const it = await stacSearch('sentinel-1-rtc', { max: 200 }), na = it.filter(f => f.properties['sat:orbit_state'] === 'ascending').length, nd = it.length - na;
+  $('#sr-out').innerHTML = `Median of ${SR.o === 'any' ? it.length : SR.o === 'ascending' ? na : nd} Sentinel-1 radar scenes, ${S.d0} to ${S.d1} (${na} ascending, ${nd} descending passes over your box). Clouds and night make no difference. Try the monsoon months for floods: set the dates in tab 0.${(SR.o === 'ascending' && !na) || (SR.o === 'descending' && !nd) ? '<br><b>No ' + SR.o + ' passes here in these dates</b>: choose Both.' : ''}`;
 }, '#sr-out');
 async function radarWater() {
-  busy(true, 'Reading radar pixels…'); const g = planGrid(S.bbox, 16, 13); const R = await readGrid(await s1URL(CFG.s1.vhDbRaw), [[-35, 5]], g, (d, n) => $('#sr-prog').textContent = `${d} of ${n}`); busy(false); $('#sr-prog').textContent = '';
+  busy(true, 'Reading radar pixels…'); const g = tooBig(planGrid(S.bbox, 16, 13)); const R = await readGrid(await s1URL(CFG.s1.vhDbRaw), [[-35, 5]], g, (d, n) => $('#sr-prog').textContent = `${d} of ${n}`); busy(false); $('#sr-prog').textContent = '';
   let w = 0, n = 0; const W = new Float32Array(g.W * g.H).fill(NaN); for (let i = 0; i < W.length; i++) if (R.ok[i]) { n++; W[i] = R.ch[0][i] < -20 ? 1 : 0; if (W[i]) w++; }
   const RR = { g, ch: [W], ok: R.ok }; S.last = { R: RR, name: `s1_water_${S.d0}_${S.d1}`, band: 0 }; setImage('img', paintGrid(RR, i => W[i] ? [0, 80, 255, 230] : null), g, 0.9);
   $('#sr-out').innerHTML = `Open water (VH below −20 dB): <b>${fmtHa(w * pxArea(g) / 1e4)}</b>, ${(w / n * 100).toFixed(1)}% of your box (${pxSize(g).toFixed(0)} m pixels). Compare a dry-season and a monsoon period to map floods.`;
@@ -470,7 +475,7 @@ TABFN.lc = () => guard(async () => {
 async function lcArea() {
   const c = CFG.lc[LC.v]; if (!c.classes) { $('#lc-out').innerHTML = c.note + '<br>Area by class needs a class map: choose WorldCover or Land use.'; return; }
   busy(true, 'Counting pixels…'); const yr = +$('#lc-y').value; const id = await mosaic(c.col, ...(LC.v === 'io' ? [`${yr}-01-01`, `${yr}-12-31`] : c.dates), {});
-  const g = planGrid(S.bbox, 16, 13); const R = await readGrid(mosaicURL(id, { collection: c.col, ...c.raw }, 'png'), [[0, 255]], g, (d, n) => $('#lc-prog').textContent = `${d} of ${n}`); busy(false); $('#lc-prog').textContent = '';
+  const g = tooBig(planGrid(S.bbox, 16, 13)); const R = await readGrid(mosaicURL(id, { collection: c.col, ...c.raw }, 'png'), [[0, 255]], g, (d, n) => $('#lc-prog').textContent = `${d} of ${n}`); busy(false); $('#lc-prog').textContent = '';
   const cnt = {}; let n = 0; for (let i = 0; i < R.ok.length; i++) if (R.ok[i]) { const k = Math.round(R.ch[0][i]); cnt[k] = (cnt[k] || 0) + 1; n++; }
   const ha = pxArea(g) / 1e4; S.last = { R, name: `${LC.v}_classes`, band: 0, int: true };
   $('#lc-out').innerHTML = `<table><tr><th>Class</th><th class="n">Share</th><th class="n">Area</th></tr>${c.classes.filter(([k]) => cnt[k]).sort((a, b) => cnt[b[0]] - cnt[a[0]]).map(([k, nm, col]) => `<tr><td><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${col}"></i> ${nm}</td><td class="n">${(cnt[k] / n * 100).toFixed(1)}%</td><td class="n">${fmtHa(cnt[k] * ha)}</td></tr>`).join('')}</table><p class="ga-small">${pxSize(g).toFixed(0)} m pixels in your box. ${c.note}</p>`;
@@ -522,7 +527,7 @@ function rfTrain(X, y, nc, { trees = 60, depth = 12, minLeaf = 2, seed = 7 } = {
 function rfPredict(M, x) { const v = new Array(M.nc).fill(0); for (const t of M.T) { let n = t; while (n.leaf == null) n = x[n.f] <= n.thr ? n.l : n.r; v[n.leaf]++; } return v.indexOf(Math.max(...v)); }
 async function runClassify() {
   const used = [...new Set(CS.pts.map(p => p.c))]; if (used.filter(c => CS.pts.filter(p => p.c === c).length >= 3).length < 2) { $('#cs-out').textContent = 'Add at least 3 examples for at least two classes first.'; return; }
-  const g = planGrid(S.bbox, 12, 13); busy(true, 'Reading two seasons of bands…');
+  const g = tooBig(planGrid(S.bbox, 12, 13)); busy(true, 'Reading two seasons of bands…');
   const st = await featureStack(g, m => $('#cs-prog').textContent = m, $('#cs-s1').checked);
   // training samples: 3x3 window around each click
   const Xs = [], ys = [], gid = []; CS.pts.forEach((p, pi) => { const k0 = llPix(g, p.ll[0], p.ll[1]); if (k0 < 0) return; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const k = k0 + dr * g.W + dc; if (k < 0 || k >= g.W * g.H || !st.ok[k]) continue; Xs.push(st.F.map(f => f[k])); ys.push(p.c); gid.push(pi); } });
@@ -560,27 +565,29 @@ const EUSTEPS = [
   ['False colour: plantations are even, deep-red blocks with straight edges.', 'False colour', () => { setDates(seasons().dry); CP.p = 'fc'; segOn('#cp-p', 'fc'); show('comp'); }],
   ['Dry-season NDVI, then post-monsoon NDVI: what stays green all year?', 'NDVI', () => { setDates(seasons().dry); IX.i = 'ndvi'; segOn('#ix-i', 'ndvi'); show('idx'); }],
   ['Screen for evergreen tree cover with two thresholds (below), area by ring.', 'Run below', () => runEU()],
-  ['Click candidate blocks to read their NDVI calendar: eucalyptus stays high in Mar–May and drops sharply at harvest.', 'Time series', () => show('ts')],
-  ['Confirm in sharp aerial imagery: straight rows, uniform crowns.', 'Aerial', () => { aerial(true); }],
+  ['Click candidate blocks to read their NDVI calendar: eucalyptus stays high in the dry season (Feb–Apr) and drops sharply at harvest.', 'Time series', () => show('ts')],
+  ['Confirm in sharp aerial imagery: straight rows, uniform crowns. Zoom in on a pink block.', 'Aerial on/off', () => { aerial(!S.aerial); }],
   ['Teach the map: label examples of each class, classify, read the accuracy.', 'Classify', () => show('cls')],
   ['Find harvests: dry-season NDVI loss between two years.', 'Change', () => { const y = LASTFULL; $('#ch-a0').value = `${y - 1}-02-01`; $('#ch-a1').value = `${y - 1}-04-30`; $('#ch-b0').value = `${y}-02-01`; $('#ch-b1').value = `${y}-04-30`; show('chg'); }],
   ['Export maps and numbers for XYZ Paper Co.', 'Export', () => show('exp')]];
 function setDates([a, b]) { $('#d0').value = a; $('#d1').value = b; readForm(); }
 function segOn(sel, v) { $$(sel + ' button').forEach(b => b.classList.toggle('on', Object.values(b.dataset)[0] === v)); }
-TABFN.eu = () => { drawRings(); if (!isS2Main()) guard(async () => setTiles('main', await s2URL(s2.tc())), '#eu-out'); if (S.euCanvas) { setImage('img', S.euCanvas, S.euR.g, 0.85); euLegend(); } else $('#eu-out').innerHTML = `The mill: <b>${EU.name}</b> (${EU.lat.toFixed(3)}, ${EU.lon.toFixed(3)}). ${EU.note}`; };
-function euLegend() { legend(`<b>Evergreen tree cover (candidate eucalyptus)</b>${sw('#c00000', 'Green in both the dry season and after the monsoon')}${sw('#fdae61', 'Green after the monsoon only (crops, deciduous forest)')}<div class="ga-small">dashed: distance rings from the mill</div>`); }
+TABFN.eu = () => { drawRings(); if (!(S.main || '').includes('color_formula')) guard(async () => setTiles('main', await s2URL(s2.tc())), '#eu-out'); if (S.euCanvas) { setImage('img', S.euCanvas, S.euR.g, 0.9); euLegend(); } else $('#eu-out').innerHTML = `The mill: <b>${EU.name}</b> (${EU.lat.toFixed(3)}, ${EU.lon.toFixed(3)}). ${EU.note}`; };
+function euLegend() { legend(`<b>Evergreen tree cover (candidate eucalyptus)</b>${sw('#ff00aa', 'Green in the dry season and after the monsoon')}<div class="ga-small">background: dry-season true colour · dashed: distance rings from the mill</div>`); }
 async function runEU() {
-  show('eu'); const t1 = +$('#eu-t1').value, t2 = +$('#eu-t2').value, { dry, wet } = seasons(), g = planGrid(S.bbox, 16, 13);
+  show('eu'); const t1 = +$('#eu-t1').value, t2 = +$('#eu-t2').value, { dry, wet } = seasons(), g = tooBig(planGrid(S.bbox, 16, 13));
   busy(true, 'Reading dry-season NDVI…'); const A = await readGrid(await s2URL(s2.idxRaw('ndvi'), { d0: dry[0], d1: dry[1], cloud: 30 }), [[-1, 1]], g, (d, n) => $('#eu-prog').textContent = `dry: ${d} of ${n}`);
   busy(true, 'Reading post-monsoon NDVI…'); const B = await readGrid(await s2URL(s2.idxRaw('ndvi'), { d0: wet[0], d1: wet[1], cloud: 40 }), [[-1, 1]], g, (d, n) => $('#eu-prog').textContent = `post-monsoon: ${d} of ${n}`);
   busy(false); $('#eu-prog').textContent = '';
   const N = g.W * g.H, cls = new Float32Array(N).fill(NaN), ok = new Uint8Array(N), rk = rings(), area = rk.map(() => [0, 0]), ha = pxArea(g) / 1e4; let tot = 0, ev = 0;
   for (let i = 0; i < N; i++) { if (!A.ok[i] || !B.ok[i]) continue; ok[i] = 1; tot++; const e = A.ch[0][i] >= t1 && B.ch[0][i] >= t2 ? 2 : B.ch[0][i] >= t2 ? 1 : 0; cls[i] = e; if (e === 2) ev++;
     if (e === 2) { const [lo, la] = pixLL(g, i), dk = Math.hypot((lo - EU.lon) * 111.32 * Math.cos(EU.lat * Math.PI / 180), (la - EU.lat) * 110.57); const j = rk.findIndex(r => dk <= r); if (j >= 0) area[j][0]++; } }
-  const R = { g, ch: [cls], ok }; S.euR = R; S.euCanvas = paintGrid(R, i => cls[i] === 2 ? [192, 0, 0, 235] : cls[i] === 1 ? [253, 174, 97, 120] : null); S.last = { R, name: `evergreen_screen_${dry[0].slice(0, 4)}`, band: 0, int: true };
-  setImage('img', S.euCanvas, g, 0.85); drawRings(); euLegend();
-  let cum = 0; const rows = rk.map((r, j) => { cum += area[j][0]; return `<tr><td>within ${r} km</td><td class="n">${fmtHa(cum * ha)}</td></tr>`; }).join('');
-  $('#eu-out').innerHTML = `Dry season ${dry[0]} to ${dry[1]} (NDVI ≥ ${t1}) and post-monsoon ${wet[0]} to ${wet[1]} (NDVI ≥ ${t2}).<br>Evergreen tree cover in your box: <b>${fmtHa(ev * ha)}</b> (${(ev / tot * 100).toFixed(1)}% of ${pxSize(g).toFixed(0)} m pixels).<table><tr><th>Distance from the mill</th><th class="n">Evergreen tree cover</th></tr>${rows}</table><p class="ga-small">Rings beyond the yellow box are only partly counted: draw a bigger box in tab 0 for 50 km. This screen also catches irrigated orchards, sugarcane and evergreen forest: confirm in aerial imagery and with the classifier (tab 12).</p>`;
+  const R = { g, ch: [cls], ok }; S.euR = R; S.euCanvas = paintGrid(R, i => cls[i] === 2 ? [255, 0, 170, 255] : null); S.last = { R, name: `evergreen_screen_${dry[0].slice(0, 4)}`, band: 0, int: true };
+  if (!(S.main || '').includes('color_formula')) setTiles('main', await s2URL(s2.tc(), { d0: dry[0], d1: dry[1], cloud: 30 }));
+  setImage('img', S.euCanvas, g, 0.9); drawRings(); euLegend();
+  const bx = S.bbox, kx = 111.32 * Math.cos(EU.lat * Math.PI / 180), maxR = Math.min((EU.lon - bx[0]) * kx, (bx[2] - EU.lon) * kx, (EU.lat - bx[1]) * 110.57, (bx[3] - EU.lat) * 110.57);
+  let cum = 0; const rows = rk.map((r, j) => { cum += area[j][0]; return `<tr><td>within ${r} km${r > maxR + 0.5 ? ' <span class="ga-small">(only the part inside your box)</span>' : ''}</td><td class="n">${fmtHa(cum * ha)}</td></tr>`; }).join('');
+  $('#eu-out').innerHTML = `Dry season ${dry[0]} to ${dry[1]} (NDVI ≥ ${t1}) and post-monsoon ${wet[0]} to ${wet[1]} (NDVI ≥ ${t2}).<br>Evergreen tree cover in your box: <b>${fmtHa(ev * ha)}</b> (${(ev / tot * 100).toFixed(1)}% of ${pxSize(g).toFixed(0)} m pixels).<table><tr><th>Distance from the mill</th><th class="n">Evergreen tree cover</th></tr>${rows}</table><p class="ga-small">Next: confirm pink blocks in aerial imagery (step 7) and separate eucalyptus from orchards, sugarcane and evergreen forest with the classifier (tab 12).</p>`;
 }
 
 // ---------- export ----------
@@ -651,7 +658,8 @@ function wire() {
   $('#eu-ring').onclick = drawRings; ['t1', 't2'].forEach(k => $('#eu-' + k).oninput = e => $(`#eu-${k}v`).textContent = (+e.target.value).toFixed(2)); $('#eu-run').onclick = () => guard(runEU, '#eu-out');
   $('#ex-png').onclick = () => guard(exportPNG, '#ex-out'); $('#ex-tif').onclick = () => guard(exportTIF, '#ex-out'); $('#ex-gif').onclick = () => guard(exportGif, '#ex-out'); $('#ex-csv').onclick = exportCSV; $('#ex-pts').onclick = exportPts;
   // deep link: #eu, #ndvi etc.
-  const h = location.hash.slice(1); if (h) map.once('load', () => setTimeout(() => $(`#nav [data-t="${h}"]`) && show(h), 300)); else map.once('load', () => setTimeout(() => TABFN.area(), 300));
+  let h = location.hash.slice(1); if (h === 'jk' || h === 'euca') h = 'eu'; if (!$(`#nav [data-t="${h}"]`)) h = 'area';
+  map.once('load', () => setTimeout(() => { if (h === 'area') TABFN.area(); else show(h); }, 300));
 }
 initMap(); wire();
 window.__rs = { S, show, TABFN, CS, TSS, TL, runClassify, runEU, runChange, measureIdx, radarWater, lcArea, findScenes, buildFrames, exportTIF, exportPNG };
