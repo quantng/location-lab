@@ -1,12 +1,12 @@
 // Location Lab · Remote sensing — data settings (tested endpoints; see the deck for sources).
 const enc = o => encodeURIComponent(JSON.stringify(o));
-const JK = { lat: 21.1667, lon: 73.5667, name: 'JK Paper CPM, Fort Songadh', note: 'Pulp mill of JK Paper Ltd (Central Pulp Mills unit) in Tapi district, Gujarat. Its wood comes largely from eucalyptus and other farm-forestry trees grown by farmers around it.' };
-const dx = 25 / (111.32 * Math.cos(JK.lat * Math.PI / 180)), dy = 25 / 110.57;
+const EU = { lat: 21.1667, lon: 73.5667, name: 'XYZ Paper Co. mill, Songadh', note: 'Pulp and paper mill near Songadh, Tapi district, Gujarat. Much of its wood comes from eucalyptus grown by farmers around it.' };
+const dx = 25 / (111.32 * Math.cos(EU.lat * Math.PI / 180)), dy = 25 / 110.57;
 export const CFG = {
   firstYear: 2017,
   rescale: { B01: '0,3000', B02: '0,2500', B03: '0,2500', B04: '0,3000', B05: '0,3500', B06: '0,4500', B07: '0,5000', B08: '0,5000', B8A: '0,5000', B09: '0,3000', B11: '0,4500', B12: '0,3500' },
-  jk: JK,
-  jkBox: [JK.lon - dx, JK.lat - dy, JK.lon + dx, JK.lat + dy],
+  eu: EU,
+  euBox: [EU.lon - dx, EU.lat - dy, EU.lon + dx, EU.lat + dy],
   s1: {
     vv: { expression: '10*log10(vv)', asset_as_band: true, rescale: '-25,0', colormap_name: 'gray' },
     vh: { expression: '10*log10(vh)', asset_as_band: true, rescale: '-30,-5', colormap_name: 'gray' },

@@ -78,8 +78,8 @@ select{font:14px inherit;font-family:inherit;padding:5px 8px;border:1px solid va
 .rs-steps{margin:6px 0 6px;padding-left:22px;font-size:15px}
 .rs-steps li{margin:7px 0}
 .rs-steps button{margin-left:6px;font:600 13px inherit;font-family:inherit;border:1px solid var(--line);background:#fff;padding:3px 9px;border-radius:999px;cursor:pointer;color:var(--navy)}
-.yd-nav button.yd-jk{border-color:#c00000}
-.yd-nav button.yd-jk span{background:#c00000;color:#fff}
+.yd-nav button.yd-eu{border-color:#c00000}
+.yd-nav button.yd-eu span{background:#c00000;color:#fff}
 .rs-tag{position:absolute;right:12px;bottom:28px;background:rgba(20,33,61,.92);color:#fff;padding:6px 10px;border-radius:8px;font-size:14px;max-width:340px}
 .rs-frame{position:absolute;top:12px;right:56px;background:rgba(20,33,61,.9);color:#fff;font:800 26px/1 "Segoe UI",Arial,sans-serif;padding:8px 14px;border-radius:10px}
 input[type=date]{font:14px inherit;font-family:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:8px}

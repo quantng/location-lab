@@ -6,7 +6,7 @@
 <title>Remote sensing · Location Lab</title>
 <meta name="description" content="Remote sensing in the browser: Sentinel-2, Sentinel-1, Landsat, night lights and land cover. Bands, colour composites, NDVI and other indices, clouds and composites, time-lapse, time series, change, radar, classification, and the EUCA Detect eucalyptus workflow. Live data, no login.">
 <link rel="stylesheet" href="../lib/maplibre-gl.css">
-<link rel="stylesheet" href="rs.css?v=1">
+<link rel="stylesheet" href="rs.css?v=2">
 <script src="../lib/maplibre-gl.js"></script>
 <script src="../lib/geotiff.js"></script>
 </head>
@@ -38,9 +38,9 @@
       <button data-t="sar"><span>9</span>Radar</button>
       <button data-t="nl"><span>10</span>Night lights</button>
       <button data-t="lc"><span>11</span>Land cover &amp; terrain</button>
-      <div class="yd-grp">Machine learning and the JK Paper project</div>
+      <div class="yd-grp">Machine learning and the XYZ Paper Co. project</div>
       <button data-t="cls"><span>12</span>Classify (teach)</button>
-      <button data-t="jk" class="yd-jk"><span>★</span>EUCA Detect</button>
+      <button data-t="eu" class="yd-eu"><span>★</span>EUCA Detect</button>
       <button data-t="exp"><span>↓</span>Export</button>
     </nav>
 
@@ -179,15 +179,15 @@
       <div id="cs-out" class="ga-card">No examples yet. Aim for at least 5 per class.</div>
     </section>
 
-    <section class="ga-pane" id="p-jk" hidden>
-      <h2>★ EUCA Detect: eucalyptus around JK Paper, Songadh</h2>
+    <section class="ga-pane" id="p-eu" hidden>
+      <h2>★ EUCA Detect: eucalyptus around XYZ Paper Co., Songadh</h2>
       <p class="ga-lead">Where is the eucalyptus that feeds the mill, how much is there, and when will it be ready? Work through the steps.</p>
-      <ol class="rs-steps" id="jk-steps"></ol>
-      <div class="ga-row"><span class="ga-lab">Rings (km)</span><input type="text" id="jk-r" value="10, 25, 50" style="width:120px"><button id="jk-ring" class="ga-ghostbtn">Draw rings</button></div>
-      <div class="ga-row"><span class="ga-lab">Dry-season NDVI ≥</span><input type="range" id="jk-t1" min="0.3" max="0.8" step="0.01" value="0.55"><b id="jk-t1v">0.55</b></div>
-      <div class="ga-row"><span class="ga-lab">Monsoon NDVI ≥</span><input type="range" id="jk-t2" min="0.4" max="0.9" step="0.01" value="0.65"><b id="jk-t2v">0.65</b></div>
-      <div class="ga-row"><button id="jk-run" class="ga-primary">Find evergreen tree cover</button><span id="jk-prog" class="ga-small"></span></div>
-      <div id="jk-out" class="ga-card"></div>
+      <ol class="rs-steps" id="eu-steps"></ol>
+      <div class="ga-row"><span class="ga-lab">Rings (km)</span><input type="text" id="eu-r" value="10, 25, 50" style="width:120px"><button id="eu-ring" class="ga-ghostbtn">Draw rings</button></div>
+      <div class="ga-row"><span class="ga-lab">Dry-season NDVI ≥</span><input type="range" id="eu-t1" min="0.3" max="0.8" step="0.01" value="0.55"><b id="eu-t1v">0.55</b></div>
+      <div class="ga-row"><span class="ga-lab">Monsoon NDVI ≥</span><input type="range" id="eu-t2" min="0.4" max="0.9" step="0.01" value="0.65"><b id="eu-t2v">0.65</b></div>
+      <div class="ga-row"><button id="eu-run" class="ga-primary">Find evergreen tree cover</button><span id="eu-prog" class="ga-small"></span></div>
+      <div id="eu-out" class="ga-card"></div>
     </section>
 
     <section class="ga-pane" id="p-exp" hidden>
@@ -206,6 +206,6 @@
     <div id="swatch" class="rs-tag" hidden></div>
   </div>
 </main>
-<script type="module" src="rs.js?v=1"></script>
+<script type="module" src="rs.js?v=2"></script>
 </body>
 </html>

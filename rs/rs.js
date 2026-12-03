@@ -38,7 +38,7 @@ const offFor = (d0, d1) => (Date.parse(d0) + Date.parse(d1)) / 2 >= Date.parse('
 
 // ---------- presets ----------
 const PRESETS = [
-  { k: 'jk', n: 'Songadh (JK Paper)', b: CFG.jkBox, d: [`${LASTFULL}-01-15`, `${LASTFULL}-04-30`] },
+  { k: 'eu', n: 'Songadh (XYZ Paper Co.)', b: CFG.euBox, d: [`${LASTFULL}-01-15`, `${LASTFULL}-04-30`] },
   { k: 'mdi', n: 'Gurugram (MDI)', b: [76.98, 28.40, 77.16, 28.52] },
   { k: 'del', n: 'Delhi Airport', b: [77.03, 28.52, 77.17, 28.60] },
   { k: 'kaz', n: 'Kaziranga', b: [93.10, 26.52, 93.62, 26.78] },
@@ -205,8 +205,8 @@ function show(t) {
   if (!['scenes', 'nl'].includes(t) && map.getZoom() < 8.6) { const [w, s, e, n] = S.bbox; map.fitBounds([[w, s], [e, n]], { padding: 40, duration: 0 }); if (map.getZoom() < 9) map.setZoom(9); } $('#swatch').hidden = true; stopPlay();
   if (t !== 'tl') hideFrames(); if (t !== 'scenes') map.getSource('foot').setData(FC([])); if (t !== 'ts' && t !== 'cls') map.getSource('pts').setData(FC([]));
   if (t === 'ts') drawTsPts(); if (t === 'cls') drawClsPts();
-  if (!['cls', 'jk'].includes(t)) aerial(false);
-  if (!['chg', 'cls', 'jk', 'exp'].includes(t)) setImage('img', null);
+  if (!['cls', 'eu'].includes(t)) aerial(false);
+  if (!['chg', 'cls', 'eu', 'exp'].includes(t)) setImage('img', null);
   (TABFN[t] || (() => {}))();
 }
 async function guard(fn, out) { try { await fn(); } catch (e) { console.error(e); busy(false); if (out) $(out).innerHTML = `<b>Could not load:</b> ${e.message || e}. Check your internet connection, then try again (the satellite server can be slow for large boxes or long periods).`; } }
@@ -214,7 +214,7 @@ function onMapClick(e) {
   if (drawing) return drawClick(e.lngLat);
   const ll = [e.lngLat.lng, e.lngLat.lat];
   if (S.tab === 'bands') return guard(() => spectrum(ll), '#bd-out');
-  if (S.tab === 'idx' || S.tab === 'jk') return guard(() => pointIndex(ll), S.tab === 'idx' ? '#ix-out' : '#jk-out');
+  if (S.tab === 'idx' || S.tab === 'eu') return guard(() => pointIndex(ll), S.tab === 'idx' ? '#ix-out' : '#eu-out');
   if (S.tab === 'ts') return addTsPoint(ll);
   if (S.tab === 'cls') return addTrain(ll);
   if (S.tab === 'scenes') { const f = map.queryRenderedFeatures(e.point, { layers: ['foot-fill'] }); if (f.length) return showScene(f[f.length - 1].properties.id); }
@@ -354,7 +354,7 @@ function histogram() {
   $('#ix-out').innerHTML = `<b>${I.n}</b> over ${v.length.toLocaleString('en-IN')} pixels of ${pxSize(R.g).toFixed(0)} m (${fmtHa(v.length * ha)}): mean <b>${fmt(mean)}</b>, 5th–95th percentile ${fmt(quant(v, 0.05))} to ${fmt(quant(v, 0.95))}.${tab}`;
 }
 async function pointIndex(ll) {
-  const k = S.tab === 'jk' ? 'ndvi' : IX.i, I = INDEX[k]; const v = await pointValues(ll, [I.a, I.b]); if (!v) return;
+  const k = S.tab === 'eu' ? 'ndvi' : IX.i, I = INDEX[k]; const v = await pointValues(ll, [I.a, I.b]); if (!v) return;
   const a = v[I.a], b = v[I.b], val = (a - b) / (a + b);
   new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(ll).setHTML(`<b>${I.n} = ${fmt(val)}</b><br>${I.a} ${Math.round(a)} · ${I.b} ${Math.round(b)} (median of ${v.n} clear looks)<br><span class="ga-small">${ll[1].toFixed(4)}, ${ll[0].toFixed(4)}</span>`).addTo(map);
 }
@@ -550,37 +550,37 @@ async function runClassify() {
 function clsLegend() { legend('<b>Classified map</b>' + CS.cls.map(([n, c]) => sw(c, n)).join('') + '<div class="ga-small">dots: your examples</div>'); }
 
 // ---------- ★ EUCA Detect ----------
-const JK = CFG.jk;
-function ringsGeo(km) { return km.map(r => { const c = []; for (let a = 0; a <= 360; a += 4) { const t = a * Math.PI / 180; c.push([JK.lon + r / (111.32 * Math.cos(JK.lat * Math.PI / 180)) * Math.sin(t), JK.lat + r / 110.57 * Math.cos(t)]); } return { type: 'Feature', properties: { n: r + ' km' }, geometry: { type: 'LineString', coordinates: c } }; }); }
-const rings = () => $('#jk-r').value.split(/[ ,;]+/).map(Number).filter(v => v > 0 && v <= 150).sort((a, b) => a - b);
-function drawRings() { map.getSource('rings').setData(FC(ringsGeo(rings()))); map.getSource('mill').setData(FC([{ type: 'Feature', properties: { n: JK.name }, geometry: { type: 'Point', coordinates: [JK.lon, JK.lat] } }])); }
-const JKSTEPS = [
-  ['Go to the mill and draw the catchment rings.', 'Go', () => { const r = 25, dx = r / (111.32 * Math.cos(JK.lat * Math.PI / 180)), dy = r / 110.57; setAOI([JK.lon - dx, JK.lat - dy, JK.lon + dx, JK.lat + dy], true); drawRings(); }],
+const EU = CFG.eu;
+function ringsGeo(km) { return km.map(r => { const c = []; for (let a = 0; a <= 360; a += 4) { const t = a * Math.PI / 180; c.push([EU.lon + r / (111.32 * Math.cos(EU.lat * Math.PI / 180)) * Math.sin(t), EU.lat + r / 110.57 * Math.cos(t)]); } return { type: 'Feature', properties: { n: r + ' km' }, geometry: { type: 'LineString', coordinates: c } }; }); }
+const rings = () => $('#eu-r').value.split(/[ ,;]+/).map(Number).filter(v => v > 0 && v <= 150).sort((a, b) => a - b);
+function drawRings() { map.getSource('rings').setData(FC(ringsGeo(rings()))); map.getSource('mill').setData(FC([{ type: 'Feature', properties: { n: EU.name }, geometry: { type: 'Point', coordinates: [EU.lon, EU.lat] } }])); }
+const EUSTEPS = [
+  ['Go to the mill and draw the catchment rings.', 'Go', () => { const r = 25, dx = r / (111.32 * Math.cos(EU.lat * Math.PI / 180)), dy = r / 110.57; setAOI([EU.lon - dx, EU.lat - dy, EU.lon + dx, EU.lat + dy], true); drawRings(); }],
   ['Look at the land in the dry season (Feb–Apr): fields are bare, plantations stay green.', 'True colour', () => { setDates(seasons().dry); show('area'); }],
   ['False colour: plantations are even, deep-red blocks with straight edges.', 'False colour', () => { setDates(seasons().dry); CP.p = 'fc'; segOn('#cp-p', 'fc'); show('comp'); }],
   ['Dry-season NDVI, then post-monsoon NDVI: what stays green all year?', 'NDVI', () => { setDates(seasons().dry); IX.i = 'ndvi'; segOn('#ix-i', 'ndvi'); show('idx'); }],
-  ['Screen for evergreen tree cover with two thresholds (below), area by ring.', 'Run below', () => runJK()],
+  ['Screen for evergreen tree cover with two thresholds (below), area by ring.', 'Run below', () => runEU()],
   ['Click candidate blocks to read their NDVI calendar: eucalyptus stays high in Mar–May and drops sharply at harvest.', 'Time series', () => show('ts')],
   ['Confirm in sharp aerial imagery: straight rows, uniform crowns.', 'Aerial', () => { aerial(true); }],
   ['Teach the map: label examples of each class, classify, read the accuracy.', 'Classify', () => show('cls')],
   ['Find harvests: dry-season NDVI loss between two years.', 'Change', () => { const y = LASTFULL; $('#ch-a0').value = `${y - 1}-02-01`; $('#ch-a1').value = `${y - 1}-04-30`; $('#ch-b0').value = `${y}-02-01`; $('#ch-b1').value = `${y}-04-30`; show('chg'); }],
-  ['Export maps and numbers for JK Paper.', 'Export', () => show('exp')]];
+  ['Export maps and numbers for XYZ Paper Co.', 'Export', () => show('exp')]];
 function setDates([a, b]) { $('#d0').value = a; $('#d1').value = b; readForm(); }
 function segOn(sel, v) { $$(sel + ' button').forEach(b => b.classList.toggle('on', Object.values(b.dataset)[0] === v)); }
-TABFN.jk = () => { drawRings(); if (!isS2Main()) guard(async () => setTiles('main', await s2URL(s2.tc())), '#jk-out'); if (S.jkCanvas) { setImage('img', S.jkCanvas, S.jkR.g, 0.85); jkLegend(); } else $('#jk-out').innerHTML = `The mill: <b>${JK.name}</b> (${JK.lat.toFixed(3)}, ${JK.lon.toFixed(3)}). ${JK.note}`; };
-function jkLegend() { legend(`<b>Evergreen tree cover (candidate eucalyptus)</b>${sw('#c00000', 'Green in both the dry season and after the monsoon')}${sw('#fdae61', 'Green after the monsoon only (crops, deciduous forest)')}<div class="ga-small">dashed: distance rings from the mill</div>`); }
-async function runJK() {
-  show('jk'); const t1 = +$('#jk-t1').value, t2 = +$('#jk-t2').value, { dry, wet } = seasons(), g = planGrid(S.bbox, 16, 13);
-  busy(true, 'Reading dry-season NDVI…'); const A = await readGrid(await s2URL(s2.idxRaw('ndvi'), { d0: dry[0], d1: dry[1], cloud: 30 }), [[-1, 1]], g, (d, n) => $('#jk-prog').textContent = `dry: ${d} of ${n}`);
-  busy(true, 'Reading post-monsoon NDVI…'); const B = await readGrid(await s2URL(s2.idxRaw('ndvi'), { d0: wet[0], d1: wet[1], cloud: 40 }), [[-1, 1]], g, (d, n) => $('#jk-prog').textContent = `post-monsoon: ${d} of ${n}`);
-  busy(false); $('#jk-prog').textContent = '';
+TABFN.eu = () => { drawRings(); if (!isS2Main()) guard(async () => setTiles('main', await s2URL(s2.tc())), '#eu-out'); if (S.euCanvas) { setImage('img', S.euCanvas, S.euR.g, 0.85); euLegend(); } else $('#eu-out').innerHTML = `The mill: <b>${EU.name}</b> (${EU.lat.toFixed(3)}, ${EU.lon.toFixed(3)}). ${EU.note}`; };
+function euLegend() { legend(`<b>Evergreen tree cover (candidate eucalyptus)</b>${sw('#c00000', 'Green in both the dry season and after the monsoon')}${sw('#fdae61', 'Green after the monsoon only (crops, deciduous forest)')}<div class="ga-small">dashed: distance rings from the mill</div>`); }
+async function runEU() {
+  show('eu'); const t1 = +$('#eu-t1').value, t2 = +$('#eu-t2').value, { dry, wet } = seasons(), g = planGrid(S.bbox, 16, 13);
+  busy(true, 'Reading dry-season NDVI…'); const A = await readGrid(await s2URL(s2.idxRaw('ndvi'), { d0: dry[0], d1: dry[1], cloud: 30 }), [[-1, 1]], g, (d, n) => $('#eu-prog').textContent = `dry: ${d} of ${n}`);
+  busy(true, 'Reading post-monsoon NDVI…'); const B = await readGrid(await s2URL(s2.idxRaw('ndvi'), { d0: wet[0], d1: wet[1], cloud: 40 }), [[-1, 1]], g, (d, n) => $('#eu-prog').textContent = `post-monsoon: ${d} of ${n}`);
+  busy(false); $('#eu-prog').textContent = '';
   const N = g.W * g.H, cls = new Float32Array(N).fill(NaN), ok = new Uint8Array(N), rk = rings(), area = rk.map(() => [0, 0]), ha = pxArea(g) / 1e4; let tot = 0, ev = 0;
   for (let i = 0; i < N; i++) { if (!A.ok[i] || !B.ok[i]) continue; ok[i] = 1; tot++; const e = A.ch[0][i] >= t1 && B.ch[0][i] >= t2 ? 2 : B.ch[0][i] >= t2 ? 1 : 0; cls[i] = e; if (e === 2) ev++;
-    if (e === 2) { const [lo, la] = pixLL(g, i), dk = Math.hypot((lo - JK.lon) * 111.32 * Math.cos(JK.lat * Math.PI / 180), (la - JK.lat) * 110.57); const j = rk.findIndex(r => dk <= r); if (j >= 0) area[j][0]++; } }
-  const R = { g, ch: [cls], ok }; S.jkR = R; S.jkCanvas = paintGrid(R, i => cls[i] === 2 ? [192, 0, 0, 235] : cls[i] === 1 ? [253, 174, 97, 120] : null); S.last = { R, name: `evergreen_screen_${dry[0].slice(0, 4)}`, band: 0, int: true };
-  setImage('img', S.jkCanvas, g, 0.85); drawRings(); jkLegend();
+    if (e === 2) { const [lo, la] = pixLL(g, i), dk = Math.hypot((lo - EU.lon) * 111.32 * Math.cos(EU.lat * Math.PI / 180), (la - EU.lat) * 110.57); const j = rk.findIndex(r => dk <= r); if (j >= 0) area[j][0]++; } }
+  const R = { g, ch: [cls], ok }; S.euR = R; S.euCanvas = paintGrid(R, i => cls[i] === 2 ? [192, 0, 0, 235] : cls[i] === 1 ? [253, 174, 97, 120] : null); S.last = { R, name: `evergreen_screen_${dry[0].slice(0, 4)}`, band: 0, int: true };
+  setImage('img', S.euCanvas, g, 0.85); drawRings(); euLegend();
   let cum = 0; const rows = rk.map((r, j) => { cum += area[j][0]; return `<tr><td>within ${r} km</td><td class="n">${fmtHa(cum * ha)}</td></tr>`; }).join('');
-  $('#jk-out').innerHTML = `Dry season ${dry[0]} to ${dry[1]} (NDVI ≥ ${t1}) and post-monsoon ${wet[0]} to ${wet[1]} (NDVI ≥ ${t2}).<br>Evergreen tree cover in your box: <b>${fmtHa(ev * ha)}</b> (${(ev / tot * 100).toFixed(1)}% of ${pxSize(g).toFixed(0)} m pixels).<table><tr><th>Distance from the mill</th><th class="n">Evergreen tree cover</th></tr>${rows}</table><p class="ga-small">Rings beyond the yellow box are only partly counted: draw a bigger box in tab 0 for 50 km. This screen also catches irrigated orchards, sugarcane and evergreen forest: confirm in aerial imagery and with the classifier (tab 12).</p>`;
+  $('#eu-out').innerHTML = `Dry season ${dry[0]} to ${dry[1]} (NDVI ≥ ${t1}) and post-monsoon ${wet[0]} to ${wet[1]} (NDVI ≥ ${t2}).<br>Evergreen tree cover in your box: <b>${fmtHa(ev * ha)}</b> (${(ev / tot * 100).toFixed(1)}% of ${pxSize(g).toFixed(0)} m pixels).<table><tr><th>Distance from the mill</th><th class="n">Evergreen tree cover</th></tr>${rows}</table><p class="ga-small">Rings beyond the yellow box are only partly counted: draw a bigger box in tab 0 for 50 km. This screen also catches irrigated orchards, sugarcane and evergreen forest: confirm in aerial imagery and with the classifier (tab 12).</p>`;
 }
 
 // ---------- export ----------
@@ -624,7 +624,7 @@ function seg(sel, fn) { $$(sel + ' button').forEach(b => b.onclick = () => { $$(
 function wire() {
   $$('#nav button').forEach(b => b.onclick = () => show(b.dataset.t));
   $('#presets').innerHTML = PRESETS.map(p => `<button class="ga-chip" data-k="${p.k}">${p.n}</button>`).join('');
-  $$('#presets button').forEach(b => b.onclick = () => { const p = PRESETS.find(x => x.k === b.dataset.k); setAOI(p.b, true); if (p.d) setDates(p.d); if (p.k === 'jk') drawRings(); else { map.getSource('rings').setData(FC([])); map.getSource('mill').setData(FC([])); } TABFN.area(); });
+  $$('#presets button').forEach(b => b.onclick = () => { const p = PRESETS.find(x => x.k === b.dataset.k); setAOI(p.b, true); if (p.d) setDates(p.d); if (p.k === 'eu') drawRings(); else { map.getSource('rings').setData(FC([])); map.getSource('mill').setData(FC([])); } TABFN.area(); });
   $('#draw').onclick = startDraw; $('#useview').onclick = () => { const b = map.getBounds(); setAOI([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]); };
   $('#d0').value = S.d0; $('#d1').value = S.d1; seasonChips(); $('#d0').onchange = $('#d1').onchange = readForm;
   $('#cloud').oninput = e => { $('#cloudv').textContent = e.target.value + '%'; readForm(); };
@@ -647,11 +647,11 @@ function wire() {
   $('#lc-y').innerHTML = CFG.lc.io.years.map(v => `<option>${v}</option>`).join(''); $('#lc-y').value = CFG.lc.io.years[CFG.lc.io.years.length - 1]; seg('#lc-v', b => { LC.v = b.dataset.v; TABFN.lc(); }); $('#lc-y').onchange = () => TABFN.lc(); $('#lc-run').onclick = () => guard(lcArea, '#lc-out');
   seg('#cs-bg', b => aerial(b.dataset.b === 'hr')); $('#cs-undo').onclick = () => { CS.pts.pop(); CS.map = null; drawClsPts(); }; $('#cs-clr').onclick = () => { CS.pts = []; CS.map = null; CS.canvas = null; setImage('img', null); drawClsPts(); legend(null); };
   $('#cs-run').onclick = () => guard(runClassify, '#cs-out'); $('#cs-a').oninput = e => map.getLayer('r-img') && map.setPaintProperty('r-img', 'raster-opacity', +e.target.value / 100);
-  $('#jk-steps').innerHTML = JKSTEPS.map(([t, b], i) => `<li>${t}<button data-i="${i}">${b}</button></li>`).join(''); $$('#jk-steps button').forEach(b => b.onclick = () => guard(async () => JKSTEPS[+b.dataset.i][2](), '#jk-out'));
-  $('#jk-ring').onclick = drawRings; ['t1', 't2'].forEach(k => $('#jk-' + k).oninput = e => $(`#jk-${k}v`).textContent = (+e.target.value).toFixed(2)); $('#jk-run').onclick = () => guard(runJK, '#jk-out');
+  $('#eu-steps').innerHTML = EUSTEPS.map(([t, b], i) => `<li>${t}<button data-i="${i}">${b}</button></li>`).join(''); $$('#eu-steps button').forEach(b => b.onclick = () => guard(async () => EUSTEPS[+b.dataset.i][2](), '#eu-out'));
+  $('#eu-ring').onclick = drawRings; ['t1', 't2'].forEach(k => $('#eu-' + k).oninput = e => $(`#eu-${k}v`).textContent = (+e.target.value).toFixed(2)); $('#eu-run').onclick = () => guard(runEU, '#eu-out');
   $('#ex-png').onclick = () => guard(exportPNG, '#ex-out'); $('#ex-tif').onclick = () => guard(exportTIF, '#ex-out'); $('#ex-gif').onclick = () => guard(exportGif, '#ex-out'); $('#ex-csv').onclick = exportCSV; $('#ex-pts').onclick = exportPts;
-  // deep link: #jk, #ndvi etc.
+  // deep link: #eu, #ndvi etc.
   const h = location.hash.slice(1); if (h) map.once('load', () => setTimeout(() => $(`#nav [data-t="${h}"]`) && show(h), 300)); else map.once('load', () => setTimeout(() => TABFN.area(), 300));
 }
 initMap(); wire();
-window.__rs = { S, show, TABFN, CS, TSS, TL, runClassify, runJK, runChange, measureIdx, radarWater, lcArea, findScenes, buildFrames, exportTIF, exportPNG };
+window.__rs = { S, show, TABFN, CS, TSS, TL, runClassify, runEU, runChange, measureIdx, radarWater, lcArea, findScenes, buildFrames, exportTIF, exportPNG };
