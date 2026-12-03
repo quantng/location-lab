@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote sensing · Location Lab</title>
+<meta name="description" content="Remote sensing in the browser: Sentinel-2, Sentinel-1, Landsat, night lights and land cover. Bands, colour composites, NDVI and other indices, clouds and composites, time-lapse, time series, change, radar, classification, and the EUCA Detect eucalyptus workflow. Live data, no login.">
+<link rel="stylesheet" href="../lib/maplibre-gl.css">
+<link rel="stylesheet" href="rs.css?v=1">
+<script src="../lib/maplibre-gl.js"></script>
+<script src="../lib/geotiff.js"></script>
+</head>
+<body>
+<header class="ga-top">
+  <div class="ga-brand"><span class="ga-mark" aria-hidden="true"></span><b>Location Lab</b><span class="ga-sub">· Remote sensing: live satellite data in your browser</span></div>
+  <span class="ga-spacer"></span>
+  <a class="ga-ghost" href="video/RemoteSensing_walkthrough.mp4" target="_blank" rel="noopener">▶ Video</a>
+  <a class="ga-ghost" href="../geoai/" rel="noopener">GeoAI</a>
+  <a class="ga-ghost" href="../yourdata/" rel="noopener">Your data</a>
+  <a class="ga-ghost" href="../" rel="noopener">← Workbench</a>
+</header>
+<main class="ga-app">
+  <aside class="ga-side" id="side">
+    <nav class="yd-nav" id="nav">
+      <div class="yd-grp">Start</div>
+      <button data-t="area" class="on"><span>0</span>Area &amp; time</button>
+      <div class="yd-grp">See: pixels, bands and colour</div>
+      <button data-t="scenes"><span>1</span>Scenes &amp; coverage</button>
+      <button data-t="clouds"><span>2</span>Clouds &amp; composites</button>
+      <button data-t="bands"><span>3</span>Bands &amp; spectra</button>
+      <button data-t="comp"><span>4</span>Colour composites</button>
+      <button data-t="idx"><span>5</span>NDVI &amp; indices</button>
+      <div class="yd-grp">Time: what changed</div>
+      <button data-t="tl"><span>6</span>Time-lapse</button>
+      <button data-t="ts"><span>7</span>Time series</button>
+      <button data-t="chg"><span>8</span>Change</button>
+      <div class="yd-grp">Beyond the visible</div>
+      <button data-t="sar"><span>9</span>Radar</button>
+      <button data-t="nl"><span>10</span>Night lights</button>
+      <button data-t="lc"><span>11</span>Land cover &amp; terrain</button>
+      <div class="yd-grp">Machine learning and the JK Paper project</div>
+      <button data-t="cls"><span>12</span>Classify (teach)</button>
+      <button data-t="jk" class="yd-jk"><span>★</span>EUCA Detect</button>
+      <button data-t="exp"><span>↓</span>Export</button>
+    </nav>
+
+    <section class="ga-pane" id="p-area">
+      <h2>0 · Area and time</h2>
+      <p class="ga-lead">Every tab uses this area, these dates and this cloud limit. Pick a place, or draw your own box on the map.</p>
+      <div class="ga-row"><span class="ga-lab">Place</span><span id="presets" class="rs-chips"></span></div>
+      <div class="ga-row"><button id="draw" class="ga-ghostbtn">✎ Draw a box on the map</button><button id="useview" class="ga-ghostbtn">Use the current view</button></div>
+      <div id="aoi-info" class="ga-small"></div>
+      <div class="ga-row"><span class="ga-lab">From</span><input type="date" id="d0"><span class="ga-lab" style="min-width:auto">to</span><input type="date" id="d1"></div>
+      <div class="ga-row"><span class="ga-lab">Quick</span><span class="rs-chips" id="quick"></span></div>
+      <div class="ga-row"><span class="ga-lab">Max cloud</span><input type="range" id="cloud" min="0" max="100" step="5" value="20"><b id="cloudv">20%</b></div>
+      <div class="ga-row"><span class="ga-lab">Combine scenes</span><div class="ga-seg" id="agg"><button data-a="median" class="on">Median</button><button data-a="mean">Mean</button><button data-a="first">Least cloudy on top</button></div></div>
+      <div class="ga-row"><button id="go" class="ga-primary">Show true colour</button><span id="area-prog" class="ga-small"></span></div>
+      <div id="area-out" class="ga-card">Choose a place, then press Show true colour.</div>
+      <details class="yd-help"><summary>Where does the data come from?</summary>
+        <p>Sentinel-2 (ESA/Copernicus, 10 m, every 5 days), Sentinel-1 radar, Landsat, ESA WorldCover, Impact Observatory land use, Copernicus DEM and JRC surface water are read live from the Microsoft Planetary Computer; night lights from NASA GIBS. The server combines all scenes in your dates (median by default) and sends map tiles; nothing to install, no login.</p>
+      </details>
+    </section>
+
+    <section class="ga-pane" id="p-scenes" hidden>
+      <h2>1 · Scenes and coverage</h2>
+      <p class="ga-lead">A satellite images the Earth in strips as it orbits. Each outline is one scene in your dates; slide the days to watch the strips build up coverage.</p>
+      <div class="ga-row"><span class="ga-lab">Satellite</span><div class="ga-seg" id="sc-sat"><button data-s="sentinel-2-l2a" class="on">Sentinel-2</button><button data-s="sentinel-1-rtc">Sentinel-1 radar</button><button data-s="landsat-c2-l2">Landsat</button></div></div>
+      <div class="ga-row"><span class="ga-lab">Search area</span><div class="ga-seg" id="sc-ext"><button data-e="aoi" class="on">My area</button><button data-e="wide">Wide (500 km)</button></div></div>
+      <div class="ga-row"><button id="sc-run" class="ga-primary">Find scenes</button><span id="sc-prog" class="ga-small"></span></div>
+      <div class="ga-row"><span class="ga-lab">Days shown</span><input type="range" id="sc-day" min="1" max="1" value="1"><b id="sc-dayv"></b></div>
+      <div id="sc-out" class="ga-card">Press Find scenes.</div>
+    </section>
+
+    <section class="ga-pane" id="p-clouds" hidden>
+      <h2>2 · Clouds and composites</h2>
+      <p class="ga-lead">One scene can be cloudy. Combining all scenes in the dates (median of each pixel) removes most clouds. Compare.</p>
+      <div class="ga-row"><div class="ga-seg" id="cl-v"><button data-v="worst">Cloudiest scene</button><button data-v="best">Clearest scene</button><button data-v="comp" class="on">Composite</button></div></div>
+      <div class="ga-row"><span class="ga-lab">Max cloud</span><input type="range" id="cl-cloud" min="0" max="100" step="5" value="20"><b id="cl-cloudv">20%</b></div>
+      <div id="cl-out" class="ga-card"></div>
+    </section>
+
+    <section class="ga-pane" id="p-bands" hidden>
+      <h2>3 · Bands and spectral signatures</h2>
+      <p class="ga-lead">Each band is one colour of light, shown as a grey picture: bright = reflects a lot. Click the map to see how much each band reflects at that pixel: its spectral signature.</p>
+      <div class="ga-row"><div class="ga-seg rs-wrap" id="bd-b"></div></div>
+      <div class="ga-row"><span class="ga-lab">Stretch</span><input type="number" id="bd-lo" value="0" step="100" style="width:80px"><span>to</span><input type="number" id="bd-hi" value="3000" step="100" style="width:80px"><span class="ga-small">reflectance × 10,000</span></div>
+      <div id="bd-info" class="ga-card"></div>
+      <canvas id="bd-c" class="gm-sc" width="820" height="420" hidden></canvas>
+      <div id="bd-out" class="ga-small"></div>
+    </section>
+
+    <section class="ga-pane" id="p-comp" hidden>
+      <h2>4 · Colour composites</h2>
+      <p class="ga-lead">Put any three bands into the screen's red, green and blue. Near-infrared as red makes healthy plants glow red.</p>
+      <div class="ga-row"><div class="ga-seg rs-wrap" id="cp-p"><button data-p="tc" class="on">True colour</button><button data-p="fc">False colour (NIR)</button><button data-p="sw">SWIR (urban, burns)</button><button data-p="ag">Agriculture</button></div></div>
+      <div class="ga-row"><span class="ga-lab">Red</span><select id="cp-r"></select><span>Green</span><select id="cp-g"></select><span>Blue</span><select id="cp-b"></select></div>
+      <div id="cp-out" class="ga-card"></div>
+    </section>
+
+    <section class="ga-pane" id="p-idx" hidden>
+      <h2>5 · NDVI and other indices</h2>
+      <p class="ga-lead">An index combines two bands into one number per pixel. NDVI = (NIR − Red) / (NIR + Red): near 1 for dense green plants, 0 for bare ground, below 0 for water.</p>
+      <div class="ga-row"><div class="ga-seg rs-wrap" id="ix-i"><button data-i="ndvi" class="on">NDVI (plants)</button><button data-i="ndwi">NDWI (water)</button><button data-i="ndbi">NDBI (built-up)</button><button data-i="ndmi">NDMI (moisture)</button><button data-i="nbr">NBR (burns)</button></div></div>
+      <div class="ga-row"><span class="ga-lab">Palette</span><select id="ix-pal"><option value="rdylgn">Red–yellow–green</option><option value="greens">Greens</option><option value="viridis">Viridis</option><option value="spectral">Spectral</option><option value="gray">Grey</option></select></div>
+      <div class="ga-row"><span class="ga-lab">Stretch</span><input type="number" id="ix-lo" value="-0.2" step="0.05" style="width:74px"><span>to</span><input type="number" id="ix-hi" value="0.9" step="0.05" style="width:74px"><button class="ga-chip" id="ix-full">−1 to 1</button><button class="ga-chip" id="ix-auto">Min–max of my area</button></div>
+      <div class="ga-row"><button id="ix-run" class="ga-primary">Measure my area</button><span id="ix-prog" class="ga-small"></span></div>
+      <div id="ix-out" class="ga-card">Click the map for a value, or press Measure my area for the histogram.</div>
+      <canvas id="ix-c" class="gm-sc" width="820" height="360" hidden></canvas>
+    </section>
+
+    <section class="ga-pane" id="p-tl" hidden>
+      <h2>6 · Time-lapse</h2>
+      <p class="ga-lead">One composite per year (same season each year) or per month, played as an animation. Export it as a GIF.</p>
+      <div class="ga-row"><span class="ga-lab">Frames</span><div class="ga-seg" id="tl-m"><button data-m="year" class="on">One per year</button><button data-m="month">One per month</button></div></div>
+      <div class="ga-row"><span class="ga-lab">Years</span><select id="tl-y0"></select><span>to</span><select id="tl-y1"></select><span class="ga-small" id="tl-seas"></span></div>
+      <div class="ga-row"><span class="ga-lab">Show</span><div class="ga-seg" id="tl-v"><button data-v="tc" class="on">True colour</button><button data-v="fc">False colour</button><button data-v="ndvi">NDVI</button></div></div>
+      <div class="ga-row"><button id="tl-build" class="ga-primary">Build frames</button><button id="tl-play" class="ga-ghostbtn" disabled>▶ Play</button><span id="tl-prog" class="ga-small"></span></div>
+      <div class="ga-row"><span class="ga-lab">Frame</span><input type="range" id="tl-f" min="0" max="0" value="0"><b id="tl-fv"></b></div>
+      <div class="ga-row"><button id="tl-gif" class="ga-ghostbtn" disabled>Export GIF</button><span id="tl-gprog" class="ga-small"></span></div>
+      <div id="tl-out" class="ga-card"></div>
+    </section>
+
+    <section class="ga-pane" id="p-ts" hidden>
+      <h2>7 · Time series at a point</h2>
+      <p class="ga-lead">Click up to four places. Every clear Sentinel-2 scene gives one NDVI value per place: the plant's calendar. Evergreen trees stay high all year; crops rise and fall; a harvest shows as a sudden drop.</p>
+      <div class="ga-row"><span class="ga-lab">Years</span><select id="ts-y0"></select><span>to</span><select id="ts-y1"></select></div>
+      <div class="ga-row"><span class="ga-lab">Index</span><div class="ga-seg" id="ts-i"><button data-i="ndvi" class="on">NDVI</button><button data-i="ndmi">NDMI</button></div><button id="ts-clr" class="ga-ghostbtn">Clear points</button></div>
+      <div id="ts-prog" class="ga-small"></div>
+      <canvas id="ts-c" class="gm-sc" width="820" height="460"></canvas>
+      <div id="ts-out" class="ga-card">Click a place on the map.</div>
+    </section>
+
+    <section class="ga-pane" id="p-chg" hidden>
+      <h2>8 · Change between two periods</h2>
+      <p class="ga-lead">NDVI in period B minus NDVI in period A, pixel by pixel. Red = lost green cover (harvest, clearing, fire, construction); green = gained.</p>
+      <div class="ga-row"><span class="ga-lab">Period A</span><input type="date" id="ch-a0"><input type="date" id="ch-a1"></div>
+      <div class="ga-row"><span class="ga-lab">Period B</span><input type="date" id="ch-b0"><input type="date" id="ch-b1"></div>
+      <div class="ga-row"><span class="ga-lab">Index</span><div class="ga-seg" id="ch-i"><button data-i="ndvi" class="on">NDVI</button><button data-i="nbr">NBR (burns)</button><button data-i="ndbi">NDBI (built-up)</button></div></div>
+      <div class="ga-row"><span class="ga-lab">Threshold</span><input type="range" id="ch-t" min="0.05" max="0.6" step="0.05" value="0.25"><b id="ch-tv">0.25</b></div>
+      <div class="ga-row"><button id="ch-run" class="ga-primary">Compute change</button><span id="ch-prog" class="ga-small"></span></div>
+      <div id="ch-out" class="ga-card">Set two periods and press Compute change.</div>
+    </section>
+
+    <section class="ga-pane" id="p-sar" hidden>
+      <h2>9 · Radar (Sentinel-1)</h2>
+      <p class="ga-lead">Radar sends its own microwaves and sees through clouds, day and night. Smooth water reflects them away (dark); buildings and trees send them back (bright).</p>
+      <div class="ga-row"><div class="ga-seg rs-wrap" id="sr-v"><button data-v="vv" class="on">VV</button><button data-v="vh">VH</button><button data-v="rgb">VV · VH · ratio</button><button data-v="water">Water (VH <button data-v="water">Water (VV &lt; −18 dB)</button>lt; −20 dB)</button></div></div>
+      <div class="ga-row"><span class="ga-lab">Pass</span><div class="ga-seg" id="sr-o"><button data-o="any" class="on">Both</button><button data-o="ascending">Ascending (evening)</button><button data-o="descending">Descending (morning)</button></div></div>
+      <div class="ga-row"><button id="sr-run" class="ga-primary">Measure water area</button><span id="sr-prog" class="ga-small"></span></div>
+      <div id="sr-out" class="ga-card"></div>
+    </section>
+
+    <section class="ga-pane" id="p-nl" hidden>
+      <h2>10 · Night lights</h2>
+      <p class="ga-lead">VIIRS sees city, village and industrial lights at night: a proxy for people, electricity and economic activity.</p>
+      <div class="ga-row"><div class="ga-seg" id="nl-v"><button data-v="bm2012">Black Marble 2012</button><button data-v="bm2016" class="on">Black Marble 2016</button><button data-v="dnb">Last night (VIIRS)</button></div></div>
+      <div class="ga-row"><span class="ga-lab">Night date</span><input type="date" id="nl-d"></div>
+      <div class="ga-row"><span class="ga-lab">Opacity</span><input type="range" id="nl-a" min="0" max="100" value="90"></div>
+      <div id="nl-out" class="ga-card"></div>
+    </section>
+
+    <section class="ga-pane" id="p-lc" hidden>
+      <h2>11 · Land cover and terrain</h2>
+      <p class="ga-lead">Ready-made maps that classify every 10 m pixel, plus elevation and surface water. Measure the area of each class in your box.</p>
+      <div class="ga-row"><div class="ga-seg rs-wrap" id="lc-v"><button data-v="wc" class="on">ESA WorldCover</button><button data-v="io">Land use (Impact Observatory)</button><button data-v="dem">Elevation</button><button data-v="water">Surface water</button></div></div>
+      <div class="ga-row" id="lc-yr"><span class="ga-lab">Year</span><select id="lc-y"></select></div>
+      <div class="ga-row"><button id="lc-run" class="ga-primary">Area by class</button><span id="lc-prog" class="ga-small"></span></div>
+      <div id="lc-out" class="ga-card"></div>
+    </section>
+
+    <section class="ga-pane" id="p-cls" hidden>
+      <h2>12 · Classify: teach the map</h2>
+      <p class="ga-lead">Pick a class and click examples on the map (switch to the sharp aerial view to be sure). A random forest learns from the pixels' colours across two seasons and labels every pixel in your box.</p>
+      <div class="ga-row"><div class="ga-seg rs-wrap" id="cs-c"></div></div>
+      <div class="ga-row"><span class="ga-lab">Background</span><div class="ga-seg" id="cs-bg"><button data-b="comp" class="on">Satellite</button><button data-b="hr">Sharp aerial</button></div><button id="cs-undo" class="ga-ghostbtn">Undo</button><button id="cs-clr" class="ga-ghostbtn">Clear</button></div>
+      <div class="ga-row"><span class="ga-lab">Inputs</span><label class="ga-small"><input type="checkbox" id="cs-s1"> add radar (Sentinel-1 VH)</label></div>
+      <div class="ga-row"><button id="cs-run" class="ga-primary">Train and classify</button><span id="cs-prog" class="ga-small"></span></div>
+      <div class="ga-row"><span class="ga-lab">Opacity</span><input type="range" id="cs-a" min="0" max="100" value="80"></div>
+      <div id="cs-out" class="ga-card">No examples yet. Aim for at least 5 per class.</div>
+    </section>
+
+    <section class="ga-pane" id="p-jk" hidden>
+      <h2>★ EUCA Detect: eucalyptus around JK Paper, Songadh</h2>
+      <p class="ga-lead">Where is the eucalyptus that feeds the mill, how much is there, and when will it be ready? Work through the steps.</p>
+      <ol class="rs-steps" id="jk-steps"></ol>
+      <div class="ga-row"><span class="ga-lab">Rings (km)</span><input type="text" id="jk-r" value="10, 25, 50" style="width:120px"><button id="jk-ring" class="ga-ghostbtn">Draw rings</button></div>
+      <div class="ga-row"><span class="ga-lab">Dry-season NDVI ≥</span><input type="range" id="jk-t1" min="0.3" max="0.8" step="0.01" value="0.55"><b id="jk-t1v">0.55</b></div>
+      <div class="ga-row"><span class="ga-lab">Monsoon NDVI ≥</span><input type="range" id="jk-t2" min="0.4" max="0.9" step="0.01" value="0.65"><b id="jk-t2v">0.65</b></div>
+      <div class="ga-row"><button id="jk-run" class="ga-primary">Find evergreen tree cover</button><span id="jk-prog" class="ga-small"></span></div>
+      <div id="jk-out" class="ga-card"></div>
+    </section>
+
+    <section class="ga-pane" id="p-exp" hidden>
+      <h2>Export</h2>
+      <p class="ga-lead">Save what is on the map, or the numbers behind it.</p>
+      <div class="ga-row"><button id="ex-png" class="ga-primary">Map as PNG</button><span class="ga-small">a picture, with the legend</span></div>
+      <div class="ga-row"><button id="ex-tif" class="ga-ghostbtn">Last result as GeoTIFF</button><span class="ga-small">values with coordinates, opens in QGIS or ArcGIS</span></div>
+      <div class="ga-row"><button id="ex-gif" class="ga-ghostbtn">Time-lapse as GIF</button><button id="ex-csv" class="ga-ghostbtn">Time series as CSV</button><button id="ex-pts" class="ga-ghostbtn">Training points (GeoJSON)</button></div>
+      <div id="ex-out" class="ga-card"></div>
+    </section>
+  </aside>
+  <div class="ga-mapwrap">
+    <div id="map"></div>
+    <div id="legend" class="ga-legend" hidden></div>
+    <div id="busy" class="ga-busy" hidden>Working…</div>
+    <div id="swatch" class="rs-tag" hidden></div>
+  </div>
+</main>
+<script type="module" src="rs.js?v=1"></script>
+</body>
+</html>
