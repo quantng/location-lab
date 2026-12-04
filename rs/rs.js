@@ -206,7 +206,7 @@ const TABFN = {};
 function show(t) {
   S.tab = t; $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $$('.ga-pane').forEach(p => p.hidden = p.id !== 'p-' + t);
   if (!window.__ready) return; if (t === 'exp') return;
-  legend(null); if (!['nl', 'sens'].includes(t)) setTiles('over', null); if (t !== 'res' && map.getSource('pgrid')) pixelGrid(null);
+  legend(null); if (!['nl', 'sens'].includes(t)) setTiles('over', null); if (t !== 'res' && map.getSource('pgrid')) pixelGrid(null); if (!['yards', 'pm'].includes(t) && map.getSource('case')) map.getSource('case').setData(FC([]));
   if (!['scenes', 'nl'].includes(t) && map.getZoom() < 8.6) { const [w, s, e, n] = S.bbox; map.fitBounds([[w, s], [e, n]], { padding: 40, duration: 0 }); if (map.getZoom() < 9) map.setZoom(9); } $('#swatch').hidden = true; stopPlay();
   if (t !== 'tl') hideFrames(); if (t !== 'scenes') map.getSource('foot').setData(FC([])); if (t !== 'ts' && t !== 'cls') map.getSource('pts').setData(FC([]));
   if (t === 'ts') drawTsPts(); if (t === 'cls') drawClsPts();
@@ -654,11 +654,11 @@ async function googleTiles() {
   return `https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=${GSESS}&key=${encodeURIComponent(GKEY)}`;
 }
 const GOOATTR = 'Imagery © Google, Google Maps Platform (view only)';
-const SITES = [{ n: 'Maruti Manesar yard', ll: [76.9519, 28.3588], z: 16 }, { n: 'Mill, Songadh', ll: [73.5745, 21.2085], z: 15.6 }, { n: 'DLF Cyber City', ll: [77.0888, 28.4950], z: 15.8 }, { n: 'Mundra port', ll: [69.7155, 22.7420], z: 14.8 }];
+const SITES = [{ n: 'Car yard, Chennai', ll: [80.0086, 12.9957], z: 16.4 }, { n: 'Maruti Manesar plant', ll: [76.9000, 28.3640], z: 15.6 }, { n: 'Mill, Songadh', ll: [73.5745, 21.2085], z: 15.6 }, { n: 'DLF Cyber City', ll: [77.0888, 28.4950], z: 15.8 }, { n: 'Mundra port', ll: [69.7155, 22.7420], z: 14.8 }];
 function siteChips(sel, after) { $(sel).innerHTML = SITES.map((s, i) => `<button class="ga-chip" data-i="${i}">${s.n}</button>`).join(''); $$(sel + ' button').forEach(b => b.onclick = () => { const s = SITES[+b.dataset.i]; const d = 0.03; setAOI([s.ll[0] - d, s.ll[1] - d, s.ll[0] + d, s.ll[1] + d]); map.jumpTo({ center: s.ll, zoom: s.z }); after && after(); }); }
 async function landsatURL(params, { d0 = S.d0, d1 = S.d1, cloud = 30 } = {}) { const id = await mosaic('landsat-c2-l2', d0, d1, { cloud, extra: [{ op: 'in', args: [{ property: 'platform' }, ['landsat-8', 'landsat-9']] }] }); return mosaicURL(id, { collection: 'landsat-c2-l2', ...params, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false' }); }
 function pixelGrid(m) { // grid of the sensor's pixels around the map centre
-  if (!map.getSource('pgrid')) { map.addSource('pgrid', { type: 'geojson', data: FC([]) }); map.addLayer({ id: 'pgrid', type: 'line', source: 'pgrid', paint: { 'line-color': '#ffd400', 'line-width': 1.2, 'line-opacity': 0.85 } }); }
+  if (!map.getSource('pgrid')) { map.addSource('pgrid', { type: 'geojson', data: FC([]) }); map.addLayer({ id: 'pgrid', type: 'line', source: 'pgrid', paint: { 'line-color': '#ffd400', 'line-width': 0.9, 'line-opacity': 0.6 } }); }
   if (!m) { map.getSource('pgrid').setData(FC([])); return; }
   const c = map.getCenter(), kx = 111320 * Math.cos(c.lat * Math.PI / 180), ky = 110570, n = Math.min(14, Math.max(4, Math.round(420 / m))), x0 = Math.floor(c.lng * kx / m) * m, y0 = Math.floor(c.lat * ky / m) * m, L = [];
   for (let i = -n; i <= n; i++) { L.push([[(x0 + i * m) / kx, (y0 - n * m) / ky], [(x0 + i * m) / kx, (y0 + n * m) / ky]]); L.push([[(x0 - n * m) / kx, (y0 + i * m) / ky], [(x0 + n * m) / kx, (y0 + i * m) / ky]]); }
@@ -741,8 +741,8 @@ TABFN.speed = () => { const [w, s, e, n] = S.bbox; $('#sp-box').textContent = `5
 
 // ---------- 16 open data ----------
 let OD = null;
-TABFN.data = () => guard(async () => { if (!OD) OD = await (await fetch('opendata.json?v=1')).json(); drawData(); }, '#da-out');
-function drawData() { const q = ($('#da-q').value || '').toLowerCase(); const L = OD.filter(d => !q || JSON.stringify(d).toLowerCase().includes(q)); $('#da-out').innerHTML = `<p class="ga-small">${L.length} of ${OD.length} sources. <span class="rs-tag2">browser-ready</span> = a web page can read it directly (open CORS, no key).</p>` + L.map(d => `<div class="rs-dcard"><b>${d.name}</b>${d.browser ? '<span class="rs-tag2">browser-ready</span>' : '<span class="rs-tag2 no">needs code or key</span>'}<br>${d.what}<br><span class="ga-small">${d.res || ''}${d.years ? ' · ' + d.years : ''}${d.licence ? ' · ' + d.licence : ''}${d.where ? ' · ' + d.where : ''}</span>${d.access ? `<br><code>${d.access}</code>` : ''}</div>`).join(''); }
+TABFN.data = () => guard(async () => { if (!OD) OD = await (await fetch('opendata.json?v=2')).json(); drawData(); }, '#da-out');
+function drawData() { const q = ($('#da-q').value || '').toLowerCase(); const L = OD.filter(d => !q || JSON.stringify(d).toLowerCase().includes(q)); $('#da-out').innerHTML = `<p class="ga-small">${L.length} of ${OD.length} sources. <span class="rs-tag2">browser-ready</span> = a web page can read it directly (open CORS, no key).</p>` + L.map(d => `<div class="rs-dcard"><b>${d.name}</b>${d.browser ? '<span class="rs-tag2">browser-ready</span>' : '<span class="rs-tag2 no">needs code or key</span>'}<br>${d.what}<br><span class="ga-small">${d.res || ''}${d.years ? ' · ' + d.years : ''}${d.licence ? ' · ' + d.licence : ''}${d.where ? ' · ' + d.where : ''}</span>${d.access ? `<br><code>${d.access}</code>` : ''}${d.note ? `<br><span class="ga-small">${d.note}${d.tested ? ' · checked ' + d.tested.slice(0, 10) : ''}</span>` : ''}</div>`).join(''); }
 
 // ---------- 17 Places + imagery ----------
 const PLC = ['#c00000', '#1f78b4', '#33a02c', '#ff7f00', '#6a3d9a', '#b15928'];
@@ -832,6 +832,73 @@ async function loadBoundary(file) {
   $('#aoi-info').innerHTML += ` · <b>${file.name}</b>: ${rings.length} ring${rings.length > 1 ? 's' : ''}; analyses count only pixels inside it.`;
 }
 
+
+// ---------- C1 competitor yards and C2 project monitoring (case data in cases/) ----------
+const CASE = { yards: { d: null, i: 0, q: null, v: 'tc' }, pm: { d: null, i: 5, q: null, v: 'tc' } };
+const qRange = q => { const y = +q.slice(0, 4), k = +q[5]; const m0 = (k - 1) * 3 + 1, m1 = m0 + 2, last = new Date(Date.UTC(y, m1, 0)).getUTCDate(); return [`${y}-${String(m0).padStart(2, '0')}-01`, `${y}-${String(m1).padStart(2, '0')}-${last}`]; };
+function caseLayer(fc) {
+  if (!map.getSource('case')) { map.addSource('case', { type: 'geojson', data: FC([]) }); map.addLayer({ id: 'case-line', type: 'line', source: 'case', paint: { 'line-color': ['coalesce', ['get', 'col'], '#ffd400'], 'line-width': ['coalesce', ['get', 'w'], 3], 'line-dasharray': [2, 1] } }); map.addLayer({ id: 'case-lab', type: 'symbol', source: 'case', layout: { 'text-field': ['coalesce', ['get', 'n'], ''], 'text-font': ['Noto Sans Bold'], 'text-size': 14, 'text-offset': [0, -1.2] }, paint: { 'text-color': '#fff', 'text-halo-color': '#14213d', 'text-halo-width': 1.6 } }); }
+  map.getSource('case').setData(fc);
+}
+function polyBBox(rings) { let w = 180, s = 90, e = -180, n = -90; rings.flat(Infinity).forEach((v, i, a) => { if (i % 2) return; const x = a[i], y = a[i + 1]; w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }); return [w, s, e, n]; }
+async function caseImagery(C, ll, pad) {
+  const q = C.q, [d0, d1] = qRange(q), b = [ll[0] - pad, ll[1] - pad, ll[0] + pad, ll[1] + pad]; let leg = '';
+  if (C.v === 'tc') { setTiles('main', await s2URL(s2.tc(), { d0, d1, cloud: 60, agg: 'median', bbox: b })); leg = `<b>Sentinel-2 true colour, ${q}</b>median of the clear scenes in the quarter`; }
+  if (C.v === 'sar') { const id = await mosaic('sentinel-1-rtc', d0, d1, { bbox: b }); setTiles('main', mosaicURL(id, { collection: 'sentinel-1-rtc', ...CFG.s1.vv, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false' }), { attr: 'Contains modified Copernicus Sentinel-1 data · Microsoft Planetary Computer (RTC)' }); leg = `<b>Radar VV, ${q}</b><div class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="rl"><span>smooth, empty</span><span>metal, parked cars</span></div>`; }
+  if (C.v === 'goo') { setTiles('main', await googleTiles(), { attr: GOOATTR, maxzoom: 20, minzoom: 0 }); leg = '<b>Google satellite</b>undated; for viewing only'; }
+  return leg;
+}
+function lineChart(cv, xs, series, { y0 = null, y1 = null, fmtY = v => v.toFixed(2), title = '', mark = null } = {}) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, L = 92, R = 20, T = 54, B = 62; g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const all = series.flatMap(s => s.v.filter(v => v != null && isFinite(v))); let lo = y0 ?? Math.min(...all), hi = y1 ?? Math.max(...all); if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+  const X = i => L + (W - L - R) * (xs.length > 1 ? i / (xs.length - 1) : 0.5), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  g.font = 'bold 24px Segoe UI, Arial'; g.fillStyle = '#14213d'; g.textAlign = 'left'; g.fillText(title, 8, 28);
+  g.strokeStyle = '#e3e6ee'; g.lineWidth = 1; g.font = '19px Segoe UI, Arial'; g.fillStyle = '#555'; g.textAlign = 'right';
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, y = Y(v); g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillText(fmtY(v), L - 8, y + 6); }
+  g.textAlign = 'center'; const st = Math.ceil(xs.length / 6); xs.forEach((x, i) => { if (i % st === 0 || i === xs.length - 1) g.fillText(x, X(i), H - B + 28); });
+  if (mark != null) { g.strokeStyle = '#14213d'; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(X(mark), T); g.lineTo(X(mark), H - B); g.stroke(); g.setLineDash([]); }
+  series.forEach(s => { g.strokeStyle = s.c; g.lineWidth = s.w || 3.5; if (s.dash) g.setLineDash(s.dash); g.beginPath(); let on = false; s.v.forEach((v, i) => { if (v == null || !isFinite(v)) { on = false; return; } on ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); on = true; }); g.stroke(); g.setLineDash([]); });
+  let lx = L; g.font = 'bold 19px Segoe UI, Arial'; g.textAlign = 'left'; series.forEach(s => { g.fillStyle = s.c; g.fillRect(lx, H - 22, 22, 8); g.fillStyle = '#14213d'; g.fillText(s.n, lx + 28, H - 12); lx += 40 + g.measureText(s.n).width; });
+}
+const OEMCOL = { maruti: '#1f4e9c', hyundai: '#0aa', kia: '#b15928', tata: '#6a3d9a', mahindra: '#c00000', toyota: '#e6ab02' };
+async function loadCase(k, f) { if (!CASE[k].d) CASE[k].d = await (await fetch(`cases/${f}?v=1`)).json(); return CASE[k].d; }
+TABFN.yards = () => guard(async () => {
+  const D = await loadCase('yards', 'msil.json'), C = CASE.yards;
+  if (!$('#yd-list').children.length) { $('#yd-list').innerHTML = D.yards.map((y, i) => `<button class="ga-chip" data-i="${i}" style="border-color:${OEMCOL[y.oem] || '#999'}">${y.name.replace(/\s*\(.*\)/, '')}</button>`).join(''); $$('#yd-list button').forEach(b => b.onclick = () => { C.i = +b.dataset.i; TABFN.yards(); }); $('#yd-q').innerHTML = D.quarters.map(q => `<option>${q}</option>`).join(''); C.q = D.quarters[D.quarters.length - 1]; $('#yd-q').value = C.q; $('#yd-q').onchange = e => { C.q = e.target.value; TABFN.yards(); }; seg('#yd-v', b => { C.v = b.dataset.v; TABFN.yards(); }); }
+  $$('#yd-list button').forEach(b => b.classList.toggle('on', +b.dataset.i === C.i));
+  const y = D.yards[C.i], ll = [y.lon, y.lat], feats = [];
+  const P = y.polygon; ['yard', 'campus_ring'].forEach(k => (P[k] || []).forEach(rings => feats.push({ type: 'Feature', properties: { col: k === 'yard' ? '#ffd400' : '#ffffff', w: k === 'yard' ? 3 : 1.5, n: k === 'yard' ? 'finished-vehicle yard' : '' }, geometry: { type: 'Polygon', coordinates: rings } })));
+  (y.earlier_pins || []).forEach((p, j) => { feats.push({ type: 'Feature', properties: { col: '#ff3b30', w: 2, n: `earlier pin: ${y.offset_km[j]} km off` }, geometry: { type: 'LineString', coordinates: [[p.lon, p.lat], ll] } }); });
+  caseLayer(FC(feats)); map.getSource('pts').setData(FC((y.earlier_pins || []).map(p => ({ type: 'Feature', properties: { col: '#ff3b30', n: '' }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } }))));
+  const bb = polyBBox(P.campus_ring || P.yard); map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 60, duration: 0, maxZoom: 16.5 });
+  busy(true, 'Loading the quarter…'); const leg = await caseImagery(C, ll, 0.03); busy(false); legend(leg + sw('#ffd400', 'Yard outline') + sw('#ffffff', 'Plant campus') + ((y.earlier_pins || []).length ? sw('#ff3b30', 'Pin used in the March 2026 notebook') : ''));
+  const Q = y.quarterly, qi = D.quarters.indexOf(C.q), kp = D.kpi[y.oem] || {}, kk = Object.keys(kp).find(k => k !== 'plant_inventory_change' && k !== 'production'), kv = kk ? D.quarters.map(q => kp[kk][q] ?? null) : null;
+  const norm = a => { const v = a.filter(x => x != null && isFinite(x)), m = v.reduce((s, x) => s + x, 0) / v.length, sd = Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length) || 1; return a.map(x => x == null || !isFinite(x) ? null : (x - m) / sd); };
+  const ser = [{ n: 'Radar fill (VV p90)', c: '#1f4e9c', v: norm(Q.yard_vv_p90) }, { n: 'Parked-vehicle share', c: '#e6ab02', v: norm(Q.yard_veh_share) }]; if (kv) ser.push({ n: 'Company dispatches', c: '#c00000', v: norm(kv), dash: [8, 5] });
+  lineChart($('#yd-c'), D.quarters.map(q => q.replace('20', "'")), ser, { title: 'Quarter by quarter (each line scaled to its own average)', fmtY: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' sd', mark: qi });
+  const e = y.embedding_change_2022_2025 || {}, fl = Q.anomaly_flag.map((f, i) => f ? D.quarters[i] : null).filter(Boolean);
+  $('#yd-out').innerHTML = `<b>${y.name}</b> · ${y.company}<br>${y.note}<br>Yard <b>${y.yard_area_ha} ha</b>. In ${C.q}: <b>${Q.s2_clear_scenes[qi]}</b> clear optical scenes, <b>${Q.s1_scenes[qi]}</b> radar scenes; parked-vehicle share ${fmt(Q.yard_veh_share[qi] * 100, 0)}%, radar VV p90 ${fmt(Q.yard_vv_p90[qi], 1)} dB.${(y.offset_km || []).length ? `<br><b style="color:#c00000">The pin used in March 2026 is ${y.offset_km.join(', ')} km from this yard.</b> Check the location before you trust any number.` : ''}<br>Embedding change 2022→2025: ${fmt((e.yard_share_above_0_3 || 0) * 100, 0)}% of the yard changed strongly${e.yard_share_above_0_3 > 0.3 ? ' (new capacity being built)' : ''}.${fl.length ? `<br>Unusual quarters flagged: ${fl.join(', ')}.` : ''}
+  <br><span class="ga-small">Across 58 company-quarters, fuller yards on radar went with slower dispatch growth (r = −0.30). Treat it as a lead to investigate, not a forecast: radar is the backbone in the monsoon, when clear optical scenes drop to about 2 per quarter.</span>`;
+}, '#yd-out');
+TABFN.pm = () => guard(async () => {
+  const D = await loadCase('pm', 'pm.json'), C = CASE.pm, FLC = { green: '#1b7837', amber: '#e6ab02', red: '#c00000' };
+  const qs = D.projects[0].series.q;
+  if (!$('#pm-list').children.length) { $('#pm-list').innerHTML = D.projects.map((p, i) => `<button class="ga-chip" data-i="${i}"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${FLC[p.flag]};margin-right:5px"></i>${p.name.replace(/^DLF /, '').replace(/\s*\(.*\)/, '')}</button>`).join(''); $$('#pm-list button').forEach(b => b.onclick = () => { C.i = +b.dataset.i; TABFN.pm(); }); $('#pm-q').innerHTML = qs.map(q => `<option>${q}</option>`).join(''); C.q = qs[qs.length - 2]; $('#pm-q').value = C.q; $('#pm-q').onchange = e => { C.q = e.target.value; TABFN.pm(); }; seg('#pm-v', b => { C.v = b.dataset.v; TABFN.pm(); }); }
+  $$('#pm-list button').forEach(b => b.classList.toggle('on', +b.dataset.i === C.i));
+  const p = D.projects[C.i], ll = [p.lon, p.lat], rings = Array.isArray(p.polygon[0][0]) ? (Array.isArray(p.polygon[0][0][0]) ? p.polygon[0] : p.polygon) : [p.polygon];
+  caseLayer(FC([{ type: 'Feature', properties: { col: FLC[p.flag], w: 3.5, n: p.name.replace(/^DLF /, '').replace(/\s*\(.*\)/, '') }, geometry: { type: 'Polygon', coordinates: rings } }]));
+  const bb = polyBBox(rings); map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 90, duration: 0, maxZoom: 16 });
+  busy(true, 'Loading the quarter…'); const leg = await caseImagery(C, ll, 0.025); busy(false); legend(leg + sw(FLC[p.flag], `Site outline · status ${p.flag}`));
+  const S_ = p.series, qi = S_.q.indexOf(C.q);
+  lineChart($('#pm-c'), S_.q.map(q => q.replace('20', "'")), [{ n: 'Planned (RERA filing)', c: '#888', v: S_.pv, dash: [8, 5] }, { n: 'Earned (from satellite)', c: FLC[p.flag], v: S_.ev, w: 4.5 }, { n: 'Structure', c: '#1f4e9c', v: S_.sp, w: 2.5 }], { y0: 0, y1: 1, fmtY: v => Math.round(v * 100) + '%', title: 'Progress: plan versus what the satellite sees', mark: qi });
+  const a = p.amenities_1km || {}, ms = p.milestones || {};
+  $('#pm-out').innerHTML = `<b>${p.name}</b> · <b style="color:${FLC[p.flag]}">${p.flag.toUpperCase()}</b><br>${p.status}. ${p.early_warning && p.early_warning !== 'none' ? '<b>Early warning:</b> ' + p.early_warning + '.' : ''}
+  <br>Works start filed ${p.documented_start}; satellite saw excavation in ${ms.excavation || '–'}, structure rising ${ms.structure_rise || '–'}${ms.structure_complete ? ', structure complete ' + ms.structure_complete : ''}. Committed completion ${p.committed_completion}${p.forecast_structure_complete ? `; structure forecast ${p.forecast_structure_complete.slice(0, 7)}` : ''}${p.earned_schedule_variance_months != null ? `; schedule variance <b>${p.earned_schedule_variance_months > 0 ? '+' : ''}${p.earned_schedule_variance_months} months</b>` : ''}.
+  <br>In ${C.q}: radar VV ${fmt(S_.vv[qi], 1)} dB, NDVI ${fmt(S_.ndvi[qi])}, earned ${S_.ev[qi] != null ? Math.round(S_.ev[qi] * 100) + '%' : '–'} vs planned ${S_.pv[qi] != null ? Math.round(S_.pv[qi] * 100) + '%' : '–'}.
+  <br>Within 1 km (Google Places): ${a.schools ?? '–'} schools, ${a.hospitals ?? '–'} hospitals, ${a.malls ?? '–'} malls, ${a.metro_stations ?? '–'} metro stations → readiness <b>${p.readiness_score}/100</b>. Speculation Index percentile ${fmt(p.si_percentile, 0)} (${p.risk_category}).
+  <br><span class="ga-small">Registration: ${p.rera}</span>`;
+}, '#pm-out');
+
 // ---------- wiring ----------
 function seg(sel, fn) { $$(sel + ' button').forEach(b => b.onclick = () => { $$(sel + ' button').forEach(x => x.classList.toggle('on', x === b)); fn(b); }); }
 function wire() {
@@ -874,7 +941,6 @@ function wire() {
   const ys = []; for (let y = 2017; y <= 2025; y++) ys.push(y); $('#em-a').innerHTML = $('#em-b').innerHTML = ys.map(y => `<option>${y}</option>`).join(''); $('#em-a').value = 2018; $('#em-b').value = 2025;
   $('#em-run').onclick = () => guard(runEmb, '#em-out'); seg('#em-v', b => { EM.v = b.dataset.v; drawEmb(); });
   $('#aoi-file').onchange = e => e.target.files[0] && guard(() => loadBoundary(e.target.files[0]), '#aoi-info');
-  if (window.initCases) window.initCases();
   // deep link: #eu, #ndvi etc.
   let h = location.hash.slice(1); if (h === 'jk' || h === 'euca') h = 'eu'; if (!$(`#nav [data-t="${h}"]`)) h = 'area';
   map.once('load', () => setTimeout(() => { if (h === 'area') TABFN.area(); else show(h); }, 300));
