@@ -1,0 +1,242 @@
+[
+{
+"name": "Sentinel-2 L2A (AWS, Element 84 Earth Search)",
+"what": "Optical, 13 bands, surface reflectance, every 5 days.",
+"res": "10–60 m",
+"years": "2015–now",
+"licence": "Copernicus free and open",
+"where": "AWS Open Data (us-west-2)",
+"access": "STAC: https://earth-search.aws.element84.com/v1 · COGs: s3://sentinel-cogs",
+"browser": true
+},
+{
+"name": "Sentinel-2 L2A (Microsoft Planetary Computer)",
+"what": "Same Sentinel-2 data with a free tile and statistics server.",
+"res": "10–60 m",
+"years": "2015–now",
+"licence": "Copernicus free and open",
+"where": "Azure",
+"access": "STAC: https://planetarycomputer.microsoft.com/api/stac/v1 · tiles: /api/data/v1",
+"browser": true
+},
+{
+"name": "Landsat Collection 2 Level-2 (USGS)",
+"what": "Optical and thermal (surface temperature) since 1982; longest record for change.",
+"res": "30 m (thermal 100 m)",
+"years": "1982–now",
+"licence": "Public domain",
+"where": "AWS Open Data (requester pays) and Planetary Computer",
+"access": "s3://usgs-landsat · STAC: https://landsatlook.usgs.gov/stac-server",
+"browser": false
+},
+{
+"name": "Sentinel-1 GRD / RTC (radar)",
+"what": "C-band radar; sees through cloud, day and night. Floods, ships, construction, parked metal.",
+"res": "10 m",
+"years": "2014–now",
+"licence": "Copernicus free and open",
+"where": "AWS Open Data and Planetary Computer",
+"access": "s3://sentinel-s1-l1c · PC collection sentinel-1-rtc",
+"browser": true
+},
+{
+"name": "Sentinel-5P TROPOMI",
+"what": "Air quality: NO₂, SO₂, CO, methane; daily.",
+"res": "5.5 × 3.5 km",
+"years": "2018–now",
+"licence": "Copernicus free and open",
+"where": "AWS Open Data, NASA GIBS (pictures)",
+"access": "s3://meeo-s5p · GIBS layer TROPOMI_L2_Nitrogen_Dioxide_Tropospheric_Column",
+"browser": true
+},
+{
+"name": "VIIRS night lights (NASA Black Marble)",
+"what": "Light at night: activity, electrification, recovery after disasters.",
+"res": "500 m",
+"years": "2012–now",
+"licence": "NASA open",
+"where": "NASA LAADS, GIBS (pictures), Earth Engine",
+"access": "https://gibs.earthdata.nasa.gov · VNP46A",
+"browser": true
+},
+{
+"name": "Copernicus DEM GLO-30",
+"what": "Terrain height for slope, flood risk, line of sight.",
+"res": "30 m",
+"years": "2021 release",
+"licence": "Free with attribution",
+"where": "AWS Open Data",
+"access": "s3://copernicus-dem-30m",
+"browser": true
+},
+{
+"name": "ESA WorldCover",
+"what": "Global land cover map, 11 classes.",
+"res": "10 m",
+"years": "2020, 2021",
+"licence": "CC BY 4.0",
+"where": "AWS Open Data",
+"access": "s3://esa-worldcover",
+"browser": true
+},
+{
+"name": "Impact Observatory / Esri annual land use",
+"what": "Annual 9-class land use made by machine learning from Sentinel-2.",
+"res": "10 m",
+"years": "2017–2023",
+"licence": "CC BY 4.0",
+"where": "Planetary Computer, Esri Living Atlas",
+"access": "PC collection io-lulc-annual-v02",
+"browser": true
+},
+{
+"name": "JRC Global Surface Water",
+"what": "How often each pixel was water, 1984–2021.",
+"res": "30 m",
+"years": "1984–2021",
+"licence": "Free with attribution",
+"where": "Google, Planetary Computer",
+"access": "PC collection jrc-gsw",
+"browser": true
+},
+{
+"name": "AlphaEarth Foundations embeddings (Google DeepMind)",
+"what": "64 numbers per pixel summarising a year of optical, radar, terrain and climate.",
+"res": "10 m",
+"years": "2017–2025",
+"licence": "CC BY 4.0",
+"where": "Source Cooperative (AWS), Earth Engine",
+"access": "https://data.source.coop/tge-labs/aef/v1/annual/",
+"browser": true
+},
+{
+"name": "Google Open Buildings",
+"what": "Building footprints for Africa, South and Southeast Asia, Latin America, with confidence.",
+"res": "polygons",
+"years": "2023 (v3); 2.5D temporal 2016–2023",
+"licence": "CC BY 4.0 / ODbL",
+"where": "Google Cloud, Source Cooperative",
+"access": "https://sites.research.google/open-buildings/",
+"browser": false
+},
+{
+"name": "Microsoft Global ML Building Footprints",
+"what": "1.4 billion building outlines from Bing imagery.",
+"res": "polygons",
+"years": "2014–2024 imagery",
+"licence": "ODbL",
+"where": "Azure, Source Cooperative",
+"access": "https://github.com/microsoft/GlobalMLBuildingFootprints",
+"browser": false
+},
+{
+"name": "Overture Maps",
+"what": "Open map data: places, buildings, roads, administrative areas; monthly releases.",
+"res": "vector",
+"years": "monthly",
+"licence": "CDLA / ODbL",
+"where": "AWS and Azure (GeoParquet)",
+"access": "s3://overturemaps-us-west-2/release/",
+"browser": false
+},
+{
+"name": "OpenStreetMap",
+"what": "Roads, buildings, shops, land use mapped by volunteers.",
+"res": "vector",
+"years": "live",
+"licence": "ODbL",
+"where": "Geofabrik extracts, Overpass API",
+"access": "https://download.geofabrik.de/asia/india.html",
+"browser": true
+},
+{
+"name": "NASA HLS (Harmonized Landsat Sentinel-2)",
+"what": "Landsat and Sentinel-2 on one 30 m grid: a clear view every 2–3 days.",
+"res": "30 m",
+"years": "2013–now",
+"licence": "NASA open",
+"where": "NASA Earthdata (login), AWS",
+"access": "STAC: https://cmr.earthdata.nasa.gov/stac/LPCLOUD",
+"browser": false
+},
+{
+"name": "MODIS (Terra, Aqua)",
+"what": "Daily global vegetation, fire, snow, temperature since 2000.",
+"res": "250 m–1 km",
+"years": "2000–now",
+"licence": "NASA open",
+"where": "Planetary Computer, AWS, GIBS",
+"access": "PC collections modis-*",
+"browser": true
+},
+{
+"name": "NASA FIRMS active fires",
+"what": "Fire detections within 3 hours (MODIS, VIIRS).",
+"res": "375 m–1 km points",
+"years": "2000–now",
+"licence": "NASA open",
+"where": "FIRMS API (free key)",
+"access": "https://firms.modaps.eosdis.nasa.gov/api/",
+"browser": false
+},
+{
+"name": "ERA5 climate reanalysis",
+"what": "Hourly temperature, rain, wind since 1940.",
+"res": "~31 km",
+"years": "1940–now",
+"licence": "Copernicus licence",
+"where": "AWS Open Data, Copernicus Climate Data Store",
+"access": "s3://nsf-ncar-era5",
+"browser": false
+},
+{
+"name": "ISRO Bhuvan",
+"what": "Indian satellite products: Resourcesat LISS-III/IV, Cartosat DEM, thematic maps.",
+"res": "5.8–56 m",
+"years": "varies",
+"licence": "Government of India (registration)",
+"where": "bhuvan.nrsc.gov.in, Bhoonidhi",
+"access": "https://bhoonidhi.nrsc.gov.in",
+"browser": false
+},
+{
+"name": "Esri World Imagery",
+"what": "Sub-metre basemap mosaic for viewing; dates vary.",
+"res": "~0.3–1 m",
+"years": "mixed",
+"licence": "View-only terms",
+"where": "Esri tile service",
+"access": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+"browser": true
+},
+{
+"name": "Google Maps Platform (Map Tiles, Places)",
+"what": "Very high resolution imagery to view, and Places: names, types, ratings of businesses.",
+"res": "~0.15–0.5 m; points",
+"years": "mixed / live",
+"licence": "Paid API key; no tracing or ML on imagery",
+"where": "Google Cloud",
+"access": "tile.googleapis.com · places.googleapis.com",
+"browser": false
+},
+{
+"name": "Planet (commercial)",
+"what": "PlanetScope daily 3 m; SkySat 0.5 m tasking.",
+"res": "0.5–3 m",
+"years": "2016–now",
+"licence": "Commercial; education programme",
+"where": "Planet API",
+"access": "https://www.planet.com",
+"browser": false
+},
+{
+"name": "Maxar / Airbus (commercial)",
+"what": "Very high resolution tasking: WorldView 0.3 m, Pléiades Neo 0.3 m.",
+"res": "0.3–0.5 m",
+"years": "2000s–now",
+"licence": "Commercial",
+"where": "Vendor portals",
+"access": "https://www.maxar.com · https://www.intelligence-airbusds.com",
+"browser": false
+}
+]

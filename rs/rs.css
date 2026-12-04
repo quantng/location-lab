@@ -83,3 +83,11 @@ select{font:14px inherit;font-family:inherit;padding:5px 8px;border:1px solid va
 .rs-tag{position:absolute;right:12px;bottom:28px;background:rgba(20,33,61,.92);color:#fff;padding:6px 10px;border-radius:8px;font-size:14px;max-width:340px}
 .rs-frame{position:absolute;top:12px;right:56px;background:rgba(20,33,61,.9);color:#fff;font:800 26px/1 "Segoe UI",Arial,sans-serif;padding:8px 14px;border-radius:10px}
 input[type=date]{font:14px inherit;font-family:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:8px}
+
+.rs-mini{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.rs-mini td,.rs-mini th{border-bottom:1px solid var(--line);padding:4px 5px;text-align:left;vertical-align:top}
+.rs-modal{position:fixed;inset:0;background:rgba(20,33,61,.45);z-index:9999;display:flex;align-items:center;justify-content:center}.rs-modal[hidden]{display:none}
+.rs-mbox{background:#fff;border-radius:14px;padding:18px 20px;width:min(460px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.3)}.rs-mbox h3{margin:0 0 6px}
+.rs-dcard{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px}.rs-dcard b{font-size:14.5px}.rs-tag2{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;margin-left:4px;background:#e8f1fb;color:#1f5fa8}.rs-tag2.no{background:#f2f2f2;color:#666}
+.rs-dcard code{font-size:12px;word-break:break-all}
+
+.sp-chart h3{margin:10px 0 4px;font-size:14px}.sp-l{font-size:13px;margin-top:5px}.sp-b{display:flex;align-items:center;gap:6px}.sp-b i{display:block;height:16px;border-radius:3px}.sp-b span{font-size:13px;font-weight:600;white-space:nowrap}

@@ -6,9 +6,10 @@
 <title>Remote sensing · Location Lab</title>
 <meta name="description" content="Remote sensing in the browser: Sentinel-2, Sentinel-1, Landsat, night lights and land cover. Bands, colour composites, NDVI and other indices, clouds and composites, time-lapse, time series, change, radar, classification, and the EUCA Detect eucalyptus workflow. Live data, no login.">
 <link rel="stylesheet" href="../lib/maplibre-gl.css">
-<link rel="stylesheet" href="rs.css?v=3">
+<link rel="stylesheet" href="rs.css?v=5">
 <script src="../lib/maplibre-gl.js"></script>
 <script src="../lib/geotiff.js"></script>
+<script src="../geofm/lib/fzstd.js"></script>
 </head>
 <body>
 <header class="ga-top">
@@ -38,6 +39,16 @@
       <button data-t="sar"><span>9</span>Radar</button>
       <button data-t="nl"><span>10</span>Night lights</button>
       <button data-t="lc"><span>11</span>Land cover &amp; terrain</button>
+      <div class="yd-grp">Managers' toolkit: data, resolution, value</div>
+      <button data-t="res"><span>13</span>Resolution &amp; clarity</button>
+      <button data-t="sens"><span>14</span>Sensors &amp; value</button>
+      <button data-t="speed"><span>15</span>Cloud-native speed</button>
+      <button data-t="data"><span>16</span>Open data sources</button>
+      <button data-t="places"><span>17</span>Places + imagery</button>
+      <button data-t="emb"><span>18</span>Embeddings</button>
+      <div class="yd-grp">Business cases</div>
+      <button data-t="yards"><span>C1</span>Competitor yards</button>
+      <button data-t="pm"><span>C2</span>Project monitoring</button>
       <div class="yd-grp">Machine learning and the XYZ Paper Co. project</div>
       <button data-t="cls"><span>12</span>Classify (teach)</button>
       <button data-t="eu" class="yd-eu"><span>★</span>EUCA Detect</button>
@@ -49,6 +60,7 @@
       <p class="ga-lead">Every tab uses this area, these dates and this cloud limit. Pick a place, or draw your own box on the map.</p>
       <div class="ga-row"><span class="ga-lab">Place</span><span id="presets" class="rs-chips"></span></div>
       <div class="ga-row"><button id="draw" class="ga-ghostbtn">✎ Draw a box on the map</button><button id="useview" class="ga-ghostbtn">Use the current view</button></div>
+      <div class="ga-row"><label class="ga-ghostbtn" style="cursor:pointer">⬆ Upload a boundary (GeoJSON)<input type="file" id="aoi-file" accept=".geojson,.json" hidden></label></div>
       <div id="aoi-info" class="ga-small"></div>
       <div class="ga-row"><span class="ga-lab">From</span><input type="date" id="d0"><span class="ga-lab" style="min-width:auto">to</span><input type="date" id="d1"></div>
       <div class="ga-row"><span class="ga-lab">Quick</span><span class="rs-chips" id="quick"></span></div>
@@ -168,12 +180,94 @@
       <div id="lc-out" class="ga-card"></div>
     </section>
 
+
+    <section class="ga-pane" id="p-res" hidden>
+      <h2>13 · Resolution and clarity</h2>
+      <p class="ga-lead">The same place from 30 m to under 1 m. Smaller pixels show more, but cost more and come less often. Switch the source and watch what a manager can and cannot tell.</p>
+      <div class="ga-row"><span class="ga-lab">Go to</span><span class="rs-chips" id="re-go"></span></div>
+      <div class="ga-row"><div class="ga-seg rs-wrap" id="re-s"><button data-s="ls">Landsat · 30 m</button><button data-s="s2" class="on">Sentinel-2 · 10 m</button><button data-s="esri">Esri aerial · ~0.5 m</button><button data-s="goo">Google · ~0.15–0.5 m</button></div></div>
+      <div class="ga-row"><label class="ga-small"><input type="checkbox" id="re-grid" checked> draw this sensor's pixel grid</label></div>
+      <div id="re-out" class="ga-card"></div>
+      <table class="rs-mini"><tr><th>Resolution</th><th>Question it answers</th><th>Example</th></tr>
+      <tr><td><b>Spatial</b></td><td>How small a thing can I see?</td><td>Landsat 30 m · Sentinel-2 10 m · Pléiades Neo 0.3 m</td></tr>
+      <tr><td><b>Spectral</b></td><td>How many colours of light?</td><td>Sentinel-2: 13 bands · hyperspectral: 200+</td></tr>
+      <tr><td><b>Temporal</b></td><td>How often does it come back?</td><td>Sentinel-2: 5 days · Planet: daily · Landsat: 8 days (two satellites)</td></tr>
+      <tr><td><b>Radiometric</b></td><td>How finely does it grade brightness?</td><td>Sentinel-2: 12-bit (4,096 levels)</td></tr></table>
+    </section>
+
+    <section class="ga-pane" id="p-sens" hidden>
+      <h2>14 · Sensors and their economic value</h2>
+      <p class="ga-lead">Each sensor measures something different, so each answers a different business question. Same place, seven views.</p>
+      <div class="ga-row"><span class="ga-lab">Go to</span><span class="rs-chips" id="se-go"></span></div>
+      <div class="ga-row"><div class="ga-seg rs-wrap" id="se-s"><button data-s="tc" class="on">True colour</button><button data-s="nir">Near-infrared</button><button data-s="swir">Short-wave IR</button><button data-s="lst">Thermal IR (heat)</button><button data-s="nl">Night lights</button><button data-s="sar">Radar</button><button data-s="no2">NO₂ (air)</button></div></div>
+      <div class="ga-row" id="se-drow" hidden><span class="ga-lab">Day</span><input type="date" id="se-d"></div>
+      <div id="se-out" class="ga-card"></div>
+    </section>
+
+    <section class="ga-pane" id="p-speed" hidden>
+      <h2>15 · Cloud-native versus traditional</h2>
+      <p class="ga-lead">The traditional way downloads whole files (hundreds of megabytes per band) before you see anything. Cloud-native files (Cloud-Optimized GeoTIFFs, found through a STAC catalogue) let your browser fetch only the bytes for your box. Measure it on your own connection.</p>
+      <div class="ga-row"><span class="ga-lab">Box</span><span class="ga-small" id="sp-box"></span></div>
+      <div class="ga-row"><button id="sp-run" class="ga-primary">Run the speed test</button><span id="sp-prog" class="ga-small"></span></div>
+      <div id="sp-c" class="sp-chart"></div>
+      <div id="sp-out" class="ga-card">Uses the Sentinel-2 Cloud-Optimized GeoTIFFs on AWS Open Data (Element 84 Earth Search) for a 5 km box at the centre of your area.</div>
+    </section>
+
+    <section class="ga-pane" id="p-data" hidden>
+      <h2>16 · Open data sources</h2>
+      <p class="ga-lead">Where the free satellite and map data live, how to reach them, and which ones a browser can read directly.</p>
+      <div class="ga-row"><input type="text" id="da-q" placeholder="Filter: radar, buildings, India…" style="width:100%"></div>
+      <div id="da-out"></div>
+    </section>
+
+    <section class="ga-pane" id="p-places" hidden>
+      <h2>17 · Places + imagery (Google Maps Platform)</h2>
+      <p class="ga-lead">Satellites show what is on the ground; Places says what it is (a dealer, a warehouse, a school) and how people rate it. Together they answer questions neither can alone.</p>
+      <div class="ga-row"><button id="pl-key" class="ga-ghostbtn">🔑 Enter Google API key</button><button id="pl-forget" class="ga-ghostbtn">Forget key</button><span id="pl-ks" class="ga-small">No key in this tab.</span></div>
+      <div class="ga-row"><span class="ga-lab">Find</span><input type="text" id="pl-q" value="car dealer" style="width:170px"><span class="rs-chips" id="pl-chips"></span></div>
+      <div class="ga-row"><button id="pl-run" class="ga-primary">Search my area</button><label class="ga-small"><input type="checkbox" id="pl-goo"> Google satellite underneath</label><span id="pl-prog" class="ga-small"></span></div>
+      <div id="pl-out" class="ga-card">Enter a key, then search. Results are pinned on the map and listed here.</div>
+    </section>
+
+    <section class="ga-pane" id="p-emb" hidden>
+      <h2>18 · Geospatial embeddings: closing the gap to the KPI</h2>
+      <p class="ga-lead">NDVI and other indices use two or three bands. An embedding (Google DeepMind's AlphaEarth Foundations) summarises a whole year of optical, radar and terrain data into 64 numbers per 10 m pixel. Similar places get similar numbers; change shows up as distance.</p>
+      <div class="ga-row"><span class="ga-lab">Years</span><select id="em-a"></select><span>to</span><select id="em-b"></select><span class="ga-lab" style="min-width:auto">Pixel</span><select id="em-r"><option value="10">10 m</option><option value="20" selected>20 m</option><option value="40">40 m</option></select></div>
+      <div class="ga-row"><button id="em-run" class="ga-primary">Read embeddings for my box</button><span id="em-prog" class="ga-small"></span></div>
+      <div class="ga-row"><div class="ga-seg rs-wrap" id="em-v"><button data-v="pca" class="on">What is where (colour = 3 summaries)</button><button data-v="chg">What changed</button><button data-v="sim">Look-alikes (click)</button></div></div>
+      <div id="em-out" class="ga-card">Keep the box under about 20 km a side. Then open tab 12 and tick "add embeddings" to see the accuracy gain.</div>
+    </section>
+
+    <section class="ga-pane" id="p-yards" hidden>
+      <h2>C1 · Competitor yards: a CFO's quarterly view</h2>
+      <p class="ga-lead">Finished-vehicle yards of India's car makers, watched every quarter from space: radar for metal, optical for fill, embeddings for structural change.</p>
+      <div id="yd-list" class="rs-chips"></div>
+      <div class="ga-row"><span class="ga-lab">Quarter</span><select id="yd-q"></select><div class="ga-seg" id="yd-v"><button data-v="tc" class="on">True colour</button><button data-v="sar">Radar</button><button data-v="goo">Google (view)</button></div></div>
+      <canvas id="yd-c" class="gm-sc" width="820" height="420"></canvas>
+      <div id="yd-out" class="ga-card">Loading…</div>
+    </section>
+
+    <section class="ga-pane" id="p-pm" hidden>
+      <h2>C2 · Project monitoring: construction progress from space</h2>
+      <p class="ga-lead">Is the project on schedule? Radar backscatter rises as concrete and steel go up; embeddings register the structural change; night lights show occupancy after handover.</p>
+      <div id="pm-list" class="rs-chips"></div>
+      <div class="ga-row"><span class="ga-lab">Quarter</span><select id="pm-q"></select><div class="ga-seg" id="pm-v"><button data-v="tc" class="on">True colour</button><button data-v="sar">Radar</button><button data-v="goo">Google (view)</button></div></div>
+      <canvas id="pm-c" class="gm-sc" width="820" height="420"></canvas>
+      <div id="pm-out" class="ga-card">Loading…</div>
+    </section>
+
+    <div id="keybox" class="rs-modal" hidden><div class="rs-mbox">
+      <h3>Google Maps Platform API key</h3>
+      <p class="ga-small">Used only in this browser tab for Places search and Google imagery. It is not saved, not sent anywhere except Google, and disappears when you close or reload the page.</p>
+      <input type="password" id="kb-in" autocomplete="off" spellcheck="false" placeholder="Paste key (AIza…)" style="width:100%">
+      <div class="ga-row" style="justify-content:flex-end"><button id="kb-cancel" class="ga-ghostbtn">Cancel</button><button id="kb-ok" class="ga-primary">Use for this session</button></div>
+    </div></div>
     <section class="ga-pane" id="p-cls" hidden>
       <h2>12 · Classify: teach the map</h2>
       <p class="ga-lead">Pick a class and click examples on the map (switch to the sharp aerial view to be sure). A random forest learns from the pixels' colours across two seasons and labels every pixel in your box.</p>
       <div class="ga-row"><div class="ga-seg rs-wrap" id="cs-c"></div></div>
       <div class="ga-row"><span class="ga-lab">Background</span><div class="ga-seg" id="cs-bg"><button data-b="comp" class="on">Satellite</button><button data-b="hr">Sharp aerial</button></div><button id="cs-undo" class="ga-ghostbtn">Undo</button><button id="cs-clr" class="ga-ghostbtn">Clear</button></div>
-      <div class="ga-row"><span class="ga-lab">Inputs</span><label class="ga-small"><input type="checkbox" id="cs-s1"> add radar (Sentinel-1 VH)</label></div>
+      <div class="ga-row"><span class="ga-lab">Inputs</span><label class="ga-small"><input type="checkbox" id="cs-s1"> add radar (Sentinel-1 VH)</label><label class="ga-small"><input type="checkbox" id="cs-emb"> add embeddings (AlphaEarth, 8 summaries)</label></div>
       <div class="ga-row"><button id="cs-run" class="ga-primary">Train and classify</button><span id="cs-prog" class="ga-small"></span></div>
       <div class="ga-row"><span class="ga-lab">Opacity</span><input type="range" id="cs-a" min="0" max="100" value="80"></div>
       <div id="cs-out" class="ga-card">No examples yet. Aim for at least 5 per class.</div>
@@ -206,6 +300,6 @@
     <div id="swatch" class="rs-tag" hidden></div>
   </div>
 </main>
-<script type="module" src="rs.js?v=7"></script>
+<script type="module" src="rs.js?v=9"></script>
 </body>
 </html>

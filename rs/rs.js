@@ -1,7 +1,9 @@
 // Location Lab · Remote sensing — live Sentinel-2 / Sentinel-1 / Landsat / land cover / night lights in the browser.
 // Data: Microsoft Planetary Computer data API (TiTiler-pgSTAC mosaics: server-side median composites, band maths, colour maps) and NASA GIBS.
 import { GIFEncoder, quantize, applyPalette } from '../lib/gifenc.esm.js';
-import { CFG } from './cfg.js?v=3';
+import { CFG } from './cfg.js?v=4';
+import { readWindow, readMosaic, aefTiles, pcaRGB, cosineChange, utm } from './aef.js?v=2';
+
 
 const PC = 'https://planetarycomputer.microsoft.com/api/data/v1', STAC = 'https://planetarycomputer.microsoft.com/api/stac/v1';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -204,7 +206,7 @@ const TABFN = {};
 function show(t) {
   S.tab = t; $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $$('.ga-pane').forEach(p => p.hidden = p.id !== 'p-' + t);
   if (!window.__ready) return; if (t === 'exp') return;
-  legend(null); if (t !== 'nl') setTiles('over', null);
+  legend(null); if (!['nl', 'sens'].includes(t)) setTiles('over', null); if (t !== 'res' && map.getSource('pgrid')) pixelGrid(null);
   if (!['scenes', 'nl'].includes(t) && map.getZoom() < 8.6) { const [w, s, e, n] = S.bbox; map.fitBounds([[w, s], [e, n]], { padding: 40, duration: 0 }); if (map.getZoom() < 9) map.setZoom(9); } $('#swatch').hidden = true; stopPlay();
   if (t !== 'tl') hideFrames(); if (t !== 'scenes') map.getSource('foot').setData(FC([])); if (t !== 'ts' && t !== 'cls') map.getSource('pts').setData(FC([]));
   if (t === 'ts') drawTsPts(); if (t === 'cls') drawClsPts();
@@ -219,6 +221,7 @@ function onMapClick(e) {
   if (S.tab === 'bands') return guard(() => spectrum(ll), '#bd-out');
   if (S.tab === 'idx' || S.tab === 'eu') return guard(() => pointIndex(ll), S.tab === 'idx' ? '#ix-out' : '#eu-out');
   if (S.tab === 'ts') return addTsPoint(ll);
+  if (S.tab === 'emb') return embClick(ll);
   if (S.tab === 'cls') return addTrain(ll);
   if (S.tab === 'scenes') { const f = map.queryRenderedFeatures(e.point, { layers: ['foot-fill'] }); if (f.length) return showScene(f[f.length - 1].properties.id); }
 }
@@ -506,6 +509,7 @@ async function featureStack(g, prog, useS1) {
   const nd = (a, b) => { const o = new Float32Array(N); for (let i = 0; i < N; i++) o[i] = (a[i] - b[i]) / (a[i] + b[i] + 1e-6); return o; };
   const [B02, B03, B04, B08, B11, B12] = [F[0], F[1], F[2], F[3], F[4], F[5]], wR = F[9], wN = F[10];
   F.push(nd(B08, B04), nd(wN, wR), nd(B08, B11)); names.push('NDVI dry', 'NDVI post-monsoon', 'NDMI dry');
+  if ($('#cs-emb') && $('#cs-emb').checked) { const E = await embFeatures(g, prog); E.F.forEach(f => { F.push(f); for (let i = 0; i < N; i++) if (isNaN(f[i])) ok[i] = 0; }); names.push(...E.names); }
   return { F, ok, names };
 }
 // --- small random forest classifier (Gini), features binned to 32 levels
@@ -535,8 +539,13 @@ async function runClassify() {
   if (Xs.length < 10) { busy(false); $('#cs-out').textContent = 'Your examples are outside the box or on missing pixels. Click inside the yellow box.'; return; }
   // accuracy: 5-fold, folds by example point (so the 9 pixels of one click stay together)
   busy(true, 'Checking accuracy on held-out examples…'); $('#cs-prog').textContent = 'cross-validation…'; await tick();
-  const nc = CS.cls.length, folds = 5, conf = Array.from({ length: nc }, () => new Array(nc).fill(0)), pf = CS.pts.map((_, i) => i % folds);
-  for (let f = 0; f < folds; f++) { const tr = [], te = []; gid.forEach((g_, i) => (pf[g_] === f ? te : tr).push(i)); if (!te.length || !tr.length) continue; const M = rfTrain(tr.map(i => Xs[i]), tr.map(i => ys[i]), nc, { trees: 30 }); const byPt = new Map(); te.forEach(i => { const pr = rfPredict(M, Xs[i]); const k = gid[i]; if (!byPt.has(k)) byPt.set(k, new Array(nc).fill(0)); byPt.get(k)[pr]++; }); byPt.forEach((v, k) => conf[CS.pts[k].c][v.indexOf(Math.max(...v))]++); await tick(); }
+  const nc = CS.cls.length, folds = 5;
+  const cv = async pf => { const conf = Array.from({ length: nc }, () => new Array(nc).fill(0)); for (let f = 0; f < folds; f++) { const tr = [], te = []; gid.forEach((g_, i) => (pf[g_] === f ? te : tr).push(i)); if (!te.length || !tr.length) continue; const M = rfTrain(tr.map(i => Xs[i]), tr.map(i => ys[i]), nc, { trees: 30 }); const byPt = new Map(); te.forEach(i => { const pr = rfPredict(M, Xs[i]); const k = gid[i]; if (!byPt.has(k)) byPt.set(k, new Array(nc).fill(0)); byPt.get(k)[pr]++; }); byPt.forEach((v, k) => conf[CS.pts[k].c][v.indexOf(Math.max(...v))]++); await tick(); } return conf; };
+  const conf = await cv(CS.pts.map((_, i) => i % folds));
+  // spatial blocks: examples in the same 2 km square always fall in the same fold
+  const bk = CS.pts.map(p => `${Math.floor(p.ll[0] * 111.32 * Math.cos(p.ll[1] * Math.PI / 180) / 2)}_${Math.floor(p.ll[1] * 110.57 / 2)}`), ub = [...new Set(bk)];
+  let sh = 11; const perm = ub.map(b => [b, (sh = (sh * 16807) % 2147483647)]).sort((a, b) => a[1] - b[1]).map(x => x[0]); const bf = new Map(perm.map((b, i) => [b, i % folds]));
+  $('#cs-prog').textContent = 'spatial-block cross-validation…'; const confB = ub.length >= folds ? await cv(bk.map(b => bf.get(b))) : null;
   busy(true, 'Labelling every pixel…'); $('#cs-prog').textContent = 'training the final model…'; await tick();
   const M = rfTrain(Xs, ys, nc, { trees: 60 }); const N = g.W * g.H, out = new Uint8Array(N).fill(255), x = new Array(st.F.length);
   for (let i = 0; i < N; i++) { if (!st.ok[i]) continue; for (let f = 0; f < x.length; f++) x[f] = st.F[f][i]; out[i] = rfPredict(M, x); if (i % 40000 === 0) { $('#cs-prog').textContent = `labelling ${Math.round(i / N * 100)}%`; await tick(); } }
@@ -546,10 +555,14 @@ async function runClassify() {
   setImage('img', CS.canvas, g, +$('#cs-a').value / 100); clsLegend();
   const ha = pxArea(g) / 1e4, cnt = new Array(nc).fill(0); let n = 0; for (let i = 0; i < N; i++) if (ok[i] && out[i] !== 255) { cnt[out[i]]++; n++; }
   const tot = conf.flat().reduce((a, b) => a + b, 0), corr = conf.reduce((s, r, i) => s + r[i], 0);
+  const accB = confB ? confB.reduce((s, r, i) => s + r[i], 0) / Math.max(1, confB.flat().reduce((a, b) => a + b, 0)) : null;
+  // error-adjusted area (Olofsson et al. 2014): weights = mapped share of each class, confusion rows = reference, columns = map
+  const nT = cnt.reduce((a, b) => a + b, 0) || 1, Wm = cnt.map(c => c / nT), nmap = Array.from({ length: nc }, (_, j) => conf.reduce((s, r) => s + r[j], 0));
+  const adj = Array.from({ length: nc }, (_, r) => { let p = 0, v = 0; for (let j = 0; j < nc; j++) { if (!nmap[j]) continue; const q = conf[r][j] / nmap[j]; p += Wm[j] * q; if (nmap[j] > 1) v += Wm[j] ** 2 * q * (1 - q) / (nmap[j] - 1); } return [p * n * ha, 1.96 * Math.sqrt(v) * n * ha]; });
   const imp = M.imp.map((v, i) => [st.names[i], v]).sort((a, b) => b[1] - a[1]).slice(0, 6);
   CS.result = { cnt, ha, conf, names: CS.cls.map(c => c[0]) };
-  $('#cs-out').innerHTML = `<div class="ga-big">${tot ? Math.round(corr / tot * 100) : '–'}% correct</div><div class="ga-small">on examples held out of training (5-fold, ${tot} examples) · ${pxSize(g).toFixed(0)} m pixels</div>
-  <table><tr><th>Class</th><th class="n">Area</th><th class="n">Share</th></tr>${CS.cls.map(([nm, col], i) => cnt[i] ? `<tr><td><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${col}"></i> ${nm}</td><td class="n">${fmtHa(cnt[i] * ha)}</td><td class="n">${(cnt[i] / n * 100).toFixed(1)}%</td></tr>` : '').join('')}</table>
+  $('#cs-out').innerHTML = `<div class="ga-big">${tot ? Math.round(corr / tot * 100) : '–'}% correct</div><div class="ga-small">on examples held out of training (5-fold, ${tot} examples) · ${pxSize(g).toFixed(0)} m pixels</div>${accB != null ? `<div class="ga-small"><b>${Math.round(accB * 100)}%</b> when whole 2 km squares are held out (spatial-block check: the fairer test for a new area)</div>` : ''}
+  <table><tr><th>Class</th><th class="n">Area</th><th class="n">Share</th><th class="n">Adjusted area ± 95%</th></tr>${CS.cls.map(([nm, col], i) => cnt[i] || adj[i][0] ? `<tr><td><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${col}"></i> ${nm}</td><td class="n">${fmtHa(cnt[i] * ha)}</td><td class="n">${(cnt[i] / n * 100).toFixed(1)}%</td><td class="n">${fmtHa(adj[i][0])} ± ${fmtHa(adj[i][1])}</td></tr>` : '').join('')}</table><div class="ga-small">Adjusted area corrects the pixel count for the mistakes seen in the held-out examples (Olofsson et al., 2014): if 10% of pixels mapped as eucalyptus are really cropland, that area moves to cropland, with a 95% range.</div>
   <h3 style="margin-top:8px">Which examples were confused (rows: your label, columns: model)</h3><table><tr><th></th>${CS.cls.map((c, i) => `<th class="n" style="color:${c[1]}">${i + 1}</th>`).join('')}</tr>${conf.map((r, i) => r.some(v => v) ? `<tr><td style="color:${CS.cls[i][1]}">${i + 1} ${CS.cls[i][0].split(' (')[0]}</td>${r.map(v => `<td class="n">${v}</td>`).join('')}</tr>` : '').join('')}</table>
   <h3 style="margin-top:8px">Most useful inputs</h3><div class="ga-bars">${imp.map(([n, v]) => `<span>${n}</span><div class="ga-bar" style="width:${Math.min(100, v * 250)}%;background:#1e3063"></div><span>${Math.round(v * 100)}%</span>`).join('')}</div>`;
 }
@@ -627,6 +640,198 @@ async function exportTIF() {
 function exportCSV() { if (!TSS.pts.some(p => p.s.length)) { $('#ex-out').textContent = 'Click places in tab 7 first.'; return; } const rows = ['place,lat,lon,date,ndvi,ndmi']; TSS.pts.forEach((p, i) => p.s.forEach(x => rows.push([i + 1, p.ll[1].toFixed(5), p.ll[0].toFixed(5), new Date(x.t).toISOString().slice(0, 10), x.ndvi.toFixed(4), x.ndmi.toFixed(4)].join(',')))); download('ndvi_time_series.csv', new Blob([rows.join('\n')], { type: 'text/csv' })); $('#ex-out').textContent = 'Time series saved as CSV.'; }
 function exportPts() { if (!CS.pts.length) { $('#ex-out').textContent = 'Add examples in tab 12 first.'; return; } download('training_points.geojson', new Blob([JSON.stringify(FC(CS.pts.map(p => ({ type: 'Feature', properties: { class: CS.cls[p.c][0], class_id: p.c }, geometry: { type: 'Point', coordinates: p.ll } }))))], { type: 'application/geo+json' })); $('#ex-out').textContent = 'Training points saved as GeoJSON.'; }
 
+
+// ======================================================================
+// Managers' toolkit: resolution, sensors, cloud-native speed, open data, Places, embeddings, cases
+// ======================================================================
+let GKEY = null, GSESS = null; // Google key lives only in this variable (never stored)
+function askKey() { return new Promise(res => { const m = $('#keybox'); m.hidden = false; $('#kb-in').value = ''; $('#kb-in').focus(); const done = v => { m.hidden = true; $('#kb-ok').onclick = $('#kb-cancel').onclick = null; res(v); }; $('#kb-ok').onclick = () => { const v = $('#kb-in').value.trim(); $('#kb-in').value = ''; if (v) { GKEY = v; GSESS = null; keyStatus(); } done(GKEY); }; $('#kb-cancel').onclick = () => done(GKEY); }); }
+function keyStatus() { $('#pl-ks').textContent = GKEY ? 'Key held in this tab only (until reload).' : 'No key in this tab.'; }
+async function needKey() { return GKEY || await askKey(); }
+async function googleTiles() {
+  if (!await needKey()) throw new Error('a Google Maps Platform key is needed for Google imagery');
+  if (!GSESS) { const r = await fetch(`https://tile.googleapis.com/v1/createSession?key=${encodeURIComponent(GKEY)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mapType: 'satellite', language: 'en-US', region: 'IN' }) }); const j = await r.json(); if (!r.ok) throw new Error('Google refused the key: ' + (j.error?.message || r.status)); GSESS = j.session; }
+  return `https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=${GSESS}&key=${encodeURIComponent(GKEY)}`;
+}
+const GOOATTR = 'Imagery © Google, Google Maps Platform (view only)';
+const SITES = [{ n: 'Maruti Manesar yard', ll: [76.9519, 28.3588], z: 16 }, { n: 'Mill, Songadh', ll: [73.5745, 21.2085], z: 15.6 }, { n: 'DLF Cyber City', ll: [77.0888, 28.4950], z: 15.8 }, { n: 'Mundra port', ll: [69.7155, 22.7420], z: 14.8 }];
+function siteChips(sel, after) { $(sel).innerHTML = SITES.map((s, i) => `<button class="ga-chip" data-i="${i}">${s.n}</button>`).join(''); $$(sel + ' button').forEach(b => b.onclick = () => { const s = SITES[+b.dataset.i]; const d = 0.03; setAOI([s.ll[0] - d, s.ll[1] - d, s.ll[0] + d, s.ll[1] + d]); map.jumpTo({ center: s.ll, zoom: s.z }); after && after(); }); }
+async function landsatURL(params, { d0 = S.d0, d1 = S.d1, cloud = 30 } = {}) { const id = await mosaic('landsat-c2-l2', d0, d1, { cloud, extra: [{ op: 'in', args: [{ property: 'platform' }, ['landsat-8', 'landsat-9']] }] }); return mosaicURL(id, { collection: 'landsat-c2-l2', ...params, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false' }); }
+function pixelGrid(m) { // grid of the sensor's pixels around the map centre
+  if (!map.getSource('pgrid')) { map.addSource('pgrid', { type: 'geojson', data: FC([]) }); map.addLayer({ id: 'pgrid', type: 'line', source: 'pgrid', paint: { 'line-color': '#ffd400', 'line-width': 1.2, 'line-opacity': 0.85 } }); }
+  if (!m) { map.getSource('pgrid').setData(FC([])); return; }
+  const c = map.getCenter(), kx = 111320 * Math.cos(c.lat * Math.PI / 180), ky = 110570, n = Math.min(14, Math.max(4, Math.round(420 / m))), x0 = Math.floor(c.lng * kx / m) * m, y0 = Math.floor(c.lat * ky / m) * m, L = [];
+  for (let i = -n; i <= n; i++) { L.push([[(x0 + i * m) / kx, (y0 - n * m) / ky], [(x0 + i * m) / kx, (y0 + n * m) / ky]]); L.push([[(x0 - n * m) / kx, (y0 + i * m) / ky], [(x0 + n * m) / kx, (y0 + i * m) / ky]]); }
+  map.getSource('pgrid').setData(FC(L.map(co => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: co } }))));
+}
+
+// ---------- 13 resolution ----------
+let RE = { s: 's2' };
+const RES = {
+  ls: { m: 30, n: 'Landsat 8/9 (NASA/USGS)', t: 'Every 8 days with two satellites, free since 1972 (archive), 11 bands incl. thermal.', tell: 'A yard is a grey block; you can see that it exists and roughly its size, not what is parked in it.' },
+  s2: { m: 10, n: 'Sentinel-2 (ESA)', t: 'Every 5 days, free, 13 bands.', tell: 'You can see rows of parked vehicles as texture and measure how much of the yard is filled, but not count cars.' },
+  esri: { m: 0.5, n: 'Esri World Imagery (Maxar and others)', t: 'A mosaic of the best sub-metre images, often one or more years old; dates vary by place.', tell: 'Individual vehicles, buildings and trucks are visible: you could count cars by eye, at one moment in time.' },
+  goo: { m: 0.3, n: 'Google satellite (Maxar, Airbus and others)', t: 'Mixed dates; viewing only under Google terms: no tracing or machine learning on it.', tell: 'Cars, colours, rooftops and shadows are sharp. Use it to check and illustrate, then measure with open data.' } };
+TABFN.res = () => guard(async () => {
+  const r = RES[RE.s], my = RE.tok = (RE.tok || 0) + 1; let url, attr;
+  if (RE.s === 'ls') url = await landsatURL({ assets: ['red', 'green', 'blue'], rescale: Array(3).fill('7273,16364'), nodata: 0 }, { cloud: 40 });
+  else if (RE.s === 's2') url = await s2URL(s2.tc());
+  else if (RE.s === 'esri') { url = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'; attr = 'Esri World Imagery: Esri, Maxar, Earthstar Geographics'; }
+  else { url = await googleTiles(); attr = GOOATTR; }
+  if (my !== RE.tok) return; setTiles('main', url, { attr, maxzoom: RE.s === 'goo' || RE.s === 'esri' ? 20 : 18, minzoom: 0 });
+  pixelGrid($('#re-grid').checked && r.m >= 10 ? r.m : null);
+  legend(`<b>${r.n}</b>pixel ≈ ${r.m} m${r.m >= 10 ? '<br><span style="color:#b08900">■</span> yellow grid = this sensor\'s pixels' : ''}`);
+  $('#re-out').innerHTML = `<b>${r.n}</b> · pixel about <b>${r.m} m</b>. ${r.t}<br><b>What a manager can tell here:</b> ${r.tell}<br><span class="ga-small">At 10 m one pixel covers 100 m²: two parked cars. At 0.3 m a car is about 15 × 6 pixels.</span>`;
+}, '#re-out');
+
+// ---------- 14 sensors ----------
+let SE = { s: 'tc' };
+const SENS = {
+  tc: ['True colour (visible light)', 'What the eye sees: Sentinel-2 red, green, blue.', 'Site checks, construction progress, yard fill, competitor sites, insurance before/after.'],
+  nir: ['Near-infrared (NIR)', 'Plants reflect NIR strongly; shown as red.', 'Crop health and yield forecasts (agri-input firms, lenders), plantation and forest supply, green cover of campuses.'],
+  swir: ['Short-wave infrared (SWIR)', 'Water in leaves and soil, minerals, burn scars, built-up surfaces.', 'Irrigation and drought stress, mining, fire damage claims, urban sprawl and construction materials.'],
+  lst: ['Thermal infrared: land surface temperature', 'Heat given off by the ground (Landsat band 10), in °C.', 'Factory and furnace activity, urban heat (worker health, cooling loads, real estate), crop water stress, data-centre siting.'],
+  nl: ['Night lights (VIIRS)', 'Visible light emitted at night by towns, roads and industry.', 'Economic activity and electrification where statistics are thin; retail expansion, occupancy of new townships, outage detection.'],
+  sar: ['Radar (Sentinel-1 synthetic aperture radar)', 'Microwaves it sends itself: works through clouds, day and night; metal and buildings are bright.', 'Monsoon flood extent, parked vehicles and containers, ships, construction progress, ground movement (with interferometry).'],
+  no2: ['Nitrogen dioxide (Sentinel-5P TROPOMI)', 'Air pollution from fuel burning, about 5 km pixels, daily.', 'Nowcasting industrial and traffic activity (economists used it in COVID lockdowns), ESG and compliance monitoring.'] };
+TABFN.sens = () => guard(async () => {
+  const k = SE.s, my = SE.tok = (SE.tok || 0) + 1; $('#se-drow').hidden = !['no2', 'nl'].includes(k); let leg = '';
+  const z = map.getZoom(); if (k === 'nl' && z > 10) map.setZoom(9.5); else if (k === 'no2' && z > 7) map.setZoom(6.5); else if (!['nl', 'no2'].includes(k) && z < 10) map.setZoom(13);
+  const stale = () => my !== SE.tok; const _set = setTiles; const setTiles_ = (a, b, c) => { if (!stale()) _set(a, b, c); };
+  if (['nl', 'no2'].includes(k)) _set('main', null); else _set('over', null);
+  if (k === 'tc') { setTiles_('main', await s2URL(s2.tc())); leg = '<b>True colour</b>Sentinel-2'; }
+  if (k === 'nir') { setTiles_('main', await s2URL(s2.rgb(COMP.fc))); leg = `<b>Near-infrared false colour</b>${sw('#d7301f', 'Healthy plants (high NIR)')}${sw('#4a6fa5', 'Built-up')}${sw('#111', 'Water')}`; }
+  if (k === 'swir') { setTiles_('main', await s2URL(s2.rgb(COMP.sw))); leg = `<b>Short-wave infrared composite</b>${sw('#c2569c', 'Built-up, bare, dry')}${sw('#4caf50', 'Vegetation')}${sw('#111', 'Water')}`; }
+  if (k === 'lst') { const y = +S.d1.slice(0, 4); setTiles_('main', await landsatURL({ expression: 'lwir11*0.00341802+149.0-273.15', asset_as_band: true, rescale: '20,55', colormap_name: 'inferno', nodata: 0 }, { d0: `${y}-04-01`, d1: `${y}-05-31`, cloud: 20 }), { attr: 'Landsat 8/9 Collection 2 surface temperature, NASA/USGS · Microsoft Planetary Computer' }); leg = `<b>Land surface temperature, Apr–May ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#000004,#56106e,#bb3754,#f98c0a,#fcffa4)"></div><div class="rl"><span>20 °C</span><span>37 °C</span><span>55 °C</span></div>`; }
+  if (k === 'nl') { const d = $('#se-d').value; setTiles_('over', CFG.gibs(d ? 'dnb' : 'bm2016', d), { maxzoom: 8, attr: 'NASA Black Marble / VIIRS via NASA GIBS', opacity: 0.95 }); leg = `<b>Night lights ${d || '2016'}</b><div class="ramp" style="background:linear-gradient(90deg,#000,#ffe08a,#fff)"></div><div class="rl"><span>dark</span><span>bright</span></div>`; }
+  if (k === 'sar') { const id = await mosaic('sentinel-1-rtc', S.d0, S.d1, {}); setTiles_('main', mosaicURL(id, { collection: 'sentinel-1-rtc', ...CFG.s1.vv, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false' }), { attr: 'Contains modified Copernicus Sentinel-1 data · Microsoft Planetary Computer (RTC)' }); leg = '<b>Radar VV (dB)</b><div class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="rl"><span>−25 smooth</span><span>0 metal, buildings</span></div>'; }
+  if (k === 'no2') { const d = $('#se-d').value || '2024-11-20'; setTiles_('over', `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/TROPOMI_L2_Nitrogen_Dioxide_Tropospheric_Column/default/${d}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`, { maxzoom: 6, attr: 'Copernicus Sentinel-5P TROPOMI NO₂ via NASA GIBS', opacity: 0.75 }); leg = `<b>Tropospheric NO₂, ${d}</b><div class="ramp" style="background:linear-gradient(90deg,#fff7bc,#fec44f,#ec7014,#cc4c02,#8c2d04)"></div><div class="rl"><span>low</span><span>high</span></div><div class="ga-small">daily overpass; gaps = cloud or no data</div>`; }
+  if (stale()) return; legend(leg); const [t, m, v] = SENS[k];
+  $('#se-out').innerHTML = `<b>${t}</b><br><b>Measures:</b> ${m}<br><b>Business value:</b> ${v}`;
+}, '#se-out');
+
+// ---------- 15 cloud-native speed ----------
+async function speedTest() {
+  const [w, s, e, n] = S.bbox, cx_ = (w + e) / 2, cy = (s + n) / 2, dx = 2.5 / (111.32 * Math.cos(cy * Math.PI / 180)), dy = 2.5 / 110.57, box = [cx_ - dx, cy - dy, cx_ + dx, cy + dy];
+  const R = []; const out = $('#sp-out'); busy(true, 'Searching the catalogue…');
+  let t = performance.now(); const sr = await fetch('https://earth-search.aws.element84.com/v1/search', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ collections: ['sentinel-2-l2a'], intersects: { type: 'Point', coordinates: [cx_, cy] }, datetime: `${iso(new Date(Date.now() - 120 * 864e5))}T00:00:00Z/${iso(TODAY)}T23:59:59Z`, limit: 1, query: { 'eo:cloud_cover': { lt: 15 } }, sortby: [{ field: 'properties.datetime', direction: 'desc' }] }) });
+  const stxt = await sr.text(); R.push(['STAC search (find the scene)', performance.now() - t, stxt.length, 'cn']); const it = JSON.parse(stxt).features[0]; if (!it) throw new Error('no clear scene in the last 120 days here');
+  const bands = ['red', 'green', 'blue', 'nir'], hrefs = bands.map(b => it.assets[b].href);
+  busy(true, 'Asking file sizes…'); const sizes = await Promise.all(hrefs.map(async h => +(await fetch(h, { method: 'HEAD' })).headers.get('content-length')));
+  const total = sizes.reduce((a, b) => a + b, 0);
+  busy(true, 'Measuring your download speed (8 MB)…'); t = performance.now(); const smp = await (await fetch(hrefs[0], { headers: { Range: 'bytes=0-8388607' } })).arrayBuffer(); const mbps = smp.byteLength / ((performance.now() - t) / 1000);
+  R.push(['Traditional: download 4 full band files', total / mbps * 1000, total, 'tr']);
+  busy(true, 'Reading only my box from the cloud-optimised files…'); let bytes = 0; const of = window.fetch; window.fetch = async (u, o) => { const r = await of(u, o); if (String(u).includes('sentinel-cogs')) { const c = r.clone(); c.arrayBuffer().then(b => bytes += b.byteLength).catch(() => {}); } return r; };
+  t = performance.now(); let px = 0;
+  try { for (const h of hrefs) { const tif = await GeoTIFF.fromUrl(h, { allowFullFile: false }); const img = await tif.getImage(0); const epsg = img.getGeoKeys().ProjectedCSTypeGeoKey, P = utm(epsg % 100, Math.floor(epsg / 100) === 326); const [ox, oy] = img.getOrigin(), [rx, ry] = img.getResolution(); const [x0, y0] = P.fwd(box[0], box[1]), [x1, y1] = P.fwd(box[2], box[3]); const c0 = Math.max(0, Math.floor((Math.min(x0, x1) - ox) / rx)), c1 = Math.min(img.getWidth(), Math.ceil((Math.max(x0, x1) - ox) / rx)), r0 = Math.max(0, Math.floor((Math.max(y0, y1) - oy) / ry)), r1 = Math.min(img.getHeight(), Math.ceil((Math.min(y0, y1) - oy) / ry)); const ras = await img.readRasters({ window: [c0, r0, c1, r1] }); px = ras.width * ras.height; } }
+  finally { window.fetch = of; }
+  await new Promise(r => setTimeout(r, 300)); R.push(['Cloud-native: read only my box (4 bands)', performance.now() - t, bytes, 'cn']);
+  busy(true, 'Asking a tile server for the same box…'); const g = planGrid(box, 6, 14); const tpl = await s2URL(s2.tc(), { bbox: box }); let tb = 0; t = performance.now(); const tiles = []; for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) tiles.push(tpl.replace('{z}', g.z).replace('{x}', g.x0 + i).replace('{y}', g.y0 + j).replace('@1x.webp', '@2x.webp'));
+  await pool(tiles, 6, async u => { const b = await (await fetch(u)).arrayBuffer(); tb += b.byteLength; }); R.push(['Tile server: a ready picture of my box', performance.now() - t, tb, 'ts']);
+  busy(false); drawSpeed(R, it, px, total, mbps);
+}
+function drawSpeed(R, it, px, total, mbps) {
+  const col = { tr: '#c00000', cn: '#1f78b4', ts: '#33a02c' }, fb = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : (b / 1e3).toFixed(0) + ' kB', ft = ms => ms > 1000 ? (ms / 1000).toFixed(1) + ' s' : ms.toFixed(0) + ' ms';
+  const bars = (k, f, title) => { const mx = Math.log10(Math.max(...R.map(r => r[k])) * 1.3); return `<h3>${title}</h3>` + R.map(r => `<div class="sp-l">${r[0]}</div><div class="sp-b"><i style="width:${Math.max(2, Math.log10(Math.max(1, r[k])) / mx * 100)}%;background:${col[r[3]]}"></i><span>${f(r[k])}</span></div>`).join(''); };
+  $('#sp-c').innerHTML = bars(1, ft, 'Time to get the data (log scale)') + bars(2, fb, 'Bytes moved over the internet (log scale)');
+  const tr = R.find(r => r[3] === 'tr'), cn = R.find(r => r[0].startsWith('Cloud-native'));
+  $('#sp-out').innerHTML = `Scene ${it.id} (${it.properties.datetime.slice(0, 10)}). Your measured speed: <b>${(mbps * 8 / 1e6).toFixed(1)} Mbit/s</b>.<br>Traditional: 4 full files, <b>${fb(total)}</b>, about <b>${ft(tr[1])}</b> (estimated from your speed). Cloud-native: <b>${fb(cn[2])}</b> in <b>${ft(cn[1])}</b> for ${px.toLocaleString('en-IN')} pixels per band — about <b>${Math.round(total / Math.max(1, cn[2]))}×</b> fewer bytes.<br><span class="ga-small">How: the Cloud-Optimized GeoTIFF stores the image in small internal tiles with an index at the start, so an HTTP range request fetches just the tiles under your box. STAC is the shared catalogue standard that tells you which file to open.</span>`;
+}
+TABFN.speed = () => { const [w, s, e, n] = S.bbox; $('#sp-box').textContent = `5 km × 5 km at ${((s + n) / 2).toFixed(3)}, ${((w + e) / 2).toFixed(3)} (centre of your area)`; };
+
+// ---------- 16 open data ----------
+let OD = null;
+TABFN.data = () => guard(async () => { if (!OD) OD = await (await fetch('opendata.json?v=1')).json(); drawData(); }, '#da-out');
+function drawData() { const q = ($('#da-q').value || '').toLowerCase(); const L = OD.filter(d => !q || JSON.stringify(d).toLowerCase().includes(q)); $('#da-out').innerHTML = `<p class="ga-small">${L.length} of ${OD.length} sources. <span class="rs-tag2">browser-ready</span> = a web page can read it directly (open CORS, no key).</p>` + L.map(d => `<div class="rs-dcard"><b>${d.name}</b>${d.browser ? '<span class="rs-tag2">browser-ready</span>' : '<span class="rs-tag2 no">needs code or key</span>'}<br>${d.what}<br><span class="ga-small">${d.res || ''}${d.years ? ' · ' + d.years : ''}${d.licence ? ' · ' + d.licence : ''}${d.where ? ' · ' + d.where : ''}</span>${d.access ? `<br><code>${d.access}</code>` : ''}</div>`).join(''); }
+
+// ---------- 17 Places + imagery ----------
+const PLC = ['#c00000', '#1f78b4', '#33a02c', '#ff7f00', '#6a3d9a', '#b15928'];
+let PL = { res: [] };
+async function placesSearch() {
+  if (!await needKey()) { $('#pl-out').textContent = 'A Google Maps Platform key is needed (Places API enabled).'; return; }
+  const q = $('#pl-q').value.trim() || 'car dealer'; const [w, s, e, n] = S.bbox; busy(true, 'Asking Google Places…'); let out = [], tok = null;
+  for (let p = 0; p < 3; p++) {
+    const body = { textQuery: q, pageSize: 20, locationRestriction: { rectangle: { low: { latitude: s, longitude: w }, high: { latitude: n, longitude: e } } }, ...(tok ? { pageToken: tok } : {}) };
+    const r = await fetch('https://places.googleapis.com/v1/places:searchText', { method: 'POST', headers: { 'content-type': 'application/json', 'X-Goog-Api-Key': GKEY, 'X-Goog-FieldMask': 'places.id,places.displayName,places.location,places.primaryTypeDisplayName,places.rating,places.userRatingCount,places.formattedAddress,nextPageToken' }, body: JSON.stringify(body) });
+    const j = await r.json(); if (!r.ok) { busy(false); throw new Error('Google Places: ' + (j.error?.message || r.status)); }
+    out.push(...(j.places || [])); tok = j.nextPageToken; if (!tok) break; await new Promise(r => setTimeout(r, 600));
+  }
+  busy(false); PL.res = out.map(p => ({ id: p.id, n: p.displayName?.text || '?', ll: [p.location.longitude, p.location.latitude], type: p.primaryTypeDisplayName?.text || '', rating: p.rating, cnt: p.userRatingCount || 0, addr: p.formattedAddress || '' })); PL.q = q; drawPlaces();
+}
+function drawPlaces() {
+  const R = PL.res; map.getSource('pts').setData(FC(R.map((p, i) => ({ type: 'Feature', properties: { col: p.ndbi != null ? (p.ndbi > 0 ? '#c00000' : p.ndvi > 0.4 ? '#1b7837' : '#ff7f00') : '#c00000', n: i < 25 ? p.n.slice(0, 28) : '' }, geometry: { type: 'Point', coordinates: p.ll } }))));
+  const types = {}; R.forEach(p => types[p.type || 'other'] = (types[p.type || 'other'] || 0) + 1);
+  const km2 = bboxKm(S.bbox).reduce((a, b) => a * b, 1), rated = R.filter(p => p.rating), avg = rated.length ? rated.reduce((s, p) => s + p.rating, 0) / rated.length : NaN;
+  legend(`<b>Google Places: “${PL.q}”</b>${R.some(p => p.ndbi != null) ? sw('#c00000', 'Built-up around it (NDBI > 0)') + sw('#ff7f00', 'Mixed') + sw('#1b7837', 'Green around it (NDVI > 0.4)') : sw('#c00000', 'Place')}`);
+  $('#pl-out').innerHTML = `<b>${R.length}</b> places in ${km2.toFixed(0)} km² (${(R.length / km2).toFixed(2)} per km²); average rating ${fmt(avg, 1)} from ${R.reduce((s, p) => s + p.cnt, 0).toLocaleString('en-IN')} reviews. ${Object.entries(types).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${v}`).join(' · ')}
+  <div class="ga-row"><button id="pl-score" class="ga-ghostbtn">Score each place from the satellite (NDVI, NDBI)</button></div>
+  <table><tr><th>Place</th><th class="n">Rating</th><th class="n">Reviews</th>${R.some(p => p.ndbi != null) ? '<th class="n">NDVI</th><th class="n">NDBI</th>' : ''}</tr>${R.slice(0, 20).map(p => `<tr><td>${p.n}<br><span class="ga-small">${p.type}</span></td><td class="n">${fmt(p.rating, 1)}</td><td class="n">${p.cnt}</td>${p.ndbi != null ? `<td class="n">${fmt(p.ndvi)}</td><td class="n">${fmt(p.ndbi)}</td>` : ''}</tr>`).join('')}</table>
+  <p class="ga-small">Places data © Google. Fusion idea: Places tells you what each site is; the satellite tells you how built-up, green or busy its surroundings are, and how that changes over time.</p>`;
+  $('#pl-score').onclick = () => guard(scorePlaces, '#pl-out');
+}
+async function scorePlaces() {
+  const R = PL.res.slice(0, 20); let n = 0; busy(true, 'Reading Sentinel-2 at each place…');
+  await pool(R, 4, async p => { const v = await pointValues(p.ll, ['B04', 'B08', 'B11'], { cloud: 30 }).catch(() => null); n++; $('#pl-prog').textContent = `${n} of ${R.length}`; if (v) { p.ndvi = (v.B08 - v.B04) / (v.B08 + v.B04); p.ndbi = (v.B11 - v.B08) / (v.B11 + v.B08); } });
+  busy(false); $('#pl-prog').textContent = ''; drawPlaces();
+}
+TABFN.places = () => { keyStatus(); if (PL.res.length) drawPlaces(); if (!isS2Main() && !$('#pl-goo').checked) guard(async () => setTiles('main', await s2URL(s2.tc())), '#pl-out'); };
+
+// ---------- 18 embeddings ----------
+let EM = { v: 'pca' };
+function embRes(bbox, want) { const [kx, ky] = bboxKm(bbox); let r = want; while ((kx * 1000 / r) * (ky * 1000 / r) > 2.6e5) r *= 2; return r; }
+async function readEmb(year, bbox, res) { return readMosaic(year, bbox, res, m => busy(true, `Reading ${year} embeddings (${m})…`)); }
+function cornersOf(R) { const C = R.corners; return R.flip ? [C[3], C[2], C[1], C[0]] : [C[0], C[1], C[2], C[3]]; }
+function showEmbCanvas(rgba, R) {
+  const cvs = document.createElement('canvas'); cvs.width = R.w; cvs.height = R.h; const x = cvs.getContext('2d'); const im = x.createImageData(R.w, R.h); im.data.set(rgba); x.putImageData(im, 0, 0);
+  if (R.flip) { const c2 = document.createElement('canvas'); c2.width = R.w; c2.height = R.h; const y = c2.getContext('2d'); y.translate(0, R.h); y.scale(1, -1); y.drawImage(cvs, 0, 0); x.clearRect(0, 0, R.w, R.h); x.drawImage(c2, 0, 0); }
+  const id = 'r-img'; if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id);
+  map.addSource(id, { type: 'image', url: cvs.toDataURL(), coordinates: cornersOf(R) }); map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0.9, 'raster-resampling': 'nearest' } }, map.getLayer('r-over') ? 'r-over' : 'foot-fill');
+}
+async function runEmb() {
+  const ya = +$('#em-a').value, yb = +$('#em-b').value, res = embRes(S.bbox, +$('#em-r').value); busy(true, `Reading ${ya} embeddings…`); const t0 = performance.now();
+  const A = await readEmb(ya, S.bbox, res); busy(true, `Reading ${yb} embeddings…`); const B = await readEmb(yb, S.bbox, res); busy(false);
+  const w = Math.min(A.w, B.w), h = Math.min(A.h, B.h), crop = R => { if (R.w === w && R.h === h) return R.X; const Y = new Float32Array(w * h * R.D); for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) for (let d = 0; d < R.D; d++) Y[(r * w + c) * R.D + d] = R.X[(r * R.w + c) * R.D + d]; return Y; };
+  const XA = crop(A), XB = crop(B); A.X = null; B.X = null; EM = { ...EM, B: { ...B, w, h }, XA, XB, w, h, D: B.D, ya, yb, res, secs: (performance.now() - t0) / 1000 }; EM.pca = pcaRGB(EM.XB, EM.D); EM.chg = cosineChange(EM.XA, EM.XB, EM.D); EM.sim = null; drawEmb();
+}
+function drawEmb() {
+  if (!EM.XB) return; const n = EM.w * EM.h, rgba = new Uint8ClampedArray(n * 4);
+  if (EM.v === 'pca') rgba.set(EM.pca.rgb);
+  else { const arr = EM.v === 'chg' ? EM.chg : EM.sim; if (!arr) { $('#em-out').innerHTML = 'Click a place on the map: every pixel is coloured by how much it looks like that place, in all 64 dimensions.'; return; } const vals = Array.from(arr).filter(v => !isNaN(v)).sort((a, b) => a - b), lo = EM.v === 'sim' ? vals[Math.floor(vals.length * 0.05)] : 0, hi = EM.v === 'chg' ? Math.max(0.05, vals[Math.floor(vals.length * 0.98)]) : vals[vals.length - 1]; const pal = EM.v === 'chg' ? PALS.magma : PALS.viridis;
+    for (let i = 0; i < n; i++) { const v = arr[i]; if (isNaN(v)) continue; const t = (v - lo) / (hi - lo || 1), c = rampC(EM.v === 'chg' ? [...pal].reverse() : pal, t); rgba[i * 4] = c[0]; rgba[i * 4 + 1] = c[1]; rgba[i * 4 + 2] = c[2]; rgba[i * 4 + 3] = 235; } }
+  showEmbCanvas(rgba, EM.B);
+  const vals = Array.from(EM.chg).filter(v => !isNaN(v)).sort((a, b) => a - b), q = p => vals[Math.floor(vals.length * p)], ha = EM.res * EM.res / 1e4;
+  legend({ pca: `<b>AlphaEarth ${EM.yb}: three summaries as colour</b>similar colour = similar place (all seasons, optical + radar)`, chg: `<b>Change ${EM.ya} → ${EM.yb} (1 − cosine similarity)</b><div class="ramp" style="background:linear-gradient(90deg,#fcfdbf,#fc8961,#b73779,#51127c,#000004)"></div><div class="rl"><span>same</span><span>very different</span></div>`, sim: `<b>Look-alikes of the clicked place</b><div class="ramp" style="background:${rampCSS('viridis')}"></div><div class="rl"><span>unlike</span><span>most alike</span></div>` }[EM.v]);
+  $('#em-out').innerHTML = `${EM.w} × ${EM.h} pixels of ${EM.res} m × 64 numbers × 2 years, read straight from the open files in ${EM.secs.toFixed(1)} s${EM.res > +$('#em-r').value ? ` (pixel enlarged from ${$('#em-r').value} m to keep the download small; draw a smaller box for more detail)` : ''}.<br>Change ${EM.ya}→${EM.yb}: median ${fmt(q(0.5), 3)}; <b>${fmtHa(vals.filter(v => v > 0.3).length * ha)}</b> changed strongly (above 0.3).${EM.simTxt ? '<br>' + EM.simTxt : ''}<br><span class="ga-small"><b>Why it matters for a KPI:</b> an index like NDVI captures one property (greenness). A business outcome (sales, inventory, plantation yield, project progress) depends on many. Embeddings carry those many properties at once, so a model built on them usually explains more of the KPI than indices alone. Test it: tab 12, tick “add embeddings”.</span>`;
+}
+function embClick(ll) {
+  if (!EM.XB) return; const R = EM.B, [x, y] = R.P.fwd(ll[0], ll[1]), c = Math.floor((x - R.origin[0]) / R.res[0]) - R.c0, r = Math.floor((y - R.origin[1]) / R.res[1]) - R.r0; if (c < 0 || r < 0 || c >= EM.w || r >= EM.h) return;
+  const i = r * EM.w + c, D = EM.D, X = EM.XB, s = new Float32Array(EM.w * EM.h); for (let k = 0; k < s.length; k++) { let ab = 0, aa = 0, bb = 0; if (isNaN(X[k * D])) { s[k] = NaN; continue; } for (let d = 0; d < D; d++) { ab += X[k * D + d] * X[i * D + d]; aa += X[k * D + d] ** 2; bb += X[i * D + d] ** 2; } s[k] = ab / Math.sqrt(aa * bb); }
+  EM.sim = s; const n90 = Array.from(s).filter(v => v > 0.9).length; EM.simTxt = `Look-alikes (similarity above 0.9): <b>${fmtHa(n90 * EM.res * EM.res / 1e4)}</b> in your box.`; EM.v = 'sim'; segOn('#em-v', 'sim');
+  map.getSource('pts').setData(FC([{ type: 'Feature', properties: { col: '#ffd400', n: 'reference' }, geometry: { type: 'Point', coordinates: ll } }])); drawEmb();
+}
+TABFN.emb = () => { if (EM.XB) drawEmb(); else if (!isS2Main()) guard(async () => setTiles('main', await s2URL(s2.tc())), '#em-out'); };
+// embeddings as classifier inputs: first 8 principal components sampled onto the analysis grid
+async function embFeatures(g, prog) {
+  const yr = Math.min(2025, +seasons().dry[0].slice(0, 4)), res = embRes(g.bbox, 20); prog(`reading AlphaEarth ${yr} at ${res} m…`); const R = await readEmb(yr, g.bbox, res);
+  const n = R.w * R.h, D = R.D, K = 8; const mu = new Float64Array(D); let cnt = 0; for (let i = 0; i < n; i++) { if (isNaN(R.X[i * D])) continue; cnt++; for (let d = 0; d < D; d++) mu[d] += R.X[i * D + d]; } for (let d = 0; d < D; d++) mu[d] /= Math.max(1, cnt);
+  const C = Array.from({ length: D }, () => new Array(D).fill(0)), step = Math.max(1, Math.floor(n / 15000)); for (let i = 0; i < n; i += step) { if (isNaN(R.X[i * D])) continue; for (let a = 0; a < D; a++) { const za = R.X[i * D + a] - mu[a]; for (let b = a; b < D; b++) C[a][b] += za * (R.X[i * D + b] - mu[b]); } } for (let a = 0; a < D; a++) for (let b = 0; b < a; b++) C[a][b] = C[b][a];
+  const V = symEigK(C, K); const PC = Array.from({ length: K }, () => new Float32Array(n)); for (let i = 0; i < n; i++) for (let k = 0; k < K; k++) { let s_ = 0; for (let d = 0; d < D; d++) s_ += V[k][d] * (R.X[i * D + d] - mu[d]); PC[k][i] = s_; }
+  prog('placing embeddings on the analysis grid…'); await tick(); const N = g.W * g.H, F = Array.from({ length: K }, () => new Float32Array(N).fill(NaN));
+  for (let i = 0; i < N; i++) { const [lo, la] = pixLL(g, i), [x, y] = R.P.fwd(lo, la), c = Math.floor((x - R.origin[0]) / R.res[0]) - R.c0, r = Math.floor((y - R.origin[1]) / R.res[1]) - R.r0; if (c < 0 || r < 0 || c >= R.w || r >= R.h) continue; const j = r * R.w + c; for (let k = 0; k < K; k++) F[k][i] = PC[k][j]; }
+  return { F, names: Array.from({ length: K }, (_, k) => `embedding summary ${k + 1}`) };
+}
+function symEigK(M, k) { const n = M.length; let V = Array.from({ length: k }, (_, i) => Array.from({ length: n }, (_, j) => Math.sin(i * 7.1 + j * 1.3 + 0.3))); const mul = v => { const o = new Array(n).fill(0); for (let i = 0; i < n; i++) { let s_ = 0; for (let j = 0; j < n; j++) s_ += M[i][j] * v[j]; o[i] = s_; } return o; }; for (let it = 0; it < 80; it++) { V = V.map(mul); for (let i = 0; i < k; i++) { for (let j = 0; j < i; j++) { let d = 0; for (let t = 0; t < n; t++) d += V[i][t] * V[j][t]; for (let t = 0; t < n; t++) V[i][t] -= d * V[j][t]; } const nn = Math.sqrt(V[i].reduce((s_, x) => s_ + x * x, 0)) || 1; V[i] = V[i].map(x => x / nn); } } return V; }
+
+// ---------- AOI from an uploaded GeoJSON ----------
+async function loadBoundary(file) {
+  const gj = JSON.parse(await file.text()); const feats = gj.type === 'FeatureCollection' ? gj.features : gj.type === 'Feature' ? [gj] : [{ type: 'Feature', geometry: gj, properties: {} }];
+  const rings = []; feats.forEach(f => { const g = f.geometry; if (!g) return; if (g.type === 'Polygon') rings.push(...g.coordinates); if (g.type === 'MultiPolygon') g.coordinates.forEach(p => rings.push(...p)); });
+  if (!rings.length) throw new Error('no polygon in this file');
+  let w = 180, s = 90, e = -180, n = -90; rings.forEach(r => r.forEach(([x, y]) => { w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }));
+  setAOI([w, s, e, n], true); S.poly = rings; map.getSource('aoi').setData(FC(rings.map(r => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [r] } }))));
+  $('#aoi-info').innerHTML += ` · <b>${file.name}</b>: ${rings.length} ring${rings.length > 1 ? 's' : ''}; analyses count only pixels inside it.`;
+}
+
 // ---------- wiring ----------
 function seg(sel, fn) { $$(sel + ' button').forEach(b => b.onclick = () => { $$(sel + ' button').forEach(x => x.classList.toggle('on', x === b)); fn(b); }); }
 function wire() {
@@ -658,6 +863,18 @@ function wire() {
   $('#eu-steps').innerHTML = EUSTEPS.map(([t, b], i) => `<li>${t}<button data-i="${i}">${b}</button></li>`).join(''); $$('#eu-steps button').forEach(b => b.onclick = () => guard(async () => EUSTEPS[+b.dataset.i][2](), '#eu-out'));
   $('#eu-ring').onclick = drawRings; ['t1', 't2'].forEach(k => $('#eu-' + k).oninput = e => $(`#eu-${k}v`).textContent = (+e.target.value).toFixed(2)); $('#eu-run').onclick = () => guard(runEU, '#eu-out');
   $('#ex-png').onclick = () => guard(exportPNG, '#ex-out'); $('#ex-tif').onclick = () => guard(exportTIF, '#ex-out'); $('#ex-gif').onclick = () => guard(exportGif, '#ex-out'); $('#ex-csv').onclick = exportCSV; $('#ex-pts').onclick = exportPts;
+  siteChips('#re-go', () => TABFN.res()); seg('#re-s', b => { RE.s = b.dataset.s; TABFN.res(); }); $('#re-grid').onchange = () => TABFN.res();
+  map.on('moveend', () => { if (S.tab === 'res') pixelGrid($('#re-grid').checked && RES[RE.s].m >= 10 ? RES[RE.s].m : null); });
+  siteChips('#se-go', () => TABFN.sens()); seg('#se-s', b => { SE.s = b.dataset.s; if (SE.s === 'no2') $('#se-d').value = '2024-11-20'; else if (SE.s === 'nl') $('#se-d').value = ''; TABFN.sens(); }); $('#se-d').onchange = () => TABFN.sens();
+  $('#sp-run').onclick = () => guard(speedTest, '#sp-out'); $('#da-q').oninput = () => OD && drawData();
+  $('#pl-key').onclick = askKey; $('#pl-forget').onclick = () => { GKEY = null; GSESS = null; keyStatus(); if ((S.main || '').includes('googleapis')) setTiles('main', null); };
+  $('#kb-in').onkeydown = e => { if (e.key === 'Enter') $('#kb-ok').click(); if (e.key === 'Escape') $('#kb-cancel').click(); };
+  $('#pl-chips').innerHTML = ['car dealer', 'warehouse', 'hospital', 'school', 'shopping mall', 'petrol pump'].map(q => `<button class="ga-chip">${q}</button>`).join(''); $$('#pl-chips button').forEach(b => b.onclick = () => { $('#pl-q').value = b.textContent; });
+  $('#pl-run').onclick = () => guard(placesSearch, '#pl-out'); $('#pl-goo').onchange = e => guard(async () => { if (e.target.checked) setTiles('main', await googleTiles(), { attr: GOOATTR, maxzoom: 20, minzoom: 0 }); else setTiles('main', await s2URL(s2.tc())); }, '#pl-out');
+  const ys = []; for (let y = 2017; y <= 2025; y++) ys.push(y); $('#em-a').innerHTML = $('#em-b').innerHTML = ys.map(y => `<option>${y}</option>`).join(''); $('#em-a').value = 2018; $('#em-b').value = 2025;
+  $('#em-run').onclick = () => guard(runEmb, '#em-out'); seg('#em-v', b => { EM.v = b.dataset.v; drawEmb(); });
+  $('#aoi-file').onchange = e => e.target.files[0] && guard(() => loadBoundary(e.target.files[0]), '#aoi-info');
+  if (window.initCases) window.initCases();
   // deep link: #eu, #ndvi etc.
   let h = location.hash.slice(1); if (h === 'jk' || h === 'euca') h = 'eu'; if (!$(`#nav [data-t="${h}"]`)) h = 'area';
   map.once('load', () => setTimeout(() => { if (h === 'area') TABFN.area(); else show(h); }, 300));
