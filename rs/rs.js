@@ -899,6 +899,22 @@ TABFN.pm = () => guard(async () => {
   <br><span class="ga-small">Registration: ${p.rera}</span>`;
 }, '#pm-out');
 
+
+// ---------- ★ case answer: checked eucalyptus map ----------
+let EUC = null;
+const EUCOL = { E: '#c00000', T: '#1b7837', C: '#e6ab02', B: '#8c510a', W: '#2166ac' };
+async function euCase(showPts) {
+  if (!EUC) EUC = await (await fetch('cases/euca.json?v=1')).json();
+  const D = EUC, c = D.map_overlay.corners_lonlat_nw_ne_se_sw, id = 'r-img';
+  if (!showPts) { if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id); map.addSource(id, { type: 'image', url: 'cases/euca_map.png?v=2', coordinates: c }); map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 1, 'raster-resampling': 'nearest' } }, map.getLayer('r-over') ? 'r-over' : 'foot-fill'); map.fitBounds([[73.40, 21.04], [73.76, 21.37]], { padding: 30, duration: 0 }); drawRings(); }
+  else map.getSource('pts').setData(FC(D.points.map(p => ({ type: 'Feature', properties: { col: EUCOL[p[2]], n: '' }, geometry: { type: 'Point', coordinates: [p[1], p[0]] } }))));
+  const A = D.area_by_ring.filter(a => a.definition.startsWith('confident')), G = D.green_screen_ha, acc = D.accuracy, tot = A.find(a => /circle|0-25|total/i.test(a.ring)) || A[A.length - 1];
+  legend(showPts ? '<b>Labelled points (photo-interpreted)</b>' + Object.entries(D.classes).map(([k, v]) => sw(EUCOL[k], v)).join('') : `<b>Eucalyptus plantation, 2025 (case map)</b>${sw('#c00000', 'Mapped eucalyptus (enlarged to be visible)')}<div class="ga-small">rings: 10 and 25 km from the mill</div>`);
+  $('#eu-cout').hidden = false;
+  $('#eu-cout').innerHTML = `<table><tr><th>Ring</th><th class="n">Mapped</th><th class="n">Adjusted (95% range)</th></tr>${A.map(a => `<tr><td>${a.ring}</td><td class="n">${fmt(a.map_pixel_count_ha, 0)} ha</td><td class="n"><b>${fmt(a.error_adjusted_ha, 0)} ha</b> (${fmt(a.ci95_low_ha, 0)}–${fmt(a.ci95_high_ha, 0)})</td></tr>`).join('')}</table>
+  The evergreen screen above finds ${G.within_25km_lab.toLocaleString('en-IN')} ha within 25 km; of 160 random points on it, 74 were sugarcane or other crops, 71 other trees and 9 eucalyptus.<br>Accuracy on held-out 2 km squares: <b>${Math.round(acc.spatial_cv_overall * 100)}%</b>. Labelling 3 × 3 pixel patches and testing on a random split would have reported ${Math.round(acc.patch_leakage_random * 100)}%.<br>Most eucalyptus sits 5–15 km west and north-west of the mill, along the Tapi; about 27 ha will be old enough to fell by end 2028 on a 5–7 year rotation.`;
+}
+
 // ---------- wiring ----------
 function seg(sel, fn) { $$(sel + ' button').forEach(b => b.onclick = () => { $$(sel + ' button').forEach(x => x.classList.toggle('on', x === b)); fn(b); }); }
 function wire() {
@@ -928,7 +944,7 @@ function wire() {
   seg('#cs-bg', b => aerial(b.dataset.b === 'hr')); $('#cs-undo').onclick = () => { CS.pts.pop(); CS.map = null; drawClsPts(); }; $('#cs-clr').onclick = () => { CS.pts = []; CS.map = null; CS.canvas = null; setImage('img', null); drawClsPts(); legend(null); };
   $('#cs-run').onclick = () => guard(runClassify, '#cs-out'); $('#cs-a').oninput = e => map.getLayer('r-img') && map.setPaintProperty('r-img', 'raster-opacity', +e.target.value / 100);
   $('#eu-steps').innerHTML = EUSTEPS.map(([t, b], i) => `<li>${t}<button data-i="${i}">${b}</button></li>`).join(''); $$('#eu-steps button').forEach(b => b.onclick = () => guard(async () => EUSTEPS[+b.dataset.i][2](), '#eu-out'));
-  $('#eu-ring').onclick = drawRings; ['t1', 't2'].forEach(k => $('#eu-' + k).oninput = e => $(`#eu-${k}v`).textContent = (+e.target.value).toFixed(2)); $('#eu-run').onclick = () => guard(runEU, '#eu-out');
+  $('#eu-ring').onclick = drawRings; $('#eu-case').onclick = () => guard(() => euCase(false), '#eu-cout'); $('#eu-pts').onclick = () => guard(() => euCase(true), '#eu-cout'); ['t1', 't2'].forEach(k => $('#eu-' + k).oninput = e => $(`#eu-${k}v`).textContent = (+e.target.value).toFixed(2)); $('#eu-run').onclick = () => guard(runEU, '#eu-out');
   $('#ex-png').onclick = () => guard(exportPNG, '#ex-out'); $('#ex-tif').onclick = () => guard(exportTIF, '#ex-out'); $('#ex-gif').onclick = () => guard(exportGif, '#ex-out'); $('#ex-csv').onclick = exportCSV; $('#ex-pts').onclick = exportPts;
   siteChips('#re-go', () => TABFN.res()); seg('#re-s', b => { RE.s = b.dataset.s; TABFN.res(); }); $('#re-grid').onchange = () => TABFN.res();
   map.on('moveend', () => { if (S.tab === 'res') pixelGrid($('#re-grid').checked && RES[RE.s].m >= 10 ? RES[RE.s].m : null); });
