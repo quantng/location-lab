@@ -1,0 +1,354 @@
+[
+ {
+  "file": "no2_tropomi_india_2024-01.png",
+  "corners_lonlat": {
+   "nw": [
+    68,
+    37
+   ],
+   "ne": [
+    98,
+    37
+   ],
+   "se": [
+    98,
+    6
+   ],
+   "sw": [
+    68,
+    6
+   ]
+  },
+  "bbox": [
+   68,
+   6,
+   98,
+   37
+  ],
+  "crs": "EPSG:4326 (plate carree, north-up)",
+  "colormap": "YlOrRd",
+  "legend": "0 (light yellow) to 12+ (dark red)",
+  "units": "1e15 molecules/cm2 (tropospheric column)",
+  "credit": "Copernicus Sentinel-5P TROPOMI NO2 (ESA/KNMI), contains modified Copernicus data 2024; via NASA GIBS (values recovered from the GIBS colour table); render: MDI Gurgaon workshop"
+ },
+ {
+  "file": "night_lights_india_2014_jan-mar.png",
+  "corners_lonlat": {
+   "nw": [
+    68,
+    37
+   ],
+   "ne": [
+    98,
+    37
+   ],
+   "se": [
+    98,
+    6
+   ],
+   "sw": [
+    68,
+    6
+   ]
+  },
+  "bbox": [
+   68,
+   6,
+   98,
+   37
+  ],
+  "crs": "EPSG:4326 (plate carree, north-up)",
+  "colormap": "magma",
+  "legend": "log scale 0.5 (dark) to 40+ (bright); <0.5 transparent",
+  "units": "nW/cm2/sr",
+  "credit": "NASA Black Marble VNP46A2 (VIIRS Day/Night Band, gap-filled, moonlight-corrected), median of ~25 nights Jan-Mar 2014; via NASA GIBS (values recovered from the GIBS colour table); render: MDI Gurgaon workshop"
+ },
+ {
+  "file": "night_lights_india_2024_jan-mar.png",
+  "corners_lonlat": {
+   "nw": [
+    68,
+    37
+   ],
+   "ne": [
+    98,
+    37
+   ],
+   "se": [
+    98,
+    6
+   ],
+   "sw": [
+    68,
+    6
+   ]
+  },
+  "bbox": [
+   68,
+   6,
+   98,
+   37
+  ],
+  "crs": "EPSG:4326 (plate carree, north-up)",
+  "colormap": "magma",
+  "legend": "log scale 0.5 (dark) to 40+ (bright); <0.5 transparent",
+  "units": "nW/cm2/sr",
+  "credit": "NASA Black Marble VNP46A2 (VIIRS Day/Night Band, gap-filled, moonlight-corrected), median of ~25 nights Jan-Mar 2024; via NASA GIBS (values recovered from the GIBS colour table); render: MDI Gurgaon workshop"
+ },
+ {
+  "file": "grace_tws_trend_2003-2021_nw_india.png",
+  "corners_lonlat": {
+   "nw": [
+    66,
+    36
+   ],
+   "ne": [
+    90,
+    36
+   ],
+   "se": [
+    90,
+    20
+   ],
+   "sw": [
+    66,
+    20
+   ]
+  },
+  "bbox": [
+   66,
+   20,
+   90,
+   36
+  ],
+  "crs": "EPSG:4326 (plate carree, north-up)",
+  "colormap": "RdBu",
+  "legend": "-4 (red, losing) to +4 (blue, gaining)",
+  "units": "cm of water per year",
+  "credit": "NASA LIS 10 km global land model with GRACE/GRACE-FO data assimilation, Theil-Sen trend 2003-2021, via NASA VEDA (lis-global-da-tws-trend); render: MDI Gurgaon workshop"
+ },
+ {
+  "file": "smap_rootzone_soil_moisture_2024-05-31.png",
+  "corners_lonlat": {
+   "nw": [
+    68,
+    37
+   ],
+   "ne": [
+    98,
+    37
+   ],
+   "se": [
+    98,
+    6
+   ],
+   "sw": [
+    68,
+    6
+   ]
+  },
+  "bbox": [
+   68,
+   6,
+   98,
+   37
+  ],
+  "crs": "EPSG:4326 (plate carree, north-up)",
+  "colormap": "YlGnBu",
+  "legend": "0.05 (dry, light) to 0.45 (wet, dark blue)",
+  "units": "m3/m3",
+  "credit": "NASA SMAP L4 analysed root-zone soil moisture 2024-05-31; via NASA GIBS (values recovered from the GIBS colour table); render: MDI Gurgaon workshop"
+ },
+ {
+  "file": "smap_rootzone_soil_moisture_2024-08-31.png",
+  "corners_lonlat": {
+   "nw": [
+    68,
+    37
+   ],
+   "ne": [
+    98,
+    37
+   ],
+   "se": [
+    98,
+    6
+   ],
+   "sw": [
+    68,
+    6
+   ]
+  },
+  "bbox": [
+   68,
+   6,
+   98,
+   37
+  ],
+  "crs": "EPSG:4326 (plate carree, north-up)",
+  "colormap": "YlGnBu",
+  "legend": "0.05 (dry, light) to 0.45 (wet, dark blue)",
+  "units": "m3/m3",
+  "credit": "NASA SMAP L4 analysed root-zone soil moisture 2024-08-31; via NASA GIBS (values recovered from the GIBS colour table); render: MDI Gurgaon workshop"
+ },
+ {
+  "file": "gedi_canopy_height_rh100_sabah.png",
+  "corners_lonlat": {
+   "nw": [
+    116.5,
+    6.3
+   ],
+   "ne": [
+    119.3,
+    6.3
+   ],
+   "se": [
+    119.3,
+    4.3
+   ],
+   "sw": [
+    116.5,
+    4.3
+   ]
+  },
+  "bbox": [
+   116.5,
+   4.3,
+   119.3,
+   6.3
+  ],
+  "crs": "EPSG:4326 (plate carree, north-up)",
+  "colormap": "Greens",
+  "legend": "0 to 45 m; no-data transparent",
+  "units": "m",
+  "credit": "NASA GEDI L3 gridded mean canopy height RH100, Apr 2019-Mar 2023, 1 km; via NASA GIBS (values recovered from the GIBS colour table); render: MDI Gurgaon workshop"
+ },
+ {
+  "file": "delhi_lst_landsat8_2024-05-27.png",
+  "corners_lonlat": {
+   "nw": [
+    76.87130400517272,
+    28.88849263032794
+   ],
+   "ne": [
+    77.41100400517271,
+    28.88849263032794
+   ],
+   "se": [
+    77.41100400517271,
+    28.391692630327938
+   ],
+   "sw": [
+    76.87130400517272,
+    28.391692630327938
+   ]
+  },
+  "bbox": [
+   76.87130400517272,
+   28.391692630327938,
+   77.41100400517271,
+   28.88849263032794
+  ],
+  "crs": "EPSG:4326 (plate carree, north-up)",
+  "colormap": "YlOrRd",
+  "legend": "38 (light) to 56 (dark red)",
+  "units": "deg C (land surface temperature)",
+  "credit": "USGS Landsat 8 Collection 2 Level-2 surface temperature, LC08_L2SP_146040_20240527 (public domain), via Microsoft Planetary Computer; LST = DN*0.00341802+149.0-273.15; render: MDI Gurgaon workshop"
+ },
+ {
+  "file": "canopy_height_1m_tabin_sabah.png",
+  "corners_lonlat": {
+   "nw": [
+    118.478,
+    5.222
+   ],
+   "ne": [
+    118.512,
+    5.222
+   ],
+   "se": [
+    118.512,
+    5.192
+   ],
+   "sw": [
+    118.478,
+    5.192
+   ]
+  },
+  "bbox": [
+   118.478,
+   5.192,
+   118.512,
+   5.222
+  ],
+  "crs": "EPSG:4326 (plate carree, north-up)",
+  "colormap": "Greens",
+  "legend": "0 to 45 m",
+  "units": "m",
+  "credit": "Meta and World Resources Institute global 1 m canopy height map v1 (Tolan et al. 2024, CC-BY 4.0, AWS Open Data); approx. lon/lat corners of a Web-Mercator window; render: MDI Gurgaon workshop"
+ },
+ {
+  "file": "alphaearth_similarity_bhadla_2024.png",
+  "corners_lonlat": {
+   "nw": [
+    71.79392387503147,
+    27.665498198821858
+   ],
+   "ne": [
+    72.06672387503147,
+    27.665498198821858
+   ],
+   "se": [
+    72.06672387503147,
+    27.414498198821857
+   ],
+   "sw": [
+    71.79392387503147,
+    27.414498198821857
+   ]
+  },
+  "bbox": [
+   71.79392387503147,
+   27.414498198821857,
+   72.06672387503147,
+   27.665498198821858
+  ],
+  "crs": "EPSG:4326 (plate carree, north-up)",
+  "colormap": "Greys",
+  "legend": "0.5 (light) to 1.0 (black); <0.5 transparent",
+  "units": "cosine similarity",
+  "credit": "The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind (CC-BY 4.0), Source Cooperative COGs; cosine similarity to a solar-panel pixel at 71.98775E 27.48107N; render: MDI Gurgaon workshop"
+ },
+ {
+  "file": "alphaearth_change_bhadla_2018-2024.png",
+  "corners_lonlat": {
+   "nw": [
+    71.79392387503147,
+    27.665498198821858
+   ],
+   "ne": [
+    72.06672387503147,
+    27.665498198821858
+   ],
+   "se": [
+    72.06672387503147,
+    27.414498198821857
+   ],
+   "sw": [
+    71.79392387503147,
+    27.414498198821857
+   ]
+  },
+  "bbox": [
+   71.79392387503147,
+   27.414498198821857,
+   72.06672387503147,
+   27.665498198821858
+  ],
+  "crs": "EPSG:4326 (plate carree, north-up)",
+  "colormap": "Greys",
+  "legend": "0 (white, unchanged) to 0.4+ (black, changed)",
+  "units": "1 - cosine",
+  "credit": "The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind (CC-BY 4.0); change = 1 - cosine(2018, 2024); render: MDI Gurgaon workshop"
+ }
+]

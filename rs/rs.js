@@ -721,6 +721,7 @@ const SENS = {
   sar: ['Radar (Sentinel-1 synthetic aperture radar)', 'Microwaves it sends itself: works through clouds, day and night; metal and buildings are bright.', 'Monsoon flood extent, parked vehicles and containers, ships, construction progress, ground movement (with interferometry).'],
   no2: ['Nitrogen dioxide (Sentinel-5P TROPOMI)', 'Air pollution from fuel burning, about 5 km pixels, daily.', 'Nowcasting industrial and traffic activity (economists used it in COVID lockdowns), ESG and compliance monitoring.'] };
 TABFN.sens = () => guard(async () => {
+  setImage('img', null); $$('#se-fx button').forEach(b => b.classList.remove('on'));
   const k = SE.s, my = SE.tok = (SE.tok || 0) + 1; $('#se-drow').hidden = !['no2', 'nl'].includes(k); let leg = '';
   const z = map.getZoom(); if (k === 'nl' && z > 10) map.setZoom(9.5); else if (k === 'no2' && z > 7) map.setZoom(6.5); else if (!['nl', 'no2'].includes(k) && z < 10) map.setZoom(13);
   const stale = () => my !== SE.tok; const _set = setTiles; const setTiles_ = (a, b, c) => { if (!stale()) _set(a, b, c); };
@@ -736,6 +737,31 @@ TABFN.sens = () => guard(async () => {
   $('#se-out').innerHTML = `<b>${t}</b><br><b>Measures:</b> ${m}<br><b>Business value:</b> ${v}`;
 }, '#se-out');
 
+
+// ---------- 14b beyond-optical ready-made layers ----------
+const FXRAMP = { YlOrRd: '#ffffcc,#fed976,#fd8d3c,#e31a1c,#800026', magma: '#000004,#51127c,#b73779,#fc8961,#fcfdbf', RdBu: '#b2182b,#ef8a62,#f7f7f7,#67a9cf,#2166ac', YlGnBu: '#ffffd9,#c7e9b4,#41b6c4,#225ea8,#081d58', Greens: '#f7fcf5,#c7e9c0,#74c476,#238b45,#00441b' };
+const FX = [
+  ['no2_tropomi_india_2024-01', 'NO₂ over India, Jan 2024', 'Nitrogen dioxide in the lower air, measured by Sentinel-5P TROPOMI from how the gas absorbs blue light. Hot spots mark coal power (Singrauli, Korba, Talcher) and city traffic (Delhi). Business use: emissions monitoring, ESG screening, verifying a plant is running.', 'Tropospheric NO₂ (10¹⁵ molecules/cm²)', ['0', '12+']],
+  ['night_lights_india_2014_jan-mar', 'Night lights 2014', 'VIIRS Day/Night Band, median of about 25 moonlight-corrected nights, Jan–Mar 2014. Compare with 2024.', 'Radiance (nW/cm²/sr, log scale)', ['0.5', '40+']],
+  ['night_lights_india_2024_jan-mar', 'Night lights 2024', 'The same view ten years later: new light along highways, in eastern Uttar Pradesh and Bihar, and around industrial corridors. Business use: proxy for electrification, economic activity and new settlements where statistics are slow.', 'Radiance (nW/cm²/sr, log scale)', ['0.5', '40+']],
+  ['grace_tws_trend_2003-2021_nw_india', 'Groundwater loss (GRACE)', 'GRACE and GRACE-FO weigh water by measuring tiny changes in Earth\'s gravity between two satellites. Red = water lost each year, 2003–2021; Punjab and Haryana lose several centimetres of water a year. Business use: water risk for agriculture, beverages, textiles, data centres.', 'Trend in total water storage (cm per year)', ['−4', '+4']],
+  ['smap_rootzone_soil_moisture_2024-05-31', 'Soil moisture, 31 May 2024', 'SMAP listens to microwaves the soil gives off; wet soil is "colder". End of the dry season: most of north and central India is dry.', 'Root-zone soil moisture (m³/m³)', ['0.05', '0.45']],
+  ['smap_rootzone_soil_moisture_2024-08-31', 'Soil moisture, 31 Aug 2024', 'Three months later the monsoon has soaked the same ground. Business use: crop insurance triggers, sowing advice, commodity forecasts.', 'Root-zone soil moisture (m³/m³)', ['0.05', '0.45']],
+  ['delhi_lst_landsat8_2024-05-27', 'Delhi heat, 27 May 2024', 'Landsat 8 thermal band turned into land surface temperature during the May 2024 heatwave. Bare land, airports and factory roofs reach 50–56 °C; the Yamuna and tree-lined Lutyens\' Delhi stay 4–15 °C cooler. Business use: cooling demand, heat risk for workers and insurers, siting cold chains.', 'Land surface temperature (°C)', ['38', '56']],
+  ['gedi_canopy_height_rh100_sabah', 'Tree height by laser (GEDI)', 'GEDI on the Space Station fires laser pulses and times the echo from the canopy top and the ground. Sabah, Borneo: rainforest stands 2–3 times taller than oil palm next to it. Business use: forest carbon, deforestation-free supply chains (EUDR).', 'Canopy height (m)', ['0', '45']],
+  ['canopy_height_1m_tabin_sabah', 'Tree height at 1 m (Tabin)', 'A 1 m global canopy-height map trained on airborne laser, zoomed on the edge of Tabin Wildlife Reserve and oil palm estates.', 'Canopy height (m)', ['0', '45']]];
+let FXM = null;
+async function showFx(i) {
+  if (!FXM) FXM = Object.fromEntries((await (await fetch('frontier/manifest.json?v=1')).json()).map(e => [e.file, e]));
+  const [f, t, txt, lab, rng] = FX[i], m = FXM[f + '.png'], c = m.corners_lonlat, b = m.bbox, id = 'r-img';
+  setTiles('over', null); if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id);
+  map.addSource(id, { type: 'image', url: 'frontier/' + f + '.png?v=1', coordinates: [c.nw, c.ne, c.se, c.sw] });
+  map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0.9, 'raster-resampling': 'linear', 'raster-fade-duration': 0 } }, map.getLayer('r-over') ? 'r-over' : 'foot-fill');
+  map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 30, duration: 0 });
+  legend(`<b>${lab}</b><div class="ramp" style="background:linear-gradient(90deg,${FXRAMP[m.colormap] || '#000,#fff'})"></div><div class="rl"><span>${rng[0]}</span><span>${rng[1]}</span></div>`);
+  $$('#se-fx button').forEach(x => x.classList.toggle('on', +x.dataset.i === i)); $$('#se-s button').forEach(x => x.classList.remove('on'));
+  $('#se-out').innerHTML = `<b>${t}</b><br>${txt}<br><span class="ga-small">Source: ${m.credit}</span>`;
+}
 // ---------- 15 cloud-native speed ----------
 async function speedTest() {
   const [w, s, e, n] = S.bbox, cx_ = (w + e) / 2, cy = (s + n) / 2, dx = 2.5 / (111.32 * Math.cos(cy * Math.PI / 180)), dy = 2.5 / 110.57, box = [cx_ - dx, cy - dy, cx_ + dx, cy + dy];
@@ -1044,7 +1070,7 @@ function wire() {
   $('#ex-png').onclick = () => guard(exportPNG, '#ex-out'); $('#ex-tif').onclick = () => guard(exportTIF, '#ex-out'); $('#ex-gif').onclick = () => guard(exportGif, '#ex-out'); $('#ex-csv').onclick = exportCSV; $('#ex-pts').onclick = exportPts;
   siteChips('#re-go', () => TABFN.res()); seg('#re-s', b => { RE.s = b.dataset.s; TABFN.res(); }); $('#re-grid').onchange = () => TABFN.res();
   map.on('moveend', () => { if (S.tab === 'res') pixelGrid($('#re-grid').checked && RES[RE.s].m >= 10 ? RES[RE.s].m : null); });
-  siteChips('#se-go', () => TABFN.sens()); seg('#se-s', b => { SE.s = b.dataset.s; if (SE.s === 'no2') $('#se-d').value = '2024-11-20'; else if (SE.s === 'nl') $('#se-d').value = ''; TABFN.sens(); }); $('#se-d').onchange = () => TABFN.sens();
+  siteChips('#se-go', () => TABFN.sens()); $('#se-fx').innerHTML = FX.map((x, i) => `<button class="ga-chip" data-i="${i}">${x[1]}</button>`).join(''); $$('#se-fx button').forEach(b => b.onclick = () => guard(() => showFx(+b.dataset.i), '#se-out')); seg('#se-s', b => { SE.s = b.dataset.s; if (SE.s === 'no2') $('#se-d').value = '2024-11-20'; else if (SE.s === 'nl') $('#se-d').value = ''; TABFN.sens(); }); $('#se-d').onchange = () => TABFN.sens();
   $('#sp-run').onclick = () => guard(speedTest, '#sp-out'); $('#da-q').oninput = () => OD && drawData();
   $('#pl-key').onclick = askKey; $('#pl-forget').onclick = () => { GKEY = null; GSESS = null; keyStatus(); if ((S.main || '').includes('googleapis')) setTiles('main', null); };
   $('#kb-in').onkeydown = e => { if (e.key === 'Enter') $('#kb-ok').click(); if (e.key === 'Escape') $('#kb-cancel').click(); };
