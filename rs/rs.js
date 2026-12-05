@@ -222,6 +222,7 @@ function onMapClick(e) {
   if (S.tab === 'idx' || S.tab === 'eu') return guard(() => pointIndex(ll), S.tab === 'idx' ? '#ix-out' : '#eu-out');
   if (S.tab === 'ts') return addTsPoint(ll);
   if (S.tab === 'emb') return embClick(ll);
+  if (S.tab === 'insar') return isClick(ll);
   if (S.tab === 'cls') return addTrain(ll);
   if (S.tab === 'scenes') { const f = map.queryRenderedFeatures(e.point, { layers: ['foot-fill'] }); if (f.length) return showScene(f[f.length - 1].properties.id); }
 }
@@ -462,6 +463,31 @@ async function radarWater() {
   let w = 0, n = 0; const W = new Float32Array(g.W * g.H).fill(NaN); for (let i = 0; i < W.length; i++) if (R.ok[i]) { n++; W[i] = R.ch[0][i] < -20 ? 1 : 0; if (W[i]) w++; }
   const RR = { g, ch: [W], ok: R.ok }; S.last = { R: RR, name: `s1_water_${S.d0}_${S.d1}`, band: 0 }; setImage('img', paintGrid(RR, i => W[i] ? [0, 80, 255, 230] : null), g, 0.9);
   $('#sr-out').innerHTML = `Open water (VH below −20 dB): <b>${fmtHa(w * pxArea(g) / 1e4)}</b>, ${(w / n * 100).toFixed(1)}% of your box (${pxSize(g).toFixed(0)} m pixels). Compare a dry-season and a monsoon period to map floods.`;
+}
+
+
+// ---------- ships: bright metal on dark sea in ONE radar pass (a median would erase moving ships) ----------
+const PORTS = [{ n: 'Singapore Strait', b: [103.70, 1.13, 103.95, 1.28] }, { n: 'Mumbai / JNPT anchorage', b: [72.78, 18.82, 72.98, 18.98] }, { n: 'Mundra', b: [69.62, 22.66, 69.80, 22.80] }, { n: 'Suez approach', b: [32.45, 29.75, 32.65, 29.92] }];
+async function findShips() {
+  const its = await stacSearch('sentinel-1-rtc', { d0: iso(new Date(Date.now() - 40 * 864e5)), d1: iso(TODAY), max: 50 });
+  if (!its.length) throw new Error('no Sentinel-1 pass over this box in the last 40 days');
+  const it = its.sort((a, b) => b.properties.datetime.localeCompare(a.properties.datetime))[0];
+  busy(true, 'Reading one radar pass…'); const g = tooBig(planGrid(S.bbox, 24, 14));
+  const R = await readGrid(itemURL('sentinel-1-rtc', it.id, CFG.s1.vvDbRaw).replace('@1x.webp', '@1x.png'), [[-35, 5]], g, (d, n) => $('#sr-prog').textContent = `${d} of ${n}`); busy(false); $('#sr-prog').textContent = '';
+  const W = g.W, H = g.H, V = R.ch[0], N = W * H, r = 12;
+  // integral images of sea pixels (VV < -12 dB) for a local background mean and spread (CFAR idea)
+  const I = new Float64Array((W + 1) * (H + 1)), I2 = new Float64Array((W + 1) * (H + 1)), C = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, v = V[i], sea = R.ok[i] && v < -12 ? 1 : 0, k = (y + 1) * (W + 1) + x + 1; I[k] = I[k - 1] + I[k - W - 1] - I[k - W - 2] + (sea ? v : 0); I2[k] = I2[k - 1] + I2[k - W - 1] - I2[k - W - 2] + (sea ? v * v : 0); C[k] = C[k - 1] + C[k - W - 1] - C[k - W - 2] + sea; }
+  const box = (A, x0, y0, x1, y1) => A[y1 * (W + 1) + x1] - A[y0 * (W + 1) + x1] - A[y1 * (W + 1) + x0] + A[y0 * (W + 1) + x0];
+  const hit = new Uint8Array(N); let seaN = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!R.ok[i]) continue; const x0 = Math.max(0, x - r), y0 = Math.max(0, y - r), x1 = Math.min(W, x + r + 1), y1 = Math.min(H, y + r + 1), c = box(C, x0, y0, x1, y1); if (c < 0.92 * (x1 - x0) * (y1 - y0)) continue; seaN++; const m = box(I, x0, y0, x1, y1) / c, sd = Math.sqrt(Math.max(0.25, box(I2, x0, y0, x1, y1) / c - m * m)); if (V[i] > -10 && V[i] > m + 5 * sd) hit[i] = 1; }
+  const seen = new Uint8Array(N), ships = [];
+  for (let i = 0; i < N; i++) { if (!hit[i] || seen[i]) continue; const st = [i]; seen[i] = 1; let n = 0, sx = 0, sy = 0, mx = -99; while (st.length) { const k = st.pop(), x = k % W, y = (k / W) | 0; n++; sx += x; sy += y; mx = Math.max(mx, V[k]); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const xx = x + dx, yy = y + dy, kk = yy * W + xx; if (xx >= 0 && yy >= 0 && xx < W && yy < H && hit[kk] && !seen[kk]) { seen[kk] = 1; st.push(kk); } } } if (n >= 1) ships.push({ ll: pixLL(g, Math.round(sy / n) * W + Math.round(sx / n)), n, mx }); }
+  map.getSource('pts').setData(FC(ships.map(s => ({ type: 'Feature', properties: { col: '#ff2d55', n: '' }, geometry: { type: 'Point', coordinates: s.ll } }))));
+  setTiles('main', itemURL('sentinel-1-rtc', it.id, CFG.s1.vv), { attr: 'Contains modified Copernicus Sentinel-1 data · Microsoft Planetary Computer (RTC)' });
+  legend(`<b>One radar pass: ${it.properties.datetime.slice(0, 16).replace('T', ' ')} UTC</b>${sw('#ff2d55', 'Bright target on dark sea (likely ship)')}`);
+  const big = ships.filter(s => s.n * pxSize(g) ** 2 > 2000).length;
+  $('#sr-out').innerHTML = `<b>${ships.length}</b> bright targets at sea in one Sentinel-1 pass (${it.properties.datetime.slice(0, 10)}, ${pxSize(g).toFixed(0)} m pixels); ${big} larger than about 2,000 m². ${seaN ? '' : 'No open sea found in your box.'}<br><span class="ga-small"><b>How:</b> a ship's steel hull and deck form corner reflectors (double bounce), so it shines against calm sea. For each sea pixel we compare it with its neighbourhood (about 250 m around): brighter than the local mean by 5 standard deviations and above −10 dB counts as a target. This is the idea of CFAR (constant false-alarm rate) detectors used by maritime agencies. Oil platforms, buoys and breakwaters also light up; matching with ship transponder (AIS) data separates "dark" ships that switched theirs off.</span>`;
 }
 
 // ---------- 10 night lights ----------
@@ -915,6 +941,76 @@ async function euCase(showPts) {
   The evergreen screen above finds ${G.within_25km_lab.toLocaleString('en-IN')} ha within 25 km; of 160 random points on it, 74 were sugarcane or other crops, 71 other trees and 9 eucalyptus.<br>Accuracy on held-out 2 km squares: <b>${Math.round(acc.spatial_cv_overall * 100)}%</b>. Labelling 3 × 3 pixel patches and testing on a random split would have reported ${Math.round(acc.patch_leakage_random * 100)}%.<br>Most eucalyptus sits 5–15 km west and north-west of the mill, along the Tapi; about 27 ha will be old enough to fell by end 2028 on a 5–7 year rotation.`;
 }
 
+
+// ---------- 19 InSAR (precomputed real interferograms: COMET LiCSAR, Sentinel-1) ----------
+const IS = { man: null, k: 'turkey_2023', v: 'wrap', grids: {}, prof: null, pts: [] };
+const ISCASE = {
+  turkey_2023: { n: 'Türkiye earthquakes, Feb 2023', layers: { wrap: 'wrapped_phase', disp: 'los_cm', coh: 'coherence', off: 'range_offset_m' }, gridKey: 'los_cm', z: 7.6 },
+  joshimath_2023: { n: 'Joshimath sinking, Jan 2023', layers: { wrap: 'wrapped_phase', disp: 'los_cm', coh: 'coherence' }, gridKey: 'los_cm', z: 12.2 },
+  mexico_city: { n: 'Mexico City subsidence, 2023–24', layers: { wrap: 'rewrapped_total_phase', disp: 'velocity_cm_per_yr', coh: 'mean_coherence' }, gridKey: 'velocity_cm_yr', z: 9.6 } };
+const RAMP = { twilight: 'linear-gradient(90deg,#e2d9e2,#7e9cc2,#3a3b8f,#2f1436,#8b2a3a,#c88e6f,#e2d9e2)', RdBu: 'linear-gradient(90deg,#67001f,#d6604d,#fddbc7,#f7f7f7,#d1e5f0,#4393c3,#053061)', gray: 'linear-gradient(90deg,#000,#fff)' };
+async function isLoad() { if (!IS.man) IS.man = await (await fetch('insar/insar_manifest.json?v=1')).json(); return IS.man; }
+async function isGrid(k, file) { const key = k + file; if (!IS.grids[key]) IS.grids[key] = await (await fetch('insar/' + file + '?v=1')).json(); return IS.grids[key]; }
+function isShow(m, L) {
+  const id = 'r-img', c = m.corners; if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id);
+  map.addSource(id, { type: 'image', url: 'insar/' + L.file + '?v=1', coordinates: [c.nw, c.ne, c.se, c.sw] });
+  map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': +$('#is-a').value / 100, 'raster-resampling': 'linear' } }, map.getLayer('r-over') ? 'r-over' : 'foot-fill');
+}
+TABFN.insar = () => guard(async () => {
+  const M = await isLoad(), C = ISCASE[IS.k], m = M[IS.k];
+  if (!$('#is-case').children.length) { $('#is-case').innerHTML = Object.entries(ISCASE).filter(([k]) => M[k]).map(([k, c]) => `<button class="ga-chip" data-k="${k}">${c.n}</button>`).join(''); $$('#is-case button').forEach(b => b.onclick = () => { IS.k = b.dataset.k; IS.v = 'wrap'; segOn('#is-v', 'wrap'); IS.prof = null; $('#is-c').hidden = true; TABFN.insar(); isFit(); }); isFit(); }
+  $$('#is-case button').forEach(b => b.classList.toggle('on', b.dataset.k === IS.k));
+  $('#is-v [data-v=off]').hidden = !C.layers.off;
+  const L = m[C.layers[IS.v]]; if (!L) { $('#is-out').textContent = 'This layer is not available for this case.'; return; }
+  isShow(m, L); setTiles('main', 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attr: 'Esri World Imagery · InSAR: ' + m.credit, maxzoom: 18 });
+  const lab = { wrap: 'Wrapped phase: one colour cycle = one fringe', disp: IS.k === 'mexico_city' ? 'Vertical velocity (cm per year)' : 'Ground motion towards (+) or away from (−) the satellite, cm', coh: 'Coherence: 1 = same ground, 0 = changed or noisy', off: 'Range offset (m), from matching image patches' }[IS.v];
+  const rng = L.range || [0, 1];
+  legend(`<b>${lab}</b><div class="ramp" style="background:${RAMP[L.colormap] || RAMP.gray}"></div><div class="rl"><span>${IS.v === 'wrap' ? '−π' : rng[0]}</span><span>${IS.v === 'wrap' ? '+π' : rng[1]}</span></div><div class="ga-small">${L.units || ''}</div>`);
+  const d = m.dates ? `${m.dates[0]} → ${m.dates[m.dates.length - 1]}` : '';
+  $('#is-out').innerHTML = isIntro(IS.k, m, d) + `<br><span class="ga-small">Click the map to read the value; for Mexico City, clicking shows the ground's whole history.</span>`;
+}, '#is-out');
+function isFit() { const m = IS.man[IS.k], b = m.bbox; map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 30, duration: 0 }); }
+function isIntro(k, m, d) {
+  if (k === 'turkey_2023') return `<b>Two Sentinel-1 passes 12 days apart (${d}) bracket the M7.8 and M7.5 earthquakes of 6 February 2023.</b> Dense fringes crowd around the ruptures: each cycle is 2.8 cm of motion along the radar's line of sight. Near the faults the ground moved metres, coherence collapses and fringes break up; there, matching image patches (range offsets) measures the jump instead.`;
+  if (k === 'joshimath_2023') return `<b>Joshimath, Uttarakhand (${d}).</b> A short-interval Sentinel-1 pair over the town that cracked in January 2023. ISRO's analysis reported up to 5.4 cm of sinking in 12 days. Coherence is low on snow, forest and steep slopes, so trust only the bright (coherent) built-up areas.`;
+  return `<b>Mexico City, ${m.n_interferograms} consecutive 12-day Sentinel-1 interferograms (${d}).</b> Pumping groundwater from the old lake-bed clays makes parts of the city sink more than 30 cm a year, one of the fastest rates on Earth. The fringes are the total motion re-wrapped at C-band: each cycle is 2.8 cm. NISAR's L-band mapped the same bowl from mid-2025.`;
+}
+async function isClick(ll) {
+  const M = await isLoad(), m = M[IS.k], C = ISCASE[IS.k]; const G = await isGrid(IS.k, m.grid.file);
+  const val = (grid, arr) => { const [w, s, e, n] = grid.bbox, nr = +grid.nrows, nc = +grid.ncols, r = Math.floor((n - ll[1]) / (n - s) * nr), c = Math.floor((ll[0] - w) / (e - w) * nc); if (r < 0 || c < 0 || r >= nr || c >= nc) return null; return arr[r][c]; };
+  if (IS.prof) { IS.pts.push(ll); map.getSource('pts').setData(FC(IS.pts.map(p => ({ type: 'Feature', properties: { col: '#ffd400', n: '' }, geometry: { type: 'Point', coordinates: p } })))); if (IS.pts.length === 2) { await isProfile(G); IS.prof = null; } return; }
+  map.getSource('pts').setData(FC([{ type: 'Feature', properties: { col: '#ffd400', n: '' }, geometry: { type: 'Point', coordinates: ll } }]));
+  const v = val(G, G[C.gridKey]), coh = G.coherence ? val(G, G.coherence) : null;
+  let html = v == null ? 'No value here (outside the scene, or masked where the signal is too noisy).' : IS.k === 'mexico_city' ? `<b>${fmt(v, 1)} cm per year</b> vertical (negative = sinking).` : `<b>${fmt(v, 1)} cm</b> along the line of sight (${v > 0 ? 'towards' : 'away from'} the satellite)${coh != null ? `, coherence ${fmt(coh, 2)}` : ''}.`;
+  if (IS.k === 'mexico_city' && G.timeseries) {
+    const T = G.timeseries, [w, s, e, n] = T.bbox, r = Math.floor((n - ll[1]) / (n - s) * T.nrows), c = Math.floor((ll[0] - w) / (e - w) * T.ncols);
+    if (r >= 0 && c >= 0 && r < T.nrows && c < T.ncols) { const ser = T.values[r][c]; if (ser && ser.some(x => x != null)) { $('#is-c').hidden = false; lineChart($('#is-c'), T.dates.map(d => d.slice(2, 7)), [{ n: 'Cumulative vertical motion (cm)', c: '#c00000', v: ser }], { title: 'This spot, every 12 days since Dec 2022', fmtY: v => v.toFixed(0) + ' cm' }); const last = ser.filter(x => x != null).pop(); html += ` Total since Dec 2022: <b>${fmt(last, 0)} cm</b>.`; } }
+  }
+  $('#is-out').innerHTML = html + `<br><span class="ga-small">${isIntro(IS.k, m, m.dates ? m.dates[0] + ' → ' + m.dates[m.dates.length - 1] : '')}</span>`;
+}
+async function isProfile(G) {
+  const C = ISCASE[IS.k], A = G[C.gridKey], [a, b] = IS.pts, [w, s, e, n] = G.bbox, nr = +G.nrows, nc = +G.ncols, N = 160, xs = [], ys = [];
+  const km = Math.hypot((b[0] - a[0]) * 111.32 * Math.cos(a[1] * Math.PI / 180), (b[1] - a[1]) * 110.57);
+  for (let i = 0; i < N; i++) { const t = i / (N - 1), lo = a[0] + t * (b[0] - a[0]), la = a[1] + t * (b[1] - a[1]), r = Math.floor((n - la) / (n - s) * nr), c = Math.floor((lo - w) / (e - w) * nc); ys.push(r >= 0 && c >= 0 && r < nr && c < nc ? A[r][c] : null); xs.push((t * km).toFixed(1)); }
+  $('#is-c').hidden = false; lineChart($('#is-c'), xs, [{ n: IS.k === 'mexico_city' ? 'Velocity (cm/yr)' : 'Line-of-sight motion (cm)', c: '#1f4e9c', v: ys }], { title: `Profile, ${km.toFixed(1)} km (distance in km)`, fmtY: v => v.toFixed(0) });
+  const vv = ys.filter(v => v != null); $('#is-out').innerHTML = vv.length ? `Along your ${km.toFixed(1)} km line the motion ranges from <b>${fmt(Math.min(...vv), 1)}</b> to <b>${fmt(Math.max(...vv), 1)}</b> ${IS.k === 'mexico_city' ? 'cm/yr' : 'cm'}. A sharp step marks a fault or a sinking edge; a smooth bowl marks subsidence.` : 'The line crosses no valid pixels.';
+}
+
+// ---------- 20 very high resolution: Cushing oil tanks (NAIP 0.6 m, public domain) ----------
+let VH = { d: null, v: 'naip' };
+TABFN.vhr = () => guard(async () => {
+  try { if (!VH.d) VH.d = await (await fetch('vhr/cushing_tanks.geojson?v=1')).json(); } catch (e) { VH.d = null; }
+  const b = [-96.765, 35.925, -96.705, 35.965];
+  if (VH.v === 'naip') { const id = await mosaic('naip', '2019-01-01', '2024-12-31', { bbox: b }); setTiles('main', mosaicURL(id, { collection: 'naip', assets: 'image', asset_bidx: 'image|1,2,3', nodata: 0 }), { attr: 'NAIP, USDA Farm Service Agency (public domain) · Microsoft Planetary Computer', maxzoom: 19 }); }
+  else setTiles('main', await s2URL(s2.tc(), { bbox: b }), {});
+  if (S.tab === 'vhr' && map.getZoom() < 13) map.jumpTo({ center: [-96.735, 35.947], zoom: 14.3 });
+  const F = VH.d ? VH.d.features : [];
+  map.getSource('pts').setData(FC(F.map(f => ({ type: 'Feature', properties: { col: f.properties.fill_pct == null ? '#ffd400' : f.properties.fill_pct > 66 ? '#1a9641' : f.properties.fill_pct > 33 ? '#fdae61' : '#d7191c', n: '' }, geometry: { type: 'Point', coordinates: f.geometry.type === 'Point' ? f.geometry.coordinates : [f.properties.lon, f.properties.lat] } }))));
+  legend(`<b>${VH.v === 'naip' ? 'NAIP aerial image, 0.6 m' : 'Sentinel-2, 10 m'}</b>${F.length ? sw('#1a9641', 'Tank more than two-thirds full') + sw('#fdae61', 'One- to two-thirds full') + sw('#d7191c', 'Under one-third full') + sw('#ffd400', 'Tank found, fill not estimated') : ''}`);
+  const est = F.filter(f => f.properties.fill_pct != null);
+  $('#vh-out').innerHTML = (F.length ? `<b>${F.length}</b> floating-roof tanks found automatically in this NAIP image (circle detection); fill estimated for ${est.length} from shadows.` : 'Tank detections will appear here.') + `<br><b>The geometry:</b> the sun casts the wall's shadow onto the floating roof. Inner shadow length = (wall height − oil level) ÷ tan(sun elevation); outer shadow = wall height ÷ tan(sun elevation). So fill = 1 − inner ÷ outer, without knowing the wall height. <b>Business:</b> analysts sold weekly tank-fill estimates to commodity traders before the official US government inventory report. Switch to Sentinel-2: at 10 m the tanks become blobs and the shadow trick is impossible: this is why very high resolution is bought.`;
+}, '#vh-out');
+
 // ---------- wiring ----------
 function seg(sel, fn) { $$(sel + ' button').forEach(b => b.onclick = () => { $$(sel + ' button').forEach(x => x.classList.toggle('on', x === b)); fn(b); }); }
 function wire() {
@@ -938,7 +1034,7 @@ function wire() {
   yearsSel('#ts-y0', '#ts-y1', LASTFULL - 3, YNOW); seg('#ts-i', b => { TSS.i = b.dataset.i; drawTsChart(); }); $('#ts-clr').onclick = () => { TSS.pts = []; drawTsPts(); drawTsChart(); $('#ts-out').textContent = 'Click a place on the map.'; }; $('#ts-y0').onchange = $('#ts-y1').onchange = drawTsChart;
   const y = LASTFULL; $('#ch-a0').value = `${y - 1}-02-01`; $('#ch-a1').value = `${y - 1}-04-30`; $('#ch-b0').value = `${y}-02-01`; $('#ch-b1').value = `${y}-04-30`;
   seg('#ch-i', () => {}); $('#ch-t').oninput = e => $('#ch-tv').textContent = e.target.value; $('#ch-run').onclick = () => guard(runChange, '#ch-out');
-  seg('#sr-v', b => { SR.v = b.dataset.v; TABFN.sar(); }); seg('#sr-o', b => { SR.o = b.dataset.o; TABFN.sar(); }); $('#sr-run').onclick = () => guard(radarWater, '#sr-out');
+  seg('#sr-v', b => { SR.v = b.dataset.v; TABFN.sar(); }); seg('#sr-o', b => { SR.o = b.dataset.o; TABFN.sar(); }); $('#sr-run').onclick = () => guard(radarWater, '#sr-out'); $('#sr-ship').onclick = () => guard(findShips, '#sr-out'); $('#sr-go').innerHTML = PORTS.map((p, i) => `<button class="ga-chip" data-i="${i}">${p.n}</button>`).join(''); $$('#sr-go button').forEach(b => b.onclick = () => { const p = PORTS[+b.dataset.i]; setAOI(p.b); map.fitBounds([[p.b[0], p.b[1]], [p.b[2], p.b[3]]], { padding: 30, duration: 0 }); });
   $('#nl-d').value = iso(new Date(Date.now() - 3 * 864e5)); seg('#nl-v', () => TABFN.nl()); $('#nl-d').onchange = () => TABFN.nl(); $('#nl-a').oninput = e => map.getLayer('r-over') && map.setPaintProperty('r-over', 'raster-opacity', +e.target.value / 100);
   $('#lc-y').innerHTML = CFG.lc.io.years.map(v => `<option>${v}</option>`).join(''); $('#lc-y').value = CFG.lc.io.years[CFG.lc.io.years.length - 1]; seg('#lc-v', b => { LC.v = b.dataset.v; TABFN.lc(); }); $('#lc-y').onchange = () => TABFN.lc(); $('#lc-run').onclick = () => guard(lcArea, '#lc-out');
   seg('#cs-bg', b => aerial(b.dataset.b === 'hr')); $('#cs-undo').onclick = () => { CS.pts.pop(); CS.map = null; drawClsPts(); }; $('#cs-clr').onclick = () => { CS.pts = []; CS.map = null; CS.canvas = null; setImage('img', null); drawClsPts(); legend(null); };
@@ -956,6 +1052,8 @@ function wire() {
   $('#pl-run').onclick = () => guard(placesSearch, '#pl-out'); $('#pl-goo').onchange = e => guard(async () => { if (e.target.checked) setTiles('main', await googleTiles(), { attr: GOOATTR, maxzoom: 20, minzoom: 0 }); else setTiles('main', await s2URL(s2.tc())); }, '#pl-out');
   const ys = []; for (let y = 2017; y <= 2025; y++) ys.push(y); $('#em-a').innerHTML = $('#em-b').innerHTML = ys.map(y => `<option>${y}</option>`).join(''); $('#em-a').value = 2018; $('#em-b').value = 2025;
   $('#em-run').onclick = () => guard(runEmb, '#em-out'); seg('#em-v', b => { EM.v = b.dataset.v; drawEmb(); });
+  seg('#is-v', b => { IS.v = b.dataset.v; TABFN.insar(); }); $('#is-a').oninput = () => { if (map.getLayer('r-img')) map.setPaintProperty('r-img', 'raster-opacity', +$('#is-a').value / 100); }; $('#is-prof').onclick = () => { IS.prof = true; IS.pts = []; $('#is-out').textContent = 'Click the start, then the end of your profile line.'; };
+  seg('#vh-v', b => { VH.v = b.dataset.v; TABFN.vhr(); }); $('#vh-go').onclick = () => { map.jumpTo({ center: [-96.735, 35.947], zoom: 14.3 }); TABFN.vhr(); };
   $('#aoi-file').onchange = e => e.target.files[0] && guard(() => loadBoundary(e.target.files[0]), '#aoi-info');
   // deep link: #eu, #ndvi etc.
   let h = location.hash.slice(1); if (h === 'jk' || h === 'euca') h = 'eu'; if (!$(`#nav [data-t="${h}"]`)) h = 'area';

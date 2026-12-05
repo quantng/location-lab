@@ -1,0 +1,325 @@
+{
+ "turkey_2023": {
+  "case": "turkey_2023",
+  "bbox": [
+   35.299499999999995,
+   36.0002222,
+   37.936499999999995,
+   38.5002222
+  ],
+  "corners": {
+   "nw": [
+    35.299499999999995,
+    38.5002222
+   ],
+   "ne": [
+    37.936499999999995,
+    38.5002222
+   ],
+   "se": [
+    37.936499999999995,
+    36.0002222
+   ],
+   "sw": [
+    35.299499999999995,
+    36.0002222
+   ]
+  },
+  "crs": "EPSG:4326",
+  "wrapped_phase": {
+   "file": "turkey_2023_wrapped_phase.png",
+   "colormap": "twilight",
+   "range": [
+    -3.141592653589793,
+    3.141592653589793
+   ],
+   "px": [
+    1319,
+    1250
+   ],
+   "bytes": 779425,
+   "units": "radians; one colour cycle = 2.77 cm LOS (C-band)"
+  },
+  "los_cm": {
+   "file": "turkey_2023_los_cm.png",
+   "colormap": "RdBu",
+   "range": [
+    -30,
+    30
+   ],
+   "px": [
+    1319,
+    1250
+   ],
+   "bytes": 99530,
+   "units": "cm line of sight, + towards satellite, referenced to scene median; masked where coherence < 0.25"
+  },
+  "coherence": {
+   "file": "turkey_2023_coherence.png",
+   "colormap": "gray",
+   "range": [
+    0,
+    1
+   ],
+   "px": [
+    1319,
+    1250
+   ],
+   "bytes": 408985,
+   "units": "0..1"
+  },
+  "grid": {
+   "file": "turkey_2023_grid.json",
+   "bytes": 853245,
+   "shape": [
+    277,
+    293
+   ]
+  },
+  "range_offset_m": {
+   "file": "turkey_2023_range_offset_m.png",
+   "colormap": "RdBu",
+   "range": [
+    -3,
+    3
+   ],
+   "px": [
+    1319,
+    1250
+   ],
+   "bytes": 35660,
+   "units": "metres, range direction (pixel-offset tracking)"
+  },
+  "range_offset_grid": {
+   "file": "turkey_2023_range_offset_grid.json",
+   "bytes": 434628
+  },
+  "dates": [
+   "2023-01-28",
+   "2023-02-09"
+  ],
+  "frame": "014A_05232_242525",
+  "track": "ascending 14",
+  "incidence_deg": 39.5,
+  "note": "Unwrapping fails across the ruptures: the SE block is offset by a spurious ~1.3 m; use range offsets near the faults.",
+  "reference_area": "far field NW, 35.3-36.0E 37.8-38.5N",
+  "epicentres": [
+   {
+    "name": "M7.8 Pazarcik",
+    "lon": 37.0143,
+    "lat": 37.2256
+   },
+   {
+    "name": "M7.5 Elbistan",
+    "lon": 37.1962,
+    "lat": 38.0106
+   }
+  ],
+  "source_urls": [
+   "https://gws-access.jasmin.ac.uk/public/nceo_geohazards/LiCSAR_products.public/14/014A_05232_242525/interferograms/20230128_20230209/"
+  ],
+  "credit": "COMET LiCSAR (Lazecky et al. 2020), contains modified Copernicus Sentinel-1 data"
+ },
+ "joshimath_2023": {
+  "case": "joshimath_2023",
+  "bbox": [
+   79.44933146838501,
+   30.470667923315,
+   79.67933128668501,
+   30.630667796915
+  ],
+  "corners": {
+   "nw": [
+    79.44933146838501,
+    30.630667796915
+   ],
+   "ne": [
+    79.67933128668501,
+    30.630667796915
+   ],
+   "se": [
+    79.67933128668501,
+    30.470667923315
+   ],
+   "sw": [
+    79.44933146838501,
+    30.470667923315
+   ]
+  },
+  "crs": "EPSG:4326",
+  "wrapped_phase": {
+   "file": "joshimath_2023_wrapped_phase.png",
+   "colormap": "twilight",
+   "range": [
+    -3.141592653589793,
+    3.141592653589793
+   ],
+   "px": [
+    230,
+    160
+   ],
+   "bytes": 23724,
+   "units": "radians; one colour cycle = 2.77 cm LOS (C-band)"
+  },
+  "los_cm": {
+   "file": "joshimath_2023_los_cm.png",
+   "colormap": "RdBu",
+   "range": [
+    -4,
+    4
+   ],
+   "px": [
+    230,
+    160
+   ],
+   "bytes": 3276,
+   "units": "cm line of sight, + towards satellite, referenced to scene median; masked where coherence < 0.3"
+  },
+  "coherence": {
+   "file": "joshimath_2023_coherence.png",
+   "colormap": "gray",
+   "range": [
+    0,
+    1
+   ],
+   "px": [
+    230,
+    160
+   ],
+   "bytes": 10470,
+   "units": "0..1"
+  },
+  "grid": {
+   "file": "joshimath_2023_grid.json",
+   "bytes": 367720,
+   "shape": [
+    160,
+    230
+   ]
+  },
+  "dates": [
+   "2022-12-31",
+   "2023-01-12"
+  ],
+  "frame": "129A_05935_131313",
+  "track": "ascending 129",
+  "incidence_deg": 33.9,
+  "town": {
+   "lon": 79.564,
+   "lat": 30.555
+  },
+  "note": "Town centre about -1.4 cm LOS mean (strongest ~-2 cm) relative to valley. NRSC/ISRO reported 5.4 cm, 27 Dec 2022-8 Jan 2023 (Deccan Herald 13 Jan 2023).",
+  "source_urls": [
+   "https://gws-access.jasmin.ac.uk/public/nceo_geohazards/LiCSAR_products.public/129/129A_05935_131313/interferograms/20221231_20230112/"
+  ],
+  "credit": "COMET LiCSAR, contains modified Copernicus Sentinel-1 data"
+ },
+ "mexico_city": {
+  "case": "mexico_city_2023_2024",
+  "bbox": [
+   -99.4,
+   19.099999999999998,
+   -98.80000000000001,
+   19.7
+  ],
+  "corners": {
+   "nw": [
+    -99.4,
+    19.7
+   ],
+   "ne": [
+    -98.80000000000001,
+    19.7
+   ],
+   "se": [
+    -98.80000000000001,
+    19.099999999999998
+   ],
+   "sw": [
+    -99.4,
+    19.099999999999998
+   ]
+  },
+  "crs": "EPSG:4326",
+  "velocity_cm_per_yr": {
+   "file": "mexico_city_velocity_cm_yr.png",
+   "colormap": "RdBu",
+   "range": [
+    -35,
+    35
+   ],
+   "px": [
+    600,
+    600
+   ],
+   "bytes": 51666,
+   "units": "cm/yr vertical (LOS / cos 39.65\u00b0), negative = sinking"
+  },
+  "mean_coherence": {
+   "file": "mexico_city_mean_coherence.png",
+   "colormap": "gray",
+   "range": [
+    0,
+    1
+   ],
+   "px": [
+    600,
+    600
+   ],
+   "bytes": 98309
+  },
+  "rewrapped_total_phase": {
+   "file": "mexico_city_rewrapped_phase.png",
+   "colormap": "twilight",
+   "range": [
+    -3.141592653589793,
+    3.141592653589793
+   ],
+   "px": [
+    600,
+    600
+   ],
+   "bytes": 209514,
+   "units": "radians: total Dec 2022-Nov 2024 LOS motion re-wrapped at C-band (1 cycle = 2.77 cm)"
+  },
+  "grid": {
+   "file": "mexico_city_grid.json",
+   "bytes": 2006484,
+   "velocity_shape": [
+    300,
+    300
+   ],
+   "timeseries_shape": [
+    57,
+    75,
+    75
+   ]
+  },
+  "dates": [
+   "20221228",
+   "20241111"
+  ],
+  "n_interferograms": 56,
+  "frame": "078A_07049_131313",
+  "reference_point": {
+   "name": "Pedregal lava field (stable)",
+   "lon": -99.19,
+   "lat": 19.33
+  },
+  "points": {
+   "Benito Juarez Airport": [
+    -99.072,
+    19.436
+   ],
+   "Nezahualcoyotl": [
+    -99.015,
+    19.405
+   ],
+   "Zocalo": [
+    -99.133,
+    19.433
+   ]
+  },
+  "credit": "COMET LiCSAR frame 078A_07049_131313 (contains modified Copernicus Sentinel-1 data); 56 consecutive 12-day interferograms summed for the workshop"
+ }
+}

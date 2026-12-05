@@ -1,0 +1,3518 @@
+{
+ "type": "FeatureCollection",
+ "name": "cushing_tanks_naip2023",
+ "metadata": {
+  "source": "NAIP 2023 (USDA Farm Service Agency, public domain) via Microsoft Planetary Computer",
+  "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+  "naip_item_datetime": "2023-06-15T16:00:00+00:00",
+  "naip_item_bbox_lonlat": [
+   -96.755176,
+   35.933541,
+   -96.682277,
+   36.003948
+  ],
+  "analysed_window_utm14n_epsg26914": [
+   702503.1,
+   3979056.0,
+   706223.1,
+   3981741.0
+  ],
+  "analysed_window_bbox_lonlat": [
+   -96.755176,
+   35.934115,
+   -96.71327,
+   35.959083
+  ],
+  "detection": "Hough circles on 1.2 m resampled RGB + brightness/NDVI/overlap filters",
+  "fill_method": "fill = 1 - inner_shadow/outer_shadow, measured along shadow direction (sun azimuth ~105 deg; shadows point ~285 deg)",
+  "n_tanks": 166
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7306538,
+     35.9459247
+    ]
+   },
+   "properties": {
+    "id": 1,
+    "radius_m": 37.9,
+    "diameter_m": 75.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.05,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7304905,
+     35.9451212
+    ]
+   },
+   "properties": {
+    "id": 2,
+    "radius_m": 32.5,
+    "diameter_m": 65.0,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.2,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7349229,
+     35.9380335
+    ]
+   },
+   "properties": {
+    "id": 3,
+    "radius_m": 32.6,
+    "diameter_m": 65.3,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.65,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7354026,
+     35.9477883
+    ]
+   },
+   "properties": {
+    "id": 4,
+    "radius_m": 36.4,
+    "diameter_m": 72.7,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 5.85,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.729993,
+     35.9462367
+    ]
+   },
+   "properties": {
+    "id": 5,
+    "radius_m": 32.6,
+    "diameter_m": 65.3,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.05,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7340509,
+     35.9415541
+    ]
+   },
+   "properties": {
+    "id": 6,
+    "radius_m": 31.2,
+    "diameter_m": 62.4,
+    "fill_pct": 57.5,
+    "inner_shadow_m": 2.55,
+    "outer_shadow_m": 6.0,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7309548,
+     35.9577204
+    ]
+   },
+   "properties": {
+    "id": 7,
+    "radius_m": 18.0,
+    "diameter_m": 36.0,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 5.85,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7370513,
+     35.9445528
+    ]
+   },
+   "properties": {
+    "id": 8,
+    "radius_m": 28.7,
+    "diameter_m": 57.4,
+    "fill_pct": null,
+    "inner_shadow_m": 1.5,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7145943,
+     35.9571394
+    ]
+   },
+   "properties": {
+    "id": 9,
+    "radius_m": 25.6,
+    "diameter_m": 51.1,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 10.05,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7420788,
+     35.9417703
+    ]
+   },
+   "properties": {
+    "id": 10,
+    "radius_m": 15.8,
+    "diameter_m": 31.7,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 11.25,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7378407,
+     35.9415932
+    ]
+   },
+   "properties": {
+    "id": 11,
+    "radius_m": 40.2,
+    "diameter_m": 80.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.3,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7296814,
+     35.9455061
+    ]
+   },
+   "properties": {
+    "id": 12,
+    "radius_m": 36.6,
+    "diameter_m": 73.2,
+    "fill_pct": 59.6,
+    "inner_shadow_m": 2.85,
+    "outer_shadow_m": 7.05,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7373768,
+     35.9396699
+    ]
+   },
+   "properties": {
+    "id": 13,
+    "radius_m": 31.3,
+    "diameter_m": 62.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 11.85,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7356044,
+     35.94538
+    ]
+   },
+   "properties": {
+    "id": 14,
+    "radius_m": 25.9,
+    "diameter_m": 51.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 6.3,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7384534,
+     35.9410963
+    ]
+   },
+   "properties": {
+    "id": 15,
+    "radius_m": 24.4,
+    "diameter_m": 48.7,
+    "fill_pct": null,
+    "inner_shadow_m": 3.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7294974,
+     35.9570439
+    ]
+   },
+   "properties": {
+    "id": 16,
+    "radius_m": 17.3,
+    "diameter_m": 34.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 5.7,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7371061,
+     35.9407681
+    ]
+   },
+   "properties": {
+    "id": 17,
+    "radius_m": 35.3,
+    "diameter_m": 70.6,
+    "fill_pct": 88.6,
+    "inner_shadow_m": 1.35,
+    "outer_shadow_m": 11.85,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7263699,
+     35.957082
+    ]
+   },
+   "properties": {
+    "id": 18,
+    "radius_m": 17.6,
+    "diameter_m": 35.3,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.05,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.738116,
+     35.936136
+    ]
+   },
+   "properties": {
+    "id": 19,
+    "radius_m": 36.6,
+    "diameter_m": 73.2,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 13.05,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7355587,
+     35.94698
+    ]
+   },
+   "properties": {
+    "id": 20,
+    "radius_m": 31.2,
+    "diameter_m": 62.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 6.0,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7380695,
+     35.945697
+    ]
+   },
+   "properties": {
+    "id": 21,
+    "radius_m": 37.2,
+    "diameter_m": 74.4,
+    "fill_pct": 82.5,
+    "inner_shadow_m": 2.1,
+    "outer_shadow_m": 12.0,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.73525,
+     35.9428855
+    ]
+   },
+   "properties": {
+    "id": 22,
+    "radius_m": 49.9,
+    "diameter_m": 99.8,
+    "fill_pct": 97.9,
+    "inner_shadow_m": 0.15,
+    "outer_shadow_m": 7.05,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7335114,
+     35.9408841
+    ]
+   },
+   "properties": {
+    "id": 23,
+    "radius_m": 28.6,
+    "diameter_m": 57.1,
+    "fill_pct": 36.6,
+    "inner_shadow_m": 3.9,
+    "outer_shadow_m": 6.15,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7380079,
+     35.9441274
+    ]
+   },
+   "properties": {
+    "id": 24,
+    "radius_m": 33.5,
+    "diameter_m": 67.0,
+    "fill_pct": 95.8,
+    "inner_shadow_m": 0.3,
+    "outer_shadow_m": 7.2,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7358204,
+     35.9373474
+    ]
+   },
+   "properties": {
+    "id": 25,
+    "radius_m": 51.2,
+    "diameter_m": 102.5,
+    "fill_pct": 85.4,
+    "inner_shadow_m": 1.05,
+    "outer_shadow_m": 7.2,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7292108,
+     35.9466113
+    ]
+   },
+   "properties": {
+    "id": 26,
+    "radius_m": 34.0,
+    "diameter_m": 67.9,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.05,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7408559,
+     35.9380048
+    ]
+   },
+   "properties": {
+    "id": 27,
+    "radius_m": 32.5,
+    "diameter_m": 65.0,
+    "fill_pct": 86.6,
+    "inner_shadow_m": 1.65,
+    "outer_shadow_m": 12.3,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.734013,
+     35.9428838
+    ]
+   },
+   "properties": {
+    "id": 28,
+    "radius_m": 40.4,
+    "diameter_m": 80.9,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.2,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.728736,
+     35.9441469
+    ]
+   },
+   "properties": {
+    "id": 29,
+    "radius_m": 30.8,
+    "diameter_m": 61.7,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.05,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7294977,
+     35.9584284
+    ]
+   },
+   "properties": {
+    "id": 30,
+    "radius_m": 17.3,
+    "diameter_m": 34.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 5.85,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7371528,
+     35.9461232
+    ]
+   },
+   "properties": {
+    "id": 31,
+    "radius_m": 29.9,
+    "diameter_m": 59.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 11.25,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7408635,
+     35.9372694
+    ]
+   },
+   "properties": {
+    "id": 32,
+    "radius_m": 32.5,
+    "diameter_m": 65.0,
+    "fill_pct": 79.2,
+    "inner_shadow_m": 2.25,
+    "outer_shadow_m": 10.8,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7342704,
+     35.94039
+    ]
+   },
+   "properties": {
+    "id": 33,
+    "radius_m": 40.6,
+    "diameter_m": 81.1,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 6.15,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7208776,
+     35.9579296
+    ]
+   },
+   "properties": {
+    "id": 34,
+    "radius_m": 28.3,
+    "diameter_m": 56.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 8.85,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7190442,
+     35.9578407
+    ]
+   },
+   "properties": {
+    "id": 35,
+    "radius_m": 17.3,
+    "diameter_m": 34.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.8,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7160249,
+     35.9578157
+    ]
+   },
+   "properties": {
+    "id": 36,
+    "radius_m": 23.3,
+    "diameter_m": 46.6,
+    "fill_pct": 1.9,
+    "inner_shadow_m": 7.8,
+    "outer_shadow_m": 7.95,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7362928,
+     35.9473617
+    ]
+   },
+   "properties": {
+    "id": 37,
+    "radius_m": 31.2,
+    "diameter_m": 62.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 6.9,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7175195,
+     35.9571951
+    ]
+   },
+   "properties": {
+    "id": 38,
+    "radius_m": 17.6,
+    "diameter_m": 35.3,
+    "fill_pct": 76.9,
+    "inner_shadow_m": 1.8,
+    "outer_shadow_m": 7.8,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7289761,
+     35.9459795
+    ]
+   },
+   "properties": {
+    "id": 39,
+    "radius_m": 30.0,
+    "diameter_m": 60.0,
+    "fill_pct": 43.5,
+    "inner_shadow_m": 3.9,
+    "outer_shadow_m": 6.9,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7342165,
+     35.9371549
+    ]
+   },
+   "properties": {
+    "id": 40,
+    "radius_m": 30.0,
+    "diameter_m": 60.0,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.05,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7367769,
+     35.9415839
+    ]
+   },
+   "properties": {
+    "id": 41,
+    "radius_m": 31.2,
+    "diameter_m": 62.4,
+    "fill_pct": 66.2,
+    "inner_shadow_m": 3.9,
+    "outer_shadow_m": 11.55,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7200393,
+     35.9579353
+    ]
+   },
+   "properties": {
+    "id": 42,
+    "radius_m": 28.6,
+    "diameter_m": 57.1,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7380059,
+     35.9465286
+    ]
+   },
+   "properties": {
+    "id": 43,
+    "radius_m": 33.6,
+    "diameter_m": 67.2,
+    "fill_pct": 97.4,
+    "inner_shadow_m": 0.3,
+    "outer_shadow_m": 11.55,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7369113,
+     35.9368704
+    ]
+   },
+   "properties": {
+    "id": 44,
+    "radius_m": 40.6,
+    "diameter_m": 81.1,
+    "fill_pct": 58.8,
+    "inner_shadow_m": 5.25,
+    "outer_shadow_m": 12.75,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7358199,
+     35.9406248
+    ]
+   },
+   "properties": {
+    "id": 45,
+    "radius_m": 39.2,
+    "diameter_m": 78.5,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 5.7,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7351756,
+     35.9398988
+    ]
+   },
+   "properties": {
+    "id": 46,
+    "radius_m": 25.9,
+    "diameter_m": 51.8,
+    "fill_pct": 63.4,
+    "inner_shadow_m": 2.25,
+    "outer_shadow_m": 6.15,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7399639,
+     35.937101
+    ]
+   },
+   "properties": {
+    "id": 47,
+    "radius_m": 31.2,
+    "diameter_m": 62.4,
+    "fill_pct": 0.0,
+    "inner_shadow_m": 2.7,
+    "outer_shadow_m": 1.65,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7348628,
+     35.9410719
+    ]
+   },
+   "properties": {
+    "id": 48,
+    "radius_m": 35.3,
+    "diameter_m": 70.6,
+    "fill_pct": 97.6,
+    "inner_shadow_m": 0.15,
+    "outer_shadow_m": 6.15,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.741304,
+     35.9414204
+    ]
+   },
+   "properties": {
+    "id": 49,
+    "radius_m": 33.8,
+    "diameter_m": 67.7,
+    "fill_pct": 16.7,
+    "inner_shadow_m": 3.75,
+    "outer_shadow_m": 4.5,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7399828,
+     35.9378369
+    ]
+   },
+   "properties": {
+    "id": 50,
+    "radius_m": 31.3,
+    "diameter_m": 62.6,
+    "fill_pct": 0.0,
+    "inner_shadow_m": 4.35,
+    "outer_shadow_m": 3.6,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7385005,
+     35.9380469
+    ]
+   },
+   "properties": {
+    "id": 51,
+    "radius_m": 28.7,
+    "diameter_m": 57.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 11.85,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7366468,
+     35.9428795
+    ]
+   },
+   "properties": {
+    "id": 52,
+    "radius_m": 41.9,
+    "diameter_m": 83.8,
+    "fill_pct": 79.4,
+    "inner_shadow_m": 1.95,
+    "outer_shadow_m": 9.45,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7381813,
+     35.9473756
+    ]
+   },
+   "properties": {
+    "id": 53,
+    "radius_m": 31.0,
+    "diameter_m": 61.9,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7367844,
+     35.9389881
+    ]
+   },
+   "properties": {
+    "id": 54,
+    "radius_m": 29.9,
+    "diameter_m": 59.8,
+    "fill_pct": 64.9,
+    "inner_shadow_m": 4.05,
+    "outer_shadow_m": 11.55,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7167402,
+     35.9394412
+    ]
+   },
+   "properties": {
+    "id": 55,
+    "radius_m": 32.2,
+    "diameter_m": 64.3,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.6,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7371329,
+     35.9477561
+    ]
+   },
+   "properties": {
+    "id": 56,
+    "radius_m": 32.5,
+    "diameter_m": 65.0,
+    "fill_pct": 72.4,
+    "inner_shadow_m": 3.15,
+    "outer_shadow_m": 11.4,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.736215,
+     35.9449589
+    ]
+   },
+   "properties": {
+    "id": 57,
+    "radius_m": 37.9,
+    "diameter_m": 75.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 11.7,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7371303,
+     35.9469123
+    ]
+   },
+   "properties": {
+    "id": 58,
+    "radius_m": 28.6,
+    "diameter_m": 57.1,
+    "fill_pct": 71.8,
+    "inner_shadow_m": 3.3,
+    "outer_shadow_m": 11.7,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7445202,
+     35.9354345
+    ]
+   },
+   "properties": {
+    "id": 59,
+    "radius_m": 30.8,
+    "diameter_m": 61.7,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 5.85,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7362883,
+     35.9358635
+    ]
+   },
+   "properties": {
+    "id": 60,
+    "radius_m": 43.3,
+    "diameter_m": 86.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.2,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7326826,
+     35.9428911
+    ]
+   },
+   "properties": {
+    "id": 61,
+    "radius_m": 43.2,
+    "diameter_m": 86.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.35,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7362896,
+     35.9465395
+    ]
+   },
+   "properties": {
+    "id": 62,
+    "radius_m": 31.2,
+    "diameter_m": 62.4,
+    "fill_pct": 64.3,
+    "inner_shadow_m": 1.5,
+    "outer_shadow_m": 4.2,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7439138,
+     35.9366453
+    ]
+   },
+   "properties": {
+    "id": 63,
+    "radius_m": 17.4,
+    "diameter_m": 34.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 6.15,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7166657,
+     35.9411055
+    ]
+   },
+   "properties": {
+    "id": 64,
+    "radius_m": 32.0,
+    "diameter_m": 64.1,
+    "fill_pct": 75.0,
+    "inner_shadow_m": 0.15,
+    "outer_shadow_m": 0.6,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.716761,
+     35.9387169
+    ]
+   },
+   "properties": {
+    "id": 65,
+    "radius_m": 29.9,
+    "diameter_m": 59.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 2.1,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7150457,
+     35.9410098
+    ]
+   },
+   "properties": {
+    "id": 66,
+    "radius_m": 30.2,
+    "diameter_m": 60.5,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.45,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7429439,
+     35.9380116
+    ]
+   },
+   "properties": {
+    "id": 67,
+    "radius_m": 29.9,
+    "diameter_m": 59.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 11.1,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7514442,
+     35.9356293
+    ]
+   },
+   "properties": {
+    "id": 68,
+    "radius_m": 25.0,
+    "diameter_m": 49.9,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 12.75,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.717552,
+     35.9394242
+    ]
+   },
+   "properties": {
+    "id": 69,
+    "radius_m": 30.1,
+    "diameter_m": 60.2,
+    "fill_pct": 0.0,
+    "inner_shadow_m": 5.25,
+    "outer_shadow_m": 3.9,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7351658,
+     35.936513
+    ]
+   },
+   "properties": {
+    "id": 70,
+    "radius_m": 42.0,
+    "diameter_m": 84.0,
+    "fill_pct": 18.8,
+    "inner_shadow_m": 5.85,
+    "outer_shadow_m": 7.2,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7157074,
+     35.9402003
+    ]
+   },
+   "properties": {
+    "id": 71,
+    "radius_m": 23.9,
+    "diameter_m": 47.8,
+    "fill_pct": null,
+    "inner_shadow_m": 2.7,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7414029,
+     35.9458896
+    ]
+   },
+   "properties": {
+    "id": 72,
+    "radius_m": 43.2,
+    "diameter_m": 86.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 6.3,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.716755,
+     35.9380029
+    ]
+   },
+   "properties": {
+    "id": 73,
+    "radius_m": 29.9,
+    "diameter_m": 59.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 1.2,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7185095,
+     35.9394316
+    ]
+   },
+   "properties": {
+    "id": 74,
+    "radius_m": 30.8,
+    "diameter_m": 61.7,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.05,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7390236,
+     35.9355582
+    ]
+   },
+   "properties": {
+    "id": 75,
+    "radius_m": 34.3,
+    "diameter_m": 68.6,
+    "fill_pct": 66.7,
+    "inner_shadow_m": 3.75,
+    "outer_shadow_m": 11.25,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7326866,
+     35.9413553
+    ]
+   },
+   "properties": {
+    "id": 76,
+    "radius_m": 32.5,
+    "diameter_m": 65.0,
+    "fill_pct": 95.0,
+    "inner_shadow_m": 0.3,
+    "outer_shadow_m": 6.0,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7364846,
+     35.9401722
+    ]
+   },
+   "properties": {
+    "id": 77,
+    "radius_m": 37.8,
+    "diameter_m": 75.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 9.75,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7218141,
+     35.9387588
+    ]
+   },
+   "properties": {
+    "id": 78,
+    "radius_m": 30.7,
+    "diameter_m": 61.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.2,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7197173,
+     35.9395194
+    ]
+   },
+   "properties": {
+    "id": 79,
+    "radius_m": 31.9,
+    "diameter_m": 63.8,
+    "fill_pct": 94.1,
+    "inner_shadow_m": 0.45,
+    "outer_shadow_m": 7.65,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7453842,
+     35.9354507
+    ]
+   },
+   "properties": {
+    "id": 80,
+    "radius_m": 24.6,
+    "diameter_m": 49.2,
+    "fill_pct": 30.4,
+    "inner_shadow_m": 2.4,
+    "outer_shadow_m": 3.45,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7513399,
+     35.9364927
+    ]
+   },
+   "properties": {
+    "id": 81,
+    "radius_m": 27.5,
+    "diameter_m": 55.0,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 12.75,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7360122,
+     35.9394819
+    ]
+   },
+   "properties": {
+    "id": 82,
+    "radius_m": 35.2,
+    "diameter_m": 70.3,
+    "fill_pct": 17.1,
+    "inner_shadow_m": 5.1,
+    "outer_shadow_m": 6.15,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7429515,
+     35.9372762
+    ]
+   },
+   "properties": {
+    "id": 83,
+    "radius_m": 30.0,
+    "diameter_m": 60.0,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 10.95,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7424934,
+     35.9393552
+    ]
+   },
+   "properties": {
+    "id": 84,
+    "radius_m": 27.2,
+    "diameter_m": 54.5,
+    "fill_pct": null,
+    "inner_shadow_m": 3.75,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.746116,
+     35.9354428
+    ]
+   },
+   "properties": {
+    "id": 85,
+    "radius_m": 23.3,
+    "diameter_m": 46.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 11.1,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7439801,
+     35.9371225
+    ]
+   },
+   "properties": {
+    "id": 86,
+    "radius_m": 23.3,
+    "diameter_m": 46.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7502909,
+     35.9364298
+    ]
+   },
+   "properties": {
+    "id": 87,
+    "radius_m": 28.6,
+    "diameter_m": 57.1,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 12.3,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7208168,
+     35.9387507
+    ]
+   },
+   "properties": {
+    "id": 88,
+    "radius_m": 30.2,
+    "diameter_m": 60.5,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.2,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.719727,
+     35.9387192
+    ]
+   },
+   "properties": {
+    "id": 89,
+    "radius_m": 31.2,
+    "diameter_m": 62.4,
+    "fill_pct": 96.2,
+    "inner_shadow_m": 0.3,
+    "outer_shadow_m": 7.8,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7425055,
+     35.9464079
+    ]
+   },
+   "properties": {
+    "id": 90,
+    "radius_m": 56.6,
+    "diameter_m": 113.3,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 8.1,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.721712,
+     35.9395357
+    ]
+   },
+   "properties": {
+    "id": 91,
+    "radius_m": 29.5,
+    "diameter_m": 59.0,
+    "fill_pct": 73.3,
+    "inner_shadow_m": 1.8,
+    "outer_shadow_m": 6.75,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7440707,
+     35.945161
+    ]
+   },
+   "properties": {
+    "id": 92,
+    "radius_m": 27.0,
+    "diameter_m": 54.0,
+    "fill_pct": null,
+    "inner_shadow_m": 0.9,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7207808,
+     35.9395396
+    ]
+   },
+   "properties": {
+    "id": 93,
+    "radius_m": 28.1,
+    "diameter_m": 56.2,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.35,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7439097,
+     35.9414695
+    ]
+   },
+   "properties": {
+    "id": 94,
+    "radius_m": 24.6,
+    "diameter_m": 49.2,
+    "fill_pct": 11.9,
+    "inner_shadow_m": 8.85,
+    "outer_shadow_m": 10.05,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7468341,
+     35.9354455
+    ]
+   },
+   "properties": {
+    "id": 95,
+    "radius_m": 22.0,
+    "diameter_m": 43.9,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 11.25,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7448077,
+     35.9445042
+    ]
+   },
+   "properties": {
+    "id": 96,
+    "radius_m": 24.6,
+    "diameter_m": 49.2,
+    "fill_pct": null,
+    "inner_shadow_m": 13.35,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7376475,
+     35.9385717
+    ]
+   },
+   "properties": {
+    "id": 97,
+    "radius_m": 43.2,
+    "diameter_m": 86.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7502901,
+     35.9355212
+    ]
+   },
+   "properties": {
+    "id": 98,
+    "radius_m": 25.2,
+    "diameter_m": 50.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 12.0,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7447668,
+     35.945942
+    ]
+   },
+   "properties": {
+    "id": 99,
+    "radius_m": 28.7,
+    "diameter_m": 57.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 10.8,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7425881,
+     35.9402332
+    ]
+   },
+   "properties": {
+    "id": 100,
+    "radius_m": 35.3,
+    "diameter_m": 70.6,
+    "fill_pct": 46.3,
+    "inner_shadow_m": 5.4,
+    "outer_shadow_m": 10.05,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.741272,
+     35.9402084
+    ]
+   },
+   "properties": {
+    "id": 101,
+    "radius_m": 23.5,
+    "diameter_m": 47.0,
+    "fill_pct": 10.3,
+    "inner_shadow_m": 10.5,
+    "outer_shadow_m": 11.7,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7158151,
+     35.9415436
+    ]
+   },
+   "properties": {
+    "id": 102,
+    "radius_m": 14.4,
+    "diameter_m": 28.8,
+    "fill_pct": 35.2,
+    "inner_shadow_m": 5.25,
+    "outer_shadow_m": 8.1,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7420647,
+     35.9474055
+    ]
+   },
+   "properties": {
+    "id": 103,
+    "radius_m": 51.2,
+    "diameter_m": 102.5,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 11.55,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7547018,
+     35.9455335
+    ]
+   },
+   "properties": {
+    "id": 104,
+    "radius_m": 18.0,
+    "diameter_m": 36.0,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 14.7,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7362826,
+     35.9481835
+    ]
+   },
+   "properties": {
+    "id": 105,
+    "radius_m": 31.3,
+    "diameter_m": 62.6,
+    "fill_pct": 35.2,
+    "inner_shadow_m": 5.25,
+    "outer_shadow_m": 8.1,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7500199,
+     35.9483338
+    ]
+   },
+   "properties": {
+    "id": 106,
+    "radius_m": 15.2,
+    "diameter_m": 30.5,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.35,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7150532,
+     35.9402852
+    ]
+   },
+   "properties": {
+    "id": 107,
+    "radius_m": 28.6,
+    "diameter_m": 57.1,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 3.3,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7185671,
+     35.9406657
+    ]
+   },
+   "properties": {
+    "id": 108,
+    "radius_m": 25.2,
+    "diameter_m": 50.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.2,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7479654,
+     35.9415132
+    ]
+   },
+   "properties": {
+    "id": 109,
+    "radius_m": 21.6,
+    "diameter_m": 43.2,
+    "fill_pct": 87.5,
+    "inner_shadow_m": 1.35,
+    "outer_shadow_m": 10.8,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7159113,
+     35.9409722
+    ]
+   },
+   "properties": {
+    "id": 110,
+    "radius_m": 30.8,
+    "diameter_m": 61.7,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.3,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7546335,
+     35.9465381
+    ]
+   },
+   "properties": {
+    "id": 111,
+    "radius_m": 19.4,
+    "diameter_m": 38.9,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 13.5,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7457048,
+     35.9400862
+    ]
+   },
+   "properties": {
+    "id": 112,
+    "radius_m": 23.2,
+    "diameter_m": 46.3,
+    "fill_pct": 19.2,
+    "inner_shadow_m": 9.45,
+    "outer_shadow_m": 11.7,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7455259,
+     35.9440418
+    ]
+   },
+   "properties": {
+    "id": 113,
+    "radius_m": 27.8,
+    "diameter_m": 55.7,
+    "fill_pct": null,
+    "inner_shadow_m": 5.55,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7467937,
+     35.9373376
+    ]
+   },
+   "properties": {
+    "id": 114,
+    "radius_m": 23.3,
+    "diameter_m": 46.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7175264,
+     35.9412409
+    ]
+   },
+   "properties": {
+    "id": 115,
+    "radius_m": 30.8,
+    "diameter_m": 61.7,
+    "fill_pct": 0.0,
+    "inner_shadow_m": 3.0,
+    "outer_shadow_m": 0.6,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7355653,
+     35.9486135
+    ]
+   },
+   "properties": {
+    "id": 116,
+    "radius_m": 31.0,
+    "diameter_m": 61.9,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 6.0,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7469714,
+     35.9446638
+    ]
+   },
+   "properties": {
+    "id": 117,
+    "radius_m": 17.4,
+    "diameter_m": 34.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7439792,
+     35.9376201
+    ]
+   },
+   "properties": {
+    "id": 118,
+    "radius_m": 24.2,
+    "diameter_m": 48.5,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 5.55,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7535895,
+     35.9561562
+    ]
+   },
+   "properties": {
+    "id": 119,
+    "radius_m": 19.0,
+    "diameter_m": 37.9,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 10.8,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.747513,
+     35.9354258
+    ]
+   },
+   "properties": {
+    "id": 120,
+    "radius_m": 23.2,
+    "diameter_m": 46.3,
+    "fill_pct": 12.2,
+    "inner_shadow_m": 9.75,
+    "outer_shadow_m": 11.1,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7185197,
+     35.9413896
+    ]
+   },
+   "properties": {
+    "id": 121,
+    "radius_m": 30.8,
+    "diameter_m": 61.7,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.05,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7379429,
+     35.9403404
+    ]
+   },
+   "properties": {
+    "id": 122,
+    "radius_m": 32.6,
+    "diameter_m": 65.3,
+    "fill_pct": 84.6,
+    "inner_shadow_m": 1.8,
+    "outer_shadow_m": 11.7,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7444524,
+     35.9476451
+    ]
+   },
+   "properties": {
+    "id": 123,
+    "radius_m": 20.9,
+    "diameter_m": 41.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7176326,
+     35.9380087
+    ]
+   },
+   "properties": {
+    "id": 124,
+    "radius_m": 30.1,
+    "diameter_m": 60.2,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 7.8,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7358324,
+     35.9415877
+    ]
+   },
+   "properties": {
+    "id": 125,
+    "radius_m": 31.0,
+    "diameter_m": 61.9,
+    "fill_pct": 78.9,
+    "inner_shadow_m": 1.2,
+    "outer_shadow_m": 5.7,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7153495,
+     35.9415456
+    ]
+   },
+   "properties": {
+    "id": 126,
+    "radius_m": 15.6,
+    "diameter_m": 31.2,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.45,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.746676,
+     35.9363295
+    ]
+   },
+   "properties": {
+    "id": 127,
+    "radius_m": 17.4,
+    "diameter_m": 34.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 10.8,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7185028,
+     35.9387392
+    ]
+   },
+   "properties": {
+    "id": 128,
+    "radius_m": 29.8,
+    "diameter_m": 59.5,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 6.9,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7546319,
+     35.9475332
+    ]
+   },
+   "properties": {
+    "id": 129,
+    "radius_m": 17.6,
+    "diameter_m": 35.3,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 12.9,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.71752,
+     35.9405377
+    ]
+   },
+   "properties": {
+    "id": 130,
+    "radius_m": 31.3,
+    "diameter_m": 62.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 3.15,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7167397,
+     35.9403822
+    ]
+   },
+   "properties": {
+    "id": 131,
+    "radius_m": 33.6,
+    "diameter_m": 67.2,
+    "fill_pct": 0.0,
+    "inner_shadow_m": 7.5,
+    "outer_shadow_m": 1.65,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7455226,
+     35.9380709
+    ]
+   },
+   "properties": {
+    "id": 132,
+    "radius_m": 26.8,
+    "diameter_m": 53.5,
+    "fill_pct": 15.5,
+    "inner_shadow_m": 7.35,
+    "outer_shadow_m": 8.7,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.746209,
+     35.9415343
+    ]
+   },
+   "properties": {
+    "id": 133,
+    "radius_m": 22.6,
+    "diameter_m": 45.1,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7381756,
+     35.9391766
+    ]
+   },
+   "properties": {
+    "id": 134,
+    "radius_m": 33.6,
+    "diameter_m": 67.2,
+    "fill_pct": 97.5,
+    "inner_shadow_m": 0.3,
+    "outer_shadow_m": 11.85,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7502646,
+     35.9542442
+    ]
+   },
+   "properties": {
+    "id": 135,
+    "radius_m": 30.5,
+    "diameter_m": 61.0,
+    "fill_pct": 19.0,
+    "inner_shadow_m": 12.75,
+    "outer_shadow_m": 15.75,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7439639,
+     35.9381606
+    ]
+   },
+   "properties": {
+    "id": 136,
+    "radius_m": 24.4,
+    "diameter_m": 48.7,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.75,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7480619,
+     35.9446735
+    ]
+   },
+   "properties": {
+    "id": 137,
+    "radius_m": 20.6,
+    "diameter_m": 41.3,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 8.85,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7517739,
+     35.9530935
+    ]
+   },
+   "properties": {
+    "id": 138,
+    "radius_m": 20.0,
+    "diameter_m": 40.1,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 12.0,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7538097,
+     35.9573069
+    ]
+   },
+   "properties": {
+    "id": 139,
+    "radius_m": 14.6,
+    "diameter_m": 29.3,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 4.5,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7512433,
+     35.9455336
+    ]
+   },
+   "properties": {
+    "id": 140,
+    "radius_m": 31.0,
+    "diameter_m": 61.9,
+    "fill_pct": 21.5,
+    "inner_shadow_m": 9.3,
+    "outer_shadow_m": 11.85,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.744576,
+     35.9381505
+    ]
+   },
+   "properties": {
+    "id": 141,
+    "radius_m": 19.0,
+    "diameter_m": 37.9,
+    "fill_pct": 0.0,
+    "inner_shadow_m": 8.55,
+    "outer_shadow_m": 7.65,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7389476,
+     35.9386935
+    ]
+   },
+   "properties": {
+    "id": 142,
+    "radius_m": 28.7,
+    "diameter_m": 57.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.9,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7516193,
+     35.9543237
+    ]
+   },
+   "properties": {
+    "id": 143,
+    "radius_m": 20.6,
+    "diameter_m": 41.3,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7474443,
+     35.9378474
+    ]
+   },
+   "properties": {
+    "id": 144,
+    "radius_m": 21.8,
+    "diameter_m": 43.7,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7473934,
+     35.9368297
+    ]
+   },
+   "properties": {
+    "id": 145,
+    "radius_m": 18.7,
+    "diameter_m": 37.4,
+    "fill_pct": 0.0,
+    "inner_shadow_m": 12.3,
+    "outer_shadow_m": 5.1,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7440828,
+     35.9395906
+    ]
+   },
+   "properties": {
+    "id": 146,
+    "radius_m": 22.9,
+    "diameter_m": 45.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.751236,
+     35.944852
+    ]
+   },
+   "properties": {
+    "id": 147,
+    "radius_m": 23.2,
+    "diameter_m": 46.3,
+    "fill_pct": 0.0,
+    "inner_shadow_m": 11.85,
+    "outer_shadow_m": 11.1,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7503818,
+     35.9529268
+    ]
+   },
+   "properties": {
+    "id": 148,
+    "radius_m": 24.6,
+    "diameter_m": 49.2,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 14.85,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.753507,
+     35.9529637
+    ]
+   },
+   "properties": {
+    "id": 149,
+    "radius_m": 20.5,
+    "diameter_m": 41.0,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 11.85,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7448755,
+     35.9467986
+    ]
+   },
+   "properties": {
+    "id": 150,
+    "radius_m": 28.3,
+    "diameter_m": 56.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 12.0,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7463146,
+     35.9443703
+    ]
+   },
+   "properties": {
+    "id": 151,
+    "radius_m": 30.7,
+    "diameter_m": 61.4,
+    "fill_pct": 0.0,
+    "inner_shadow_m": 8.7,
+    "outer_shadow_m": 0.6,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7517997,
+     35.9559388
+    ]
+   },
+   "properties": {
+    "id": 152,
+    "radius_m": 24.4,
+    "diameter_m": 48.7,
+    "fill_pct": null,
+    "inner_shadow_m": 1.05,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7447098,
+     35.9376554
+    ]
+   },
+   "properties": {
+    "id": 153,
+    "radius_m": 25.6,
+    "diameter_m": 51.1,
+    "fill_pct": null,
+    "inner_shadow_m": 10.65,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7530683,
+     35.9416846
+    ]
+   },
+   "properties": {
+    "id": 154,
+    "radius_m": 13.9,
+    "diameter_m": 27.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 8.55,
+    "fill_qc": "no_inner_shadow_found (full, or roof shadow hidden by off-nadir view)",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7146787,
+     35.9426685
+    ]
+   },
+   "properties": {
+    "id": 155,
+    "radius_m": 35.2,
+    "diameter_m": 70.3,
+    "fill_pct": null,
+    "inner_shadow_m": 7.65,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7543141,
+     35.9446609
+    ]
+   },
+   "properties": {
+    "id": 156,
+    "radius_m": 18.1,
+    "diameter_m": 36.2,
+    "fill_pct": 66.7,
+    "inner_shadow_m": 1.65,
+    "outer_shadow_m": 4.95,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7459173,
+     35.9560123
+    ]
+   },
+   "properties": {
+    "id": 157,
+    "radius_m": 18.6,
+    "diameter_m": 37.2,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7277981,
+     35.9467035
+    ]
+   },
+   "properties": {
+    "id": 158,
+    "radius_m": 37.9,
+    "diameter_m": 75.8,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7521101,
+     35.9571885
+    ]
+   },
+   "properties": {
+    "id": 159,
+    "radius_m": 22.6,
+    "diameter_m": 45.1,
+    "fill_pct": 0.0,
+    "inner_shadow_m": 11.25,
+    "outer_shadow_m": 6.9,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7278245,
+     35.9578559
+    ]
+   },
+   "properties": {
+    "id": 160,
+    "radius_m": 35.2,
+    "diameter_m": 70.3,
+    "fill_pct": null,
+    "inner_shadow_m": 0.45,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7449432,
+     35.9359941
+    ]
+   },
+   "properties": {
+    "id": 161,
+    "radius_m": 28.7,
+    "diameter_m": 57.4,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7495012,
+     35.9436405
+    ]
+   },
+   "properties": {
+    "id": 162,
+    "radius_m": 28.9,
+    "diameter_m": 57.8,
+    "fill_pct": null,
+    "inner_shadow_m": 1.35,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7477483,
+     35.9458791
+    ]
+   },
+   "properties": {
+    "id": 163,
+    "radius_m": 35.3,
+    "diameter_m": 70.6,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7457226,
+     35.9549053
+    ]
+   },
+   "properties": {
+    "id": 164,
+    "radius_m": 15.8,
+    "diameter_m": 31.7,
+    "fill_pct": 0.0,
+    "inner_shadow_m": 12.3,
+    "outer_shadow_m": 1.2,
+    "fill_qc": "measured",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7295445,
+     35.9437836
+    ]
+   },
+   "properties": {
+    "id": 165,
+    "radius_m": 39.2,
+    "diameter_m": 78.5,
+    "fill_pct": null,
+    "inner_shadow_m": 0.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.7486573,
+     35.9400984
+    ]
+   },
+   "properties": {
+    "id": 166,
+    "radius_m": 24.2,
+    "diameter_m": 48.5,
+    "fill_pct": null,
+    "inner_shadow_m": 6.0,
+    "outer_shadow_m": 0.0,
+    "fill_qc": "no_outer_shadow_found",
+    "naip_item": "ok_m_3509603_nw_14_030_20230615_20230927",
+    "naip_date": "2023-06-15"
+   }
+  }
+ ]
+}

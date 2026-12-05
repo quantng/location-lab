@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn: remote sensing from first principles · Location Lab</title>
+<meta name="description" content="Interactive explainers for remote sensing: the electromagnetic spectrum, blackbody radiation, spectral signatures, indices, orbits and revisit, spatial and radiometric resolution, radar, InSAR and the price of pixels.">
+<link rel="stylesheet" href="learn.css?v=4">
+</head>
+<body>
+<header class="ga-top">
+  <div class="ga-brand"><span class="ga-mark" aria-hidden="true"></span><b>Location Lab</b><span class="ga-sub">· Learn: remote sensing from first principles</span></div>
+  <span class="ga-spacer"></span>
+  <a class="ga-ghost" href="../">Remote sensing lab</a>
+  <a class="ga-ghost" href="../../">← Workbench</a>
+</header>
+
+<section class="lx-hero">
+  <h1>Remote sensing from first principles</h1>
+  <p>A satellite never sees a field, a ship or a city. It measures how much energy arrives from each patch of ground at a few chosen wavelengths. Everything else, from crop health to subsidence risk, is inference. Each card below gives the idea in plain words, then the equation, then a control to play with, then what it means for a business.</p>
+  <nav class="lx-toc" id="toc">
+    <a href="#s1"><b>1</b>Spectrum</a><a href="#s2"><b>2</b>Heat and colour</a><a href="#s3"><b>3</b>Spectral signatures</a><a href="#s4"><b>4</b>Index calculator</a><a href="#s5"><b>5</b>Orbits and revisit</a><a href="#s6"><b>6</b>Resolution and mixed pixels</a><a href="#s7"><b>7</b>Bit depth</a><a href="#s8"><b>8</b>Radar basics</a><a href="#s9"><b>9</b>InSAR fringes</a><a href="#s10"><b>10</b>Pixel to price</a><a href="#s11"><b>11</b>Do it in the lab</a>
+  </nav>
+</section>
+
+<main>
+<!-- 1 ─────────────────────────────────────────────── -->
+<section class="lx-card" id="s1">
+  <h2><span class="no">1</span>Each wavelength of light reveals a different property of the ground</h2>
+  <div class="lx-kicker">The electromagnetic spectrum</div>
+  <div class="lx-grid">
+    <div>
+      <p class="lx-plain">Light, heat and radar are the same thing: electromagnetic waves. Only the wavelength differs. Short waves carry more energy per photon; long waves pass through cloud. The air lets some wavelengths through (the "windows") and blocks others, so satellites only look where the windows are open.</p>
+      <div class="lx-eq"><i>f</i> = <i>c</i> / <i>λ</i> &nbsp;&nbsp;&nbsp; <i>E</i> = <i>h</i> <i>c</i> / <i>λ</i>
+        <span class="w"><i>λ</i> = wavelength (metres); <i>f</i> = frequency (hertz, waves per second); <i>c</i> = speed of light = 3.0 × 10<sup>8</sup> m/s; <i>E</i> = energy of one photon (electronvolts, eV); <i>h</i> = Planck's constant = 4.14 × 10<sup>−15</sup> eV·s.</span></div>
+      <div class="lx-ctl"><label>Wavelength <output id="em-lv"></output></label><input type="range" id="em-s" min="0" max="1000" step="1" value="400" aria-label="Wavelength (logarithmic)"></div>
+      <div class="lx-chips" id="em-pre"></div>
+      <div class="lx-out" id="em-out"></div>
+    </div>
+    <div>
+      <svg id="em-svg" class="lx-fig" viewBox="0 0 1000 660" role="img" aria-label="Electromagnetic spectrum with atmospheric transmission and satellite bands"></svg>
+      <div class="lx-biz"><b>Business meaning:</b> choosing a band is choosing what you can see. Visible light shows colour, near-infrared shows plant vigour, shortwave infrared shows moisture and minerals, thermal shows heat, and radar sees through the Indian monsoon cloud that hides 3 to 4 months of optical imagery.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ─────────────────────────────────────────────── -->
+<section class="lx-card" id="s2">
+  <h2><span class="no">2</span>Hotter objects glow brighter and at shorter wavelengths</h2>
+  <div class="lx-kicker">Planck's law and Wien's displacement law</div>
+  <div class="lx-grid">
+    <div>
+      <p class="lx-plain">Everything warmer than absolute zero glows. The Earth at 300 K glows in thermal infrared near 10 micrometres, invisible to us. A forest fire at 800 K peaks near 3.6 micrometres, which is why fire satellites carry a mid-infrared channel. The Sun at 5778 K peaks in visible light, so daytime optical images are sunlight reflected by the ground.</p>
+      <div class="lx-eq"><i>B</i>(<i>λ</i>, <i>T</i>) = 2<i>hc</i><sup>2</sup> / <i>λ</i><sup>5</sup> · 1 / (e<sup><i>hc</i>/(<i>λkT</i>)</sup> − 1)<br><i>λ</i><sub>peak</sub> = 2898 µm·K / <i>T</i>
+        <span class="w"><i>B</i> = spectral radiance, the power leaving a surface per square metre, per unit solid angle, per micrometre of wavelength (W·m<sup>−2</sup>·sr<sup>−1</sup>·µm<sup>−1</sup>); <i>T</i> = temperature (kelvin, K = °C + 273); <i>k</i> = Boltzmann's constant; <i>h</i>, <i>c</i>, <i>λ</i> as in card 1; <i>λ</i><sub>peak</sub> = wavelength of strongest glow (Wien's law).</span></div>
+      <div class="lx-ctl"><label>Temperature <output id="pl-tv"></output></label><input type="range" id="pl-t" min="200" max="6000" step="1" value="300" aria-label="Temperature in kelvin"></div>
+      <div class="lx-chips" id="pl-pre"></div>
+      <div class="lx-out" id="pl-out"></div>
+    </div>
+    <div>
+      <svg id="pl-svg" class="lx-fig" viewBox="0 0 1000 620" role="img" aria-label="Blackbody curves"></svg>
+      <div class="lx-biz"><b>Business meaning:</b> heat is visible from space. Mid-infrared fire channels (VIIRS, MODIS) flag farm-residue burning in Punjab and gas flares in oil fields within hours; thermal bands (Landsat 10.9 µm) map Delhi's urban heat islands and show whether a plant's cooling towers are running.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ─────────────────────────────────────────────── -->
+<section class="lx-card" id="s3">
+  <h2><span class="no">3</span>Every material has a spectral fingerprint</h2>
+  <div class="lx-kicker">Spectral signatures from real Sentinel-2 pixels</div>
+  <div class="lx-grid">
+    <div>
+      <p class="lx-plain">Reflectance is the share of incoming sunlight a surface sends back, from 0 (none) to 1 (all). Plot it band by band and each material draws its own curve. Healthy leaves absorb red for photosynthesis and reflect near-infrared strongly; water absorbs almost everything beyond green; snow is bright in visible light but dark in shortwave infrared.</p>
+      <div class="lx-eq">Reflectance <i>ρ</i> = reflected energy / incoming energy<br>Normalised index = (<i>ρ</i><sub>A</sub> − <i>ρ</i><sub>B</sub>) / (<i>ρ</i><sub>A</sub> + <i>ρ</i><sub>B</sub>)
+        <span class="w"><i>ρ</i><sub>A</sub>, <i>ρ</i><sub>B</sub> = reflectance in two chosen bands. Dividing by the sum cancels overall brightness (sun angle, slope), leaving a number from −1 to +1.</span></div>
+      <div class="lx-cap">Show land covers</div>
+      <div class="lx-chips" id="sp-cls"></div>
+      <div class="lx-cap">Highlight the bands an index uses</div>
+      <div class="lx-chips" id="sp-idx"></div>
+      <div class="lx-out" id="sp-out"></div>
+    </div>
+    <div>
+      <svg id="sp-svg" class="lx-fig" viewBox="0 0 1000 600" role="img" aria-label="Sentinel-2 spectral signatures"></svg>
+      <div class="lx-note" id="sp-credit" style="font-size:15px"></div>
+      <div class="lx-biz"><b>Business meaning:</b> because each surface has its own curve, a computer can label every pixel: wheat versus fallow for a crop insurer, new concrete for a real-estate tracker, open water for a flood desk. Note that dry soil and concrete look alike in the built-up index, a classic source of false alarms.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 ─────────────────────────────────────────────── -->
+<section class="lx-card" id="s4">
+  <h2><span class="no">4</span>One number per pixel turns an image into a measurement</h2>
+  <div class="lx-kicker">Index calculator: NDVI, NDWI, NDBI, NBR</div>
+  <div class="lx-grid">
+    <div>
+      <p class="lx-plain">Move the reflectance sliders, or load a real pixel, and watch four standard indices respond. Each index contrasts one band where the target is bright with one where it is dark.</p>
+      <div class="lx-eq" style="font-size:21px">NDVI = (NIR − Red) / (NIR + Red)<br>NDWI = (Green − NIR) / (Green + NIR)<br>NDBI = (SWIR1 − NIR) / (SWIR1 + NIR)<br>NBR = (NIR − SWIR2) / (NIR + SWIR2)
+        <span class="w">NDVI = Normalised Difference Vegetation Index; NDWI = Normalised Difference Water Index (McFeeters 1996); NDBI = Normalised Difference Built-up Index (Zha et al. 2003); NBR = Normalised Burn Ratio. Green = Sentinel-2 band 3 (560 nm); Red = band 4 (665 nm); NIR = near-infrared, band 8 (842 nm); SWIR1 = shortwave infrared 1, band 11 (1610 nm); SWIR2 = shortwave infrared 2, band 12 (2190 nm).</span></div>
+      <div class="lx-cap">Load a real pixel</div>
+      <div class="lx-chips" id="ix-pre"></div>
+      <div id="ix-sl"></div>
+    </div>
+    <div>
+      <div id="ix-bars"></div>
+      <div class="lx-biz"><b>Business meaning:</b> indices are cheap, transparent and auditable. NDVI through the season tells a crop insurer in Punjab whether wheat failed before the claim arrives; NDWI tracks reservoir area for a hydropower trader; NDBI flags new construction along the Dwarka Expressway; the drop in NBR before and after a fire sizes the burnt area for a forest or plantation insurer.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 ─────────────────────────────────────────────── -->
+<section class="lx-card" id="s5">
+  <h2><span class="no">5</span>Revisit time is set by swath width and the number of satellites</h2>
+  <div class="lx-kicker">Orbits, ground tracks and revisit</div>
+  <div class="lx-grid">
+    <div>
+      <p class="lx-plain">An Earth-observation satellite circles the poles about 14 times a day while the Earth turns beneath it, so each orbit paints a new strip (the swath). A sun-synchronous orbit crosses the equator at the same local time every day, so the light is comparable from one image to the next. To cover the whole equator, the strips must add up to 40,075 km.</p>
+      <div class="lx-eq"><i>T</i> = 2π √((<i>R</i> + <i>H</i>)<sup>3</sup> / <i>GM</i>) &nbsp;&nbsp; <i>N</i> = 86,400 s / <i>T</i><br>Revisit ≈ 40,075 km / (<i>N</i> × <i>W</i> × <i>S</i>) days
+        <span class="w"><i>T</i> = time for one orbit (seconds); <i>R</i> = Earth radius = 6,371 km; <i>H</i> = altitude (km); <i>GM</i> = Earth's gravitational constant = 398,600 km<sup>3</sup>/s<sup>2</sup>; <i>N</i> = orbits per day; <i>W</i> = swath width (km); <i>S</i> = number of satellites, evenly spaced. Simple approximation: it counts one sunlit pass per orbit at the equator and ignores overlap; away from the equator strips overlap, so revisit shortens by about cos(latitude).</span></div>
+      <div class="lx-chips" id="or-pre"></div>
+      <div class="lx-ctl"><label>Altitude <output id="or-hv"></output></label><input type="range" id="or-h" min="400" max="900" step="1" value="786"></div>
+      <div class="lx-ctl"><label>Swath width <output id="or-wv"></output></label><input type="range" id="or-w" min="10" max="400" step="1" value="290"></div>
+      <div class="lx-ctl"><label>Number of satellites <output id="or-nv"></output></label><input type="range" id="or-n" min="1" max="200" step="1" value="2"></div>
+      <div class="lx-biz"><b>Business meaning:</b> revisit decides what you can monitor. Daily imagery tracks stockpiles, ships and oil-tank levels at Cushing or Mumbai; a 5-day revisit is enough for crop stages in Punjab; a 12-day radar repeat suits slow ground motion. Paying for more satellites buys time, not detail.</div>
+    </div>
+    <div>
+      <canvas id="or-cv" class="lx-fig" width="1000" height="560" aria-label="Animated ground track"></canvas>
+      <div class="lx-row" style="margin-top:8px"><button class="lx-btn big" id="or-play">❚❚ Pause</button><button class="lx-btn big" id="or-reset">↺ Restart</button><span class="lx-ctl" style="margin:0;flex:1;min-width:260px"><label>Simulation speed <output id="or-spv"></output></label><input type="range" id="or-sp" min="0" max="4" step="1" value="2"></span></div>
+      <div class="lx-key" id="or-key"></div>
+      <div class="lx-out" id="or-out"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ─────────────────────────────────────────────── -->
+<section class="lx-card" id="s6">
+  <h2><span class="no">6</span>Coarser pixels mix several things into one number</h2>
+  <div class="lx-kicker">Spatial resolution, mixed pixels and ground sample distance</div>
+  <div class="lx-grid">
+    <div>
+      <p class="lx-plain">A pixel reports the average of everything inside its square on the ground. At 0.3 m you can count cars; at 3 m each car becomes a smudge; at 10 m a pixel blends cars, tarmac and trees; at 30 m it blends a whole car yard with the wheat field next door. Click any pixel to see what is mixed inside it.</p>
+      <div class="lx-cap">Pixel size (ground sample distance)</div>
+      <div class="lx-chips" id="rs-res"></div>
+      <div class="lx-out" id="rs-mix"></div>
+    </div>
+    <div>
+      <canvas id="rs-cv" class="lx-fig lx-px" width="900" height="900" style="max-width:700px;cursor:crosshair" aria-label="Synthetic scene at chosen resolution"></canvas>
+      <div class="lx-key" id="rs-key"></div>
+      <div class="lx-note">Synthetic 300 m × 300 m scene drawn at 0.3 m: a car yard, road, tree line, warehouse, wheat field and farm pond. Coarser views are true block averages of the 0.3 m image.</div>
+    </div>
+  </div>
+  <div class="lx-grid lx-sub" id="s6b">
+    <div>
+        <h3>6b · How big is a pixel? GSD = altitude × IFOV</h3>
+        <p class="lx-plain">Each detector element in the camera looks at a tiny cone of angle. Multiply that angle by the distance to the ground and you get the width of one pixel on the ground.</p>
+        <div class="lx-eq"><i>GSD</i> = <i>H</i> × <i>IFOV</i> &nbsp;&nbsp; <i>IFOV</i> = <i>p</i> / <i>f</i>
+          <span class="w"><i>GSD</i> = ground sample distance, the width of one pixel on the ground (m); <i>H</i> = altitude (m); <i>IFOV</i> = instantaneous field of view, the angle one detector sees (microradians, µrad = millionths of a radian); <i>p</i> = detector pixel size; <i>f</i> = telescope focal length.</span></div>
+        <div class="lx-chips" id="gsd-pre"></div>
+        <div class="lx-ctl"><label>Altitude <output id="gsd-hv"></output></label><input type="range" id="gsd-h" min="200" max="900" step="1" value="786"></div>
+        <div class="lx-ctl"><label>IFOV (instantaneous field of view) <output id="gsd-iv"></output></label><input type="range" id="gsd-i" min="0" max="1000" step="1" value="600"></div>
+    </div>
+    <div>
+      <div class="lx-out" id="gsd-out"></div>
+      <svg id="gsd-svg" class="lx-fig" viewBox="0 0 1000 300" role="img" aria-label="Ground sample distance geometry"></svg>
+      <div class="lx-biz"><b>Business meaning:</b> resolution decides what you can count and what you pay. Counting cars in a dealer's yard or vehicles at a competitor's plant needs 0.3 to 0.5 m; mapping fields needs 10 m; land cover over a district works at 30 m. Price rises roughly with the number of pixels, which grows with 1/GSD².</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ─────────────────────────────────────────────── -->
+<section class="lx-card" id="s7">
+  <h2><span class="no">7</span>More bits record subtler differences in brightness</h2>
+  <div class="lx-kicker">Radiometric resolution</div>
+  <div class="lx-grid">
+    <div>
+      <p class="lx-plain">A sensor converts brightness into a whole number. With <i>n</i> bits it has 2<sup><i>n</i></sup> possible values. One bit gives black or white; 8 bits give 256 grey levels, like a phone photo; Sentinel-2 uses 12 bits (4,096 levels) and Landsat 9 uses 14 bits (16,384 levels). Extra levels matter most in dark scenes, such as water, shadow or an oil film, where the differences are tiny.</p>
+      <div class="lx-eq">Levels = 2<sup><i>n</i></sup> &nbsp;&nbsp; Step = 1 / (2<sup><i>n</i></sup> − 1)
+        <span class="w"><i>n</i> = bit depth (bits per pixel); Step = smallest reflectance difference the sensor can record when 0 to 1 spans the full range.</span></div>
+      <div class="lx-ctl"><label>Bit depth <output id="bd-v"></output></label><input type="range" id="bd-s" min="1" max="14" step="1" value="8"></div>
+      <div class="lx-out" id="bd-out"></div>
+    </div>
+    <div>
+      <div class="lx-cap">A. Brightness ramp from reflectance 0 to 1, as stored</div>
+      <canvas id="bd-ramp" class="lx-fig lx-px" width="1000" height="110"></canvas>
+      <div class="lx-cap" style="margin-top:12px">B. Dark sea with a faint oil film and a ship's wake, contrast-stretched (reflectance 0.00 to 0.08 shown black to white)</div>
+      <canvas id="bd-sea" class="lx-fig lx-px" width="1000" height="360"></canvas>
+      <div class="lx-biz"><b>Business meaning:</b> bit depth decides whether a faint oil sheen near a port, a thin haze plume or detail in a building's shadow survives in the data. It also drives storage: a 14-bit band holds 17% more raw bits than a 12-bit one, although most archives store both in 16-bit containers.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ─────────────────────────────────────────────── -->
+<section class="lx-card" id="s8">
+  <h2><span class="no">8</span>Radar brings its own light and measures roughness, structure and moisture</h2>
+  <div class="lx-kicker">Synthetic aperture radar (SAR) basics</div>
+  <div class="lx-grid" id="s8a">
+    <div>
+      <h3 style="font-size:25px;margin:0 0 8px">8a · Side-looking geometry</h3>
+      <p class="lx-plain">Radar sends microwave pulses sideways and times the echoes. Distance is measured along the slanted beam, so the image is squeezed on slopes that face the radar. If a slope is steeper than the beam's incidence angle, its top echoes before its base (layover); if the back slope is steeper than the beam's grazing angle, it gets no echo at all (shadow). This is why the Himalaya look distorted in radar images.</p>
+      <div class="lx-eq"><i>R</i> = <i>H</i> / cos <i>θ</i> &nbsp;&nbsp; <i>δ</i><sub>ground</sub> = <i>δ</i><sub>slant</sub> / sin <i>θ</i>
+        <span class="w"><i>R</i> = slant range, the distance along the beam (km); <i>H</i> = altitude (km); <i>θ</i> = incidence angle between beam and the vertical at the ground (degrees); <i>δ</i><sub>slant</sub> = resolution along the beam; <i>δ</i><sub>ground</sub> = resolution across the ground (flat-Earth approximation).</span></div>
+      <div class="lx-ctl"><label>Incidence angle <output id="sg-v"></output></label><input type="range" id="sg-s" min="15" max="55" step="1" value="35"></div>
+      <div class="lx-out" id="sg-out"></div>
+    </div>
+    <div><svg id="sg-svg" class="lx-fig" viewBox="0 0 1000 510" role="img" aria-label="Side-looking radar geometry"></svg></div>
+  </div>
+  <div class="lx-grid lx-sub" id="s8b">
+    <div>
+      <h3>8b · How surfaces send radar back</h3>
+      <p class="lx-plain">Radar brightness (backscatter) depends on shape, not colour. Calm water acts like a mirror and sends the pulse away: dark. Rough soil scatters some back. A forest canopy bounces the signal around inside leaves and branches (volume scattering). A wall and the ground, or a ship's hull and the sea, form a corner reflector that throws the pulse straight back: very bright.</p>
+      <div class="lx-eq"><i>σ</i><sup>0</sup><sub>dB</sub> = 10 log<sub>10</sub>(<i>σ</i><sup>0</sup>)
+        <span class="w"><i>σ</i><sup>0</sup> = backscatter coefficient, the radar echo per square metre of ground relative to a perfect isotropic scatterer (no unit); dB = decibels. Each 10 dB is a factor of ten in echo strength.</span></div>
+      <div class="lx-chips" id="bs-pre"></div>
+      <div class="lx-out" id="bs-out"></div>
+    </div>
+    <div><svg id="bs-svg" class="lx-fig" viewBox="0 0 1000 470" role="img" aria-label="Backscatter mechanisms"></svg></div>
+  </div>
+  <div class="lx-grid lx-sub" id="s8c">
+    <div>
+      <h3>8c · Speckle and multi-looking</h3>
+      <p class="lx-plain">Each radar pixel adds up echoes from many small scatterers that interfere, so even a uniform field looks grainy. This "speckle" is multiplicative: it scales with brightness. Averaging <i>L</i> independent looks reduces it, at the cost of coarser pixels.</p>
+      <div class="lx-eq"><i>I</i> = <i>σ</i><sup>0</sup> × <i>n</i> &nbsp;&nbsp; spread of <i>n</i> = 1 / √<i>L</i>
+        <span class="w"><i>I</i> = measured intensity; <i>σ</i><sup>0</sup> = true backscatter; <i>n</i> = speckle noise with mean 1; <i>L</i> = number of looks averaged; spread = standard deviation divided by mean.</span></div>
+      <div class="lx-ctl"><label><span>Number of looks, <i>L</i></span><output id="sk-v"></output></label><input type="range" id="sk-s" min="1" max="49" step="1" value="1"></div>
+      <div class="lx-out" id="sk-out"></div>
+    </div>
+    <div><div class="lx-two"><figure><figcaption>Simulated radar image (dB)</figcaption><canvas id="sk-cv" class="lx-fig lx-px" width="300" height="300"></canvas></figure><figure><figcaption>True backscatter (no speckle)</figcaption><canvas id="sk-tr" class="lx-fig lx-px" width="300" height="300"></canvas></figure></div><div class="lx-key" id="sk-key"></div></div>
+  </div>
+  <div class="lx-grid lx-sub" id="s8d">
+    <div>
+      <h3>8d · Wavelength sets how deep radar sees into vegetation</h3>
+      <p class="lx-plain">Radar interacts most with objects about the size of its wavelength. Short X-band waves (3 cm) bounce off leaves at the top of the canopy; C-band (5.6 cm) reaches small branches; L-band (24 cm, NISAR) reaches large branches, trunks and often the ground; P-band (69 cm, ESA BIOMASS) sees trunks and ground, which is where the carbon is.</p>
+      <div class="lx-chips" id="pn-pre"></div>
+      <div class="lx-out" id="pn-out"></div>
+    </div>
+    <div><svg id="pn-svg" class="lx-fig" viewBox="0 0 1000 470" role="img" aria-label="Radar penetration into forest canopy by wavelength"></svg></div>
+  </div>
+  <div class="lx-biz"><b>Business meaning:</b> radar works day and night through cloud. Calm floodwater turns black, so Assam flood extents can be mapped during the monsoon; ships and steel structures turn bright, so vessels at Mumbai or Singapore can be counted at night; L-band and P-band estimate forest biomass for carbon-credit verification.</div>
+</section>
+
+<!-- 9 ─────────────────────────────────────────────── -->
+<section class="lx-card" id="s9">
+  <h2><span class="no">9</span>InSAR turns tiny shifts in radar phase into millimetre-scale ground motion</h2>
+  <div class="lx-kicker">Interferometric SAR (InSAR) fringe simulator</div>
+  <div class="lx-grid">
+    <div>
+      <p class="lx-plain">Radar records not just echo strength but the exact point in the wave cycle (phase) when the echo returns. Compare two passes 12 days apart: if the ground moved away from the satellite, the round trip got longer and the phase shifted. The phase repeats every half wavelength of motion, so a sinking bowl shows up as rings of colour called fringes. Counting fringes and adding the missing whole cycles back is "unwrapping".</p>
+      <div class="lx-eq">Δ<i>φ</i> = (4π / <i>λ</i>) × <i>d</i><sub>LOS</sub> &nbsp;&nbsp; one fringe = <i>λ</i> / 2
+        <span class="w">Δ<i>φ</i> = phase change between the two passes (radians; 2π = one full cycle); <i>λ</i> = radar wavelength (C-band 5.6 cm, L-band 24 cm); <i>d</i><sub>LOS</sub> = motion along the line of sight (LOS) from ground to satellite. Here LOS = vertical sinking × cos 37°, the incidence angle. The factor 4π (not 2π) is because the wave travels down and back.</span></div>
+      <div class="lx-ctl"><label>Maximum sinking in 12 days <output id="in-dv"></output></label><input type="range" id="in-d" min="0" max="30" step="0.5" value="8"></div>
+      <div class="lx-ctl"><label>Bowl radius (where sinking is half the maximum) <output id="in-rv"></output></label><input type="range" id="in-r" min="0.3" max="4" step="0.1" value="1.5"></div>
+      <div class="lx-ctl"><label>Coherence (1 = clean signal, 0 = pure noise) <output id="in-cv"></output></label><input type="range" id="in-c" min="0.1" max="1" step="0.01" value="0.85"></div>
+      <label class="lx-check"><input type="checkbox" id="in-veg"><span>Farmland or vegetation: C-band loses coherence faster than L-band</span></label>
+      <div class="lx-cap">Examples</div>
+      <div class="lx-chips" id="in-pre"></div>
+    </div>
+    <div>
+      <div class="lx-two">
+        <figure><figcaption>C-band (Sentinel-1), λ = 5.6 cm: fringe = 2.8 cm</figcaption><canvas id="in-c1" class="lx-fig lx-px" width="400" height="400"></canvas></figure>
+        <figure><figcaption>L-band (NISAR), λ = 24 cm: fringe = 12 cm</figcaption><canvas id="in-c2" class="lx-fig lx-px" width="400" height="400"></canvas></figure>
+      </div>
+      <div class="lx-row" style="gap:12px;margin:6px 0"><canvas id="in-wheel" width="560" height="60" style="width:560px;max-width:100%"></canvas><span style="font-size:17px">Area shown: 10 km × 10 km, 25 m pixels. Dashed line = profile below. Viewing angle 37°.</span></div>
+    </div>
+  </div>
+  <div class="lx-full" id="s9b">
+    <svg id="in-svg" class="lx-fig" viewBox="0 0 1000 380" role="img" aria-label="Profile through the subsidence bowl"></svg>
+    <div class="lx-out" id="in-out" style="margin:0"></div>
+  </div>
+  <div class="lx-biz"><b>Business meaning:</b> InSAR measures ground motion over whole cities from orbit. NISAR's L-band mapped parts of Mexico City sinking by more than 2 cm per month (NASA, April 2026); ISRO's analysis of Joshimath showed 5.4 cm of sinking in 12 days in early 2023. Lenders, insurers, real-estate developers, mines, dams and pipeline operators use this to price subsidence risk.<sup class="fn"><a href="#fn-insar">2</a></sup></div>
+  <div class="lx-row" style="margin-top:12px;gap:10px">
+    <a class="lx-colab" href="../#insar">Open real interferograms in the lab (tab 19)</a>
+    <a class="lx-colab" style="background:#4a5568" href="https://insar.dev/" target="_blank" rel="noopener">InSAR.dev: the open-source software professionals use (successor of PyGMTSAR)</a>
+  </div>
+</section>
+
+<!-- 10 ─────────────────────────────────────────────── -->
+<section class="lx-card" id="s10">
+  <h2><span class="no">10</span>Open data is free; detail is priced per square kilometre</h2>
+  <div class="lx-kicker">Pixel to price</div>
+  <div class="lx-grid">
+    <div>
+      <p class="lx-plain">Public missions (Sentinel, Landsat, NISAR) give data away. Commercial very-high-resolution (VHR) imagery is sold by area: older images from the archive are cheaper; new acquisitions ("tasking") cost more and carry larger minimum orders. Cost per year = billable area × price × images per year.</p>
+      <div class="lx-eq">Cost = max(<i>A</i>, <i>A</i><sub>min</sub>) × <i>p</i> × <i>n</i>
+        <span class="w"><i>A</i> = your area of interest (km²); <i>A</i><sub>min</sub> = the provider's minimum order area (km²); <i>p</i> = list price (US dollars per km²); <i>n</i> = images per year.</span></div>
+      <div class="lx-ctl"><label>Area of interest <output id="pr-av"></output></label><input type="range" id="pr-a" min="0" max="1000" step="1" value="500"></div>
+      <div class="lx-ctl"><label>Product</label><select id="pr-p" class="lx-sel"></select></div>
+      <div class="lx-ctl"><label>Source</label><div class="lx-chips" id="pr-m"><button class="lx-btn on" data-m="archive">Archive (already collected)</button><button class="lx-btn" data-m="new">Tasking (new collection)</button></div></div>
+      <div class="lx-ctl"><label>Images per year <output id="pr-nv"></output></label><input type="range" id="pr-n" min="1" max="52" step="1" value="12"></div>
+    </div>
+    <div>
+      <div class="lx-out" id="pr-out"></div>
+      <svg id="pr-svg" class="lx-fig" viewBox="0 0 1000 380" role="img" aria-label="Annual cost by product"></svg>
+      <div class="lx-biz"><b>Business meaning:</b> start with free 10 m data to find where something is happening, then buy VHR only for the few sites that matter. Monthly 30 cm tasking over a 100 km² port costs tens of thousands of dollars a year; the same coverage with Sentinel-2 costs nothing but compute.</div>
+      <div class="lx-fn" id="fn-price">1. Prices: LandInfo Worldwide Mapping, "Buying satellite imagery: pricing information", price list dated May 2024, US dollars per km² for North American end users, subject to change; minimum order areas for a single contiguous area as listed there. <a href="https://landinfo.com/satellite-imagery-pricing/" target="_blank" rel="noopener">landinfo.com/satellite-imagery-pricing</a>. Open data: Copernicus (Sentinel), USGS (Landsat), NASA/ISRO (NISAR).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ─────────────────────────────────────────────── -->
+<section class="lx-card" id="s11">
+  <h2><span class="no">11</span>Now do it yourself on real data</h2>
+  <div class="lx-kicker">Every concept above has a hands-on tab in the Remote sensing lab</div>
+  <p class="lx-plain">Everything runs in your browser on live satellite data: no installation and no login. Pick a concept and open its tab.</p>
+  <div class="lx-nb" id="nb-list"></div>
+</section>
+
+<div class="lx-foot">
+  <p id="fn-insar">2. NASA JPL, "U.S.-Indian space mission maps extreme subsidence in Mexico City", 29 April 2026 (<a href="https://www.jpl.nasa.gov/news/us-indian-space-mission-maps-extreme-subsidence-in-mexico-city/" target="_blank" rel="noopener">jpl.nasa.gov</a>); ISRO NRSC preliminary report on Joshimath, reported 13 January 2023 (<a href="https://www.downtoearth.org.in/science-technology/isro-report-joshimath-sank-5-4-cm-in-12-days-87145" target="_blank" rel="noopener">Down To Earth</a>).</p>
+  <p>Credits: spectral signatures from Copernicus Sentinel-2 Level-2A data (2023–2024), read through Microsoft Planetary Computer. World outline: Natural Earth (public domain). Mission parameters: ESA Sentinel-2 and NASA NISAR mission pages, USGS Landsat. Atmospheric transmission curve is a hand-drawn approximation for teaching. All other scenes are synthetic and labelled as such.</p>
+</div>
+</main>
+
+<script src="world110.js"></script>
+<script src="learn.js?v=4"></script>
+<script src="learn2.js?v=4"></script>
+</body>
+</html>

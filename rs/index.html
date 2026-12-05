@@ -15,6 +15,7 @@
 <header class="ga-top">
   <div class="ga-brand"><span class="ga-mark" aria-hidden="true"></span><b>Location Lab</b><span class="ga-sub">· Remote sensing: live satellite data in your browser</span></div>
   <span class="ga-spacer"></span>
+  <a class="ga-ghost" href="learn/" target="_blank" rel="noopener">Learn ▸</a>
   <a class="ga-ghost" href="video/RemoteSensing_walkthrough.mp4?v=2" target="_blank" rel="noopener">▶ Video</a>
   <a class="ga-ghost" href="../geoai/" rel="noopener">GeoAI</a>
   <a class="ga-ghost" href="../yourdata/" rel="noopener">Your data</a>
@@ -46,6 +47,8 @@
       <button data-t="data"><span>16</span>Open data sources</button>
       <button data-t="places"><span>17</span>Places + imagery</button>
       <button data-t="emb"><span>18</span>Embeddings</button>
+      <button data-t="insar"><span>19</span>InSAR &amp; NISAR</button>
+      <button data-t="vhr"><span>20</span>Very high-res objects</button>
       <div class="yd-grp">Business cases</div>
       <button data-t="yards"><span>C1</span>Competitor yards</button>
       <button data-t="pm"><span>C2</span>Project monitoring</button>
@@ -158,7 +161,8 @@
       <p class="ga-lead">Radar sends its own microwaves and sees through clouds, day and night. Smooth water reflects them away (dark); buildings and trees send them back (bright).</p>
       <div class="ga-row"><div class="ga-seg rs-wrap" id="sr-v"><button data-v="vv" class="on">VV</button><button data-v="vh">VH</button><button data-v="rgb">VV · VH · ratio</button><button data-v="water">Water (VH &lt; −20 dB)</button></div></div>
       <div class="ga-row"><span class="ga-lab">Pass</span><div class="ga-seg" id="sr-o"><button data-o="any" class="on">Both</button><button data-o="ascending">Ascending (evening)</button><button data-o="descending">Descending (morning)</button></div></div>
-      <div class="ga-row"><button id="sr-run" class="ga-primary">Measure water area</button><span id="sr-prog" class="ga-small"></span></div>
+      <div class="ga-row"><button id="sr-run" class="ga-primary">Measure water area</button><button id="sr-ship" class="ga-ghostbtn">Find ships (one radar pass)</button><span id="sr-prog" class="ga-small"></span></div>
+      <div class="ga-row"><span class="ga-lab">Ports</span><span class="rs-chips" id="sr-go"></span></div>
       <div id="sr-out" class="ga-card"></div>
     </section>
 
@@ -238,6 +242,24 @@
       <div id="em-out" class="ga-card">Keep the box under about 20 km a side. Then open tab 12 and tick "add embeddings" to see the accuracy gain.</div>
     </section>
 
+
+    <section class="ga-pane" id="p-insar" hidden>
+      <h2>19 · InSAR: ground motion from radar phase</h2>
+      <p class="ga-lead">Radar records the exact point in its wave when the echo returns (the phase). Compare two passes: if the ground moved towards or away from the satellite, the phase shifts. Each full colour cycle (fringe) is half a wavelength of motion: 2.8 cm for Sentinel-1 (C-band), 12 cm for NISAR (L-band).</p>
+      <div class="ga-row"><span class="ga-lab">Case</span><span class="rs-chips" id="is-case"></span></div>
+      <div class="ga-row"><div class="ga-seg rs-wrap" id="is-v"><button data-v="wrap" class="on">Fringes (wrapped phase)</button><button data-v="disp">Ground motion (cm)</button><button data-v="coh">Coherence (signal quality)</button><button data-v="off" hidden>Range offsets (m)</button></div></div>
+      <div class="ga-row"><span class="ga-lab">Opacity</span><input type="range" id="is-a" min="20" max="100" value="90"><button id="is-prof" class="ga-ghostbtn">Draw a profile (click 2 points)</button></div>
+      <canvas id="is-c" class="gm-sc" width="780" height="420" hidden></canvas>
+      <div id="is-out" class="ga-card">Pick a case, then click anywhere on the map to read the motion there.</div>
+      <div class="ga-card ga-small"><b>NISAR (NASA–ISRO, launched 30 July 2025):</b> L-band (24 cm) and S-band (9.4 cm) radar, 12-day repeat, about 240 km swath. L-band sees through crops and forest canopy, so it keeps coherence where Sentinel-1 loses it. Calibrated L-band products (GSLC, GUNW, GCOV) are free from the Alaska Satellite Facility with a free NASA Earthdata login; ISRO distributes S-band through Bhoonidhi. Professionals process them with open software such as <a href="https://insar.dev/" target="_blank" rel="noopener">InSAR.dev</a> (successor of PyGMTSAR).</div>
+    </section>
+
+    <section class="ga-pane" id="p-vhr" hidden>
+      <h2>20 · Very high resolution: counting oil from shadows</h2>
+      <p class="ga-lead">Cushing, Oklahoma, the delivery point for US crude futures, stores oil in floating-roof tanks. The roof sits on the oil, so the shadow cast by the tank wall onto the roof grows as the tank empties. At 0.6 m (NAIP aerial images, public domain) each tank and its shadow are visible.</p>
+      <div class="ga-row"><button id="vh-go" class="ga-primary">Show Cushing tank farms</button><div class="ga-seg" id="vh-v"><button data-v="naip" class="on">NAIP 0.6 m</button><button data-v="s2">Sentinel-2 10 m</button></div></div>
+      <div id="vh-out" class="ga-card">Loading…</div>
+    </section>
     <section class="ga-pane" id="p-yards" hidden>
       <h2>C1 · Competitor yards: a CFO's quarterly view</h2>
       <p class="ga-lead">Finished-vehicle yards of India's car makers, watched every quarter from space: radar for metal, optical for fill, embeddings for structural change.</p>
@@ -304,6 +326,6 @@
     <div id="swatch" class="rs-tag" hidden></div>
   </div>
 </main>
-<script type="module" src="rs.js?v=11"></script>
+<script type="module" src="rs.js?v=13"></script>
 </body>
 </html>
