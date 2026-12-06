@@ -46,7 +46,7 @@ const PRESETS = [
   { k: 'kaz', n: 'Kaziranga', b: [93.10, 26.52, 93.62, 26.78] },
   { k: 'piv', n: 'Desert pivots (Egypt)', b: [28.45, 22.35, 28.85, 22.65] },
   { k: 'mum', n: 'Mumbai', b: [72.78, 18.88, 73.02, 19.12] },
-  { k: 'lud', n: 'Ludhiana farms (Punjab)', b: [75.70, 30.78, 75.90, 30.92] },
+  { k: 'lud', n: 'Ludhiana farms (Punjab)', b: [75.60, 30.72, 75.78, 30.84] },
   { k: 'nmia', n: 'Navi Mumbai airport', b: [73.03, 18.96, 73.12, 19.03] },
   { k: 'bha', n: 'Bhadla solar park', b: [71.85, 27.47, 72.02, 27.60] },
   { k: 'pal', n: 'Palisades fire (Los Angeles)', b: [-118.62, 34.02, -118.50, 34.10], d: ['2025-01-12', '2025-01-31'] }];
@@ -54,6 +54,14 @@ const S = { bbox: PRESETS[0].b, d0: PRESETS[0].d[0], d1: PRESETS[0].d[1], cloud:
 
 // ---------- map ----------
 let map; const ROWS = [];
+// map tiles from Planetary Computer mosaics go through this handler: retry once, and if a full median still fails, fall back to the quicker mosaic so the map never shows a hole
+maplibregl.addProtocol('pcm', async (req, ac) => {
+  const u = req.url.replace('pcm://', 'https://');
+  for (const url of [u, u, u.replace(/&skipcovered=false|&exitwhenfull=false|&items_limit=\d+/g, '')]) {
+    try { const r = await fetch(url, { signal: ac.signal }); if (r.status === 404 || r.status === 204) return { data: new ArrayBuffer(0) }; if (r.ok) return { data: await r.arrayBuffer() }; } catch (e) { if (ac.signal.aborted) throw e; }
+  }
+  throw new Error('tile failed');
+});
 function initMap() {
   map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/positron', center: [73.58, 21.17], zoom: 9.5, attributionControl: { compact: false }, preserveDrawingBuffer: true, maxZoom: 17.5 });
   window.__map = map;
@@ -66,6 +74,7 @@ function initMap() {
     for (const s of ['aoi', 'foot', 'pts', 'rings', 'mill']) map.addSource(s, { type: 'geojson', data: FC([]) });
     map.addLayer({ id: 'foot-fill', type: 'fill', source: 'foot', paint: { 'fill-color': ['get', 'col'], 'fill-opacity': 0.04 } });
     map.addLayer({ id: 'foot', type: 'line', source: 'foot', paint: { 'line-color': ['get', 'col'], 'line-width': 1.6 } });
+    ctxLayers();
     map.addLayer({ id: 'rings', type: 'line', source: 'rings', paint: { 'line-color': '#c00000', 'line-width': 2, 'line-dasharray': [3, 2] } });
     map.addLayer({ id: 'rings-lab', type: 'symbol', source: 'rings', layout: { 'symbol-placement': 'line', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13 }, paint: { 'text-color': '#c00000', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
     map.addLayer({ id: 'aoi', type: 'line', source: 'aoi', paint: { 'line-color': '#ffd400', 'line-width': 2.5 } });
@@ -74,33 +83,104 @@ function initMap() {
     map.addLayer({ id: 'pts-lab', type: 'symbol', source: 'pts', layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0.9, 0], 'text-anchor': 'left' }, paint: { 'text-color': '#14213d', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
     map.addLayer({ id: 'mill', type: 'circle', source: 'mill', paint: { 'circle-radius': 9, 'circle-color': '#c00000', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
     map.addLayer({ id: 'mill-lab', type: 'symbol', source: 'mill', layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 14, 'text-offset': [1, 0], 'text-anchor': 'left' }, paint: { 'text-color': '#c00000', 'text-halo-color': '#fff', 'text-halo-width': 2.2 } });
-    map.on('click', onMapClick);
+    map.on('click', onMapClick); map.on('moveend', () => zoomHelp());
     setAOI(S.bbox, true);
-    window.__ready = true;
+    exampleChips(); window.__ready = true;
   });
 }
 // raster slots (name -> layer id) kept below the place labels
+const nativeZ = u => /naip/.test(u) ? 18 : /sentinel-2|sentinel-1|alos|hls/.test(u) ? 14 : /landsat|cop-dem|esa-worldcover|io-lulc/.test(u) ? 13 : /viirs|modis|sentinel-5p|black-marble/.test(u) ? 10 : 18;
 function setTiles(slot, url, opts = {}) {
-  const id = 'r-' + slot; if (slot === 'main') S.main = url || '';
+  const id = 'r-' + slot; if (slot === 'main') { S.main = url || ''; S.mainKey = URLKEY.get(url) || 'other'; }
   if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id);
   if (!url) return;
-  map.addSource(id, { type: 'raster', tiles: [url], tileSize: 256, minzoom: opts.minzoom ?? (url.includes('planetarycomputer') ? (url.includes('sentinel-2') ? 9 : url.includes('sentinel-1') || url.includes('landsat') || url.includes('cop-dem') ? 8 : 4) : 0), maxzoom: opts.maxzoom ?? 18, attribution: opts.attr || 'Contains modified Copernicus Sentinel data · Microsoft Planetary Computer', ...(opts.bounds ? { bounds: opts.bounds } : {}) });
+  map.addSource(id, { type: 'raster', tiles: [url.includes('/mosaic/') && url.startsWith(PC) ? url.replace('https://', 'pcm://') : url], tileSize: 256, minzoom: opts.minzoom ?? (url.includes('planetarycomputer') ? (url.includes('sentinel-2') ? 9 : url.includes('sentinel-1') || url.includes('landsat') || url.includes('cop-dem') ? 8 : 4) : 0), maxzoom: opts.maxzoom ?? nativeZ(url), attribution: opts.attr || 'Contains modified Copernicus Sentinel data · Microsoft Planetary Computer', ...(opts.bounds ? { bounds: opts.bounds } : {}) });
   map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': opts.opacity ?? 1, 'raster-fade-duration': opts.fade ?? 200 } }, opts.before || beforeId(slot));
 }
 const ORDER = ['main', 'img', 'over'];
-const isTCmos = () => (S.main || '').includes('color_formula') && (S.main || '').includes('/mosaic/');
-const isS2Main = () => map.getLayer('r-main') && (S.main || '').includes('sentinel-2');
+const URLKEY = new Map(); const mainKey = () => JSON.stringify([S.bbox, S.d0, S.d1, S.cloud]); // a mosaic belongs to one box and one period: if either changed, it must be redrawn
+const isTCmos = () => (S.main || '').includes('color_formula') && (S.main || '').includes('/mosaic/') && S.mainKey === mainKey();
+const isS2Main = () => map.getLayer('r-main') && (S.main || '').includes('sentinel-2') && (!(S.main || '').includes('/mosaic/') || S.mainKey === mainKey());
 function beforeId(slot) { const i = ORDER.indexOf(slot); for (const s of ORDER.slice(i + 1)) if (map.getLayer('r-' + s)) return 'r-' + s; return map.getLayer('hr') && map.getLayoutProperty('hr', 'visibility') === 'visible' && slot !== 'over' && slot !== 'img' ? 'hr' : 'foot-fill'; }
 function setImage(slot, canvas, grid, opacity = 0.85) {
   const id = 'r-' + slot;
   if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id);
   if (!canvas) return;
-  const [w, s, e, n] = gridBounds(grid);
+  const [w, s, e, n] = gridBounds(grid); S.imgPx = grid.bbox ? pxSize(grid) : null; zoomHelp();
   map.addSource(id, { type: 'image', url: canvas.toDataURL('image/png'), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
   map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': opacity, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, map.getLayer('r-over') ? 'r-over' : 'foot-fill');
 }
+// show a rendered canvas as a map image (webp blob: fast to encode, keeps transparency)
+async function setImageBlob(slot, canvas, g, opacity = 1) {
+  const id = 'r-' + slot; if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id);
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/webp', 0.92)); const url = URL.createObjectURL(blob); const [w, s, e, n] = gridBounds(g);
+  map.addSource(id, { type: 'image', url, coordinates: [[w, n], [e, n], [e, s], [w, s]] });
+  map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': opacity, 'raster-resampling': 'linear', 'raster-fade-duration': 0 } }, map.getLayer('r-over') ? 'r-over' : 'foot-fill');
+  return url;
+}
+// fetch display tiles for a grid once and paint them into one canvas: the picture is then fully in memory
+async function renderView(tpl, g, prog) {
+  const c = document.createElement('canvas'); c.width = g.W; c.height = g.H; const x = c.getContext('2d'); const tiles = [];
+  for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) tiles.push([i, j]);
+  let got = 0, done = 0;
+  await pool(tiles, 6, async ([i, j]) => {
+    const url = tpl.replace('{z}', g.z).replace('{x}', g.x0 + i).replace('{y}', g.y0 + j).replace('@1x.', '@2x.');
+    let bmp = null; for (let t = 0; t < 3 && !bmp; t++) { try { const r = await fetch(t < 2 ? url : url.replace(/&skipcovered=false|&exitwhenfull=false|&items_limit=\d+/g, '')); if (r.status === 404 || r.status === 204) break; if (!r.ok) throw 0; bmp = await createImageBitmap(await r.blob()); } catch (e) { await new Promise(r => setTimeout(r, 700 * (t + 1))); } }
+    if (bmp) { x.drawImage(bmp, i * TS, j * TS, TS, TS); got++; } done++; prog && prog(done, tiles.length);
+  });
+  return { canvas: c, got, n: tiles.length };
+}
 function clearSlots(...slots) { for (const s of slots) setTiles(s, null); }
 function aerial(on) { S.aerial = on; map.setLayoutProperty('hr', 'visibility', on ? 'visible' : 'none'); if (on) map.moveLayer('hr', map.getLayer('r-img') ? 'r-img' : map.getLayer('r-over') ? 'r-over' : 'foot-fill'); }
+
+// ---------- context: what is where (open data lines and areas; named places from Google with the user's key) ----------
+const CTXBOX = { eu: CFG.euBox, mdi: [76.98, 28.40, 77.16, 28.52], del: [77.03, 28.52, 77.17, 28.60], kaz: [93.10, 26.52, 93.62, 26.78], piv: [28.45, 22.35, 28.85, 22.65], mum: [72.78, 18.88, 73.02, 19.12], lud: [75.60, 30.72, 75.78, 30.84], nmia: [73.03, 18.96, 73.12, 19.03], bha: [71.85, 27.47, 72.02, 27.60], pal: [-118.62, 34.02, -118.50, 34.10], sgp: [103.70, 1.13, 103.95, 1.28], jnpt: [72.78, 18.82, 72.98, 18.98], mun: [69.62, 22.66, 69.80, 22.80], suez: [32.45, 29.75, 32.65, 29.92], cush: [-96.765, 35.925, -96.705, 35.965] };
+const CTXQ = { eu: ['Ukai Dam', 'Songadh railway station', 'Vyara', 'Ukai Thermal Power Station'], mdi: ['Management Development Institute Gurgaon', 'DLF CyberHub', 'Ambience Mall Gurugram', 'Aravalli Biodiversity Park'], del: ['Terminal 3 Indira Gandhi International Airport', 'Terminal 1 Delhi Airport', 'Aerocity', 'Dwarka Sector 21 metro station'], kaz: ['Kaziranga National Park', 'Kohora', 'Bokakhat', 'Biswanath Ghat'], piv: ['East Owainat'], mum: ['Chhatrapati Shivaji Maharaj International Airport', 'Bandra Worli Sea Link', 'Dharavi', 'Gateway of India', 'Mumbai Port'], lud: ['grain market', 'railway station', 'cold storage'], nmia: ['Navi Mumbai International Airport', 'Ulwe', 'Panvel'], bha: ['Bhadla Solar Park', 'substation'], pal: ['Pacific Palisades', 'Getty Villa', 'Will Rogers State Historic Park', 'Palisades Village'], sgp: ['Pasir Panjang Terminal', 'Sentosa', 'Tanjong Pagar', 'Jurong Island'], jnpt: ['Jawaharlal Nehru Port', 'Mumbai Port', 'Elephanta Caves'], mun: ['Mundra Port', 'Mundra Thermal Power Station'], suez: ['Port Tawfik'], cush: ['Cushing Oklahoma'] };
+const CTXCOL = { road: '#e66101', road2: '#f1a340', rail: '#333333', metro: '#7b3294', river: '#2166ac', canal: '#4393c3', runway: '#555555', lane: '#c51b7d', dam: '#08306b', airport: '#6a51a3', plant: '#d95f0e', protected: '#1b7837', park: '#5aae61', water: '#2166ac', industrial: '#8c510a', port: '#8c510a', town: '#14213d', gplace: '#14213d' };
+const CTXN = { road: 'Highway', road2: 'Main road', rail: 'Railway', metro: 'Metro', river: 'River', canal: 'Canal', runway: 'Runway', lane: 'Shipping lane', dam: 'Dam', airport: 'Airport', plant: 'Power plant', protected: 'Protected area', park: 'Park', water: 'Lake / reservoir', industrial: 'Industrial area', port: 'Port area', town: 'Town', gplace: 'Named place (Google)' };
+const CTX = { on: { g: true, o: true }, key: null, osm: {}, goo: {} };
+function ctxLayers() {
+  map.addSource('ctx', { type: 'geojson', data: FC([]), attribution: '' }); map.addSource('ctxp', { type: 'geojson', data: FC([]) });
+  const col = ['match', ['get', 'k'], ...Object.entries(CTXCOL).flat(), '#333'];
+  map.addLayer({ id: 'ctx-fill', type: 'fill', source: 'ctx', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': col, 'fill-opacity': 0.10 } });
+  map.addLayer({ id: 'ctx-edge', type: 'line', source: 'ctx', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': col, 'line-width': 2, 'line-dasharray': [3, 1.5] } });
+  map.addLayer({ id: 'ctx-case', type: 'line', source: 'ctx', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'k'], 'road']], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 5, 'line-opacity': 0.75 } });
+  map.addLayer({ id: 'ctx-line', type: 'line', source: 'ctx', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!', ['in', ['get', 'k'], ['literal', ['rail', 'lane']]]]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': col, 'line-width': ['match', ['get', 'k'], 'road', 2.6, 'road2', 1.4, 'river', 2.2, 'canal', 2, 'runway', 4, 'metro', 2, 2] } });
+  map.addLayer({ id: 'ctx-dash', type: 'line', source: 'ctx', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['in', ['get', 'k'], ['literal', ['rail', 'lane']]]], paint: { 'line-color': col, 'line-width': 2.2, 'line-dasharray': [2, 1.6] } });
+  map.addLayer({ id: 'ctx-lab', type: 'symbol', source: 'ctx', filter: ['all', ['!=', ['get', 'n'], ''], ['==', ['geometry-type'], 'LineString']], layout: { 'symbol-placement': 'line', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 12.5, 'symbol-spacing': 420 }, paint: { 'text-color': col, 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+  map.addLayer({ id: 'ctx-lab2', type: 'symbol', source: 'ctx', filter: ['all', ['!=', ['get', 'n'], ''], ['==', ['geometry-type'], 'Point']], layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 12.5, 'text-max-width': 9 }, paint: { 'text-color': col, 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+  map.addLayer({ id: 'ctx-pt', type: 'circle', source: 'ctxp', paint: { 'circle-radius': 5.5, 'circle-color': col, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+  map.addLayer({ id: 'ctx-pt-lab', type: 'symbol', source: 'ctxp', layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0.8, 0], 'text-anchor': 'left', 'text-max-width': 12 }, paint: { 'text-color': '#14213d', 'text-halo-color': '#fff', 'text-halo-width': 2.2 } });
+  const el = document.createElement('div'); el.id = 'ctxbox'; el.className = 'rs-ctx'; $('.ga-mapwrap').appendChild(el); ctxPanel();
+}
+function ctxMatch(b) { let best = null, bv = 0; const ar = x => (x[2] - x[0]) * (x[3] - x[1]);
+  for (const [k, c] of Object.entries(CTXBOX)) { const ix = Math.max(0, Math.min(b[2], c[2]) - Math.max(b[0], c[0])) * Math.max(0, Math.min(b[3], c[3]) - Math.max(b[1], c[1])); const v = Math.min(ix / ar(b), ix / ar(c)); if (v > bv) { bv = v; best = k; } }
+  return bv >= 0.25 ? best : null; }
+async function loadContext() {
+  if (!map.getSource('ctx')) return; const k = ctxMatch(S.bbox); CTX.key = k;
+  if (!k) { map.getSource('ctx').setData(FC([])); map.getSource('ctxp').setData(FC([])); return ctxPanel(); }
+  if (!CTX.osm[k]) CTX.osm[k] = fetch(`context/${k}.geojson?v=2`).then(r => r.json()).catch(() => FC([]));
+  const osm = await CTX.osm[k]; if (CTX.key !== k) return;
+  const wide = (CTXBOX[k][2] - CTXBOX[k][0]) > 0.15; map.getSource('ctx').setData(CTX.on.o ? FC(osm.features.filter(f => (f.geometry.type !== 'Point' || f.properties.lab) && !(wide && f.properties.k === 'road2'))) : FC([]));
+  let pts = osm.features.filter(f => f.geometry.type === 'Point' && !f.properties.lab && f.properties.k !== 'dam');
+  if (GKEY && CTX.on.g) { if (!CTX.goo[k]) CTX.goo[k] = googleContext(k).catch(e => { console.warn(e); return null; }); const g = await CTX.goo[k]; if (CTX.key !== k) return; if (g && g.length) pts = g; }
+  map.getSource('ctxp').setData(CTX.on.g || CTX.on.o ? FC(CTX.on.g ? pts : pts.filter(f => f.properties.k !== 'gplace')) : FC([])); ctxPanel();
+}
+async function googleContext(k) { // a few named places, asked live with the user's own key; kept in memory for this tab only
+  const [w, s, e, n] = CTXBOX[k], out = [], seen = new Set();
+  for (const q of CTXQ[k] || []) {
+    const r = await fetch('https://places.googleapis.com/v1/places:searchText', { method: 'POST', headers: { 'content-type': 'application/json', 'X-Goog-Api-Key': GKEY, 'X-Goog-FieldMask': 'places.id,places.displayName,places.location' }, body: JSON.stringify({ textQuery: q, pageSize: 1, locationRestriction: { rectangle: { low: { latitude: s, longitude: w }, high: { latitude: n, longitude: e } } } }) });
+    if (!r.ok) throw new Error('Google Places ' + r.status); const p = ((await r.json()).places || [])[0];
+    if (p && !seen.has(p.id) && !/\bJK\b|J\.K\./i.test(p.displayName?.text || '')) { seen.add(p.id); out.push({ type: 'Feature', properties: { k: 'gplace', n: p.displayName.text.slice(0, 40) }, geometry: { type: 'Point', coordinates: [p.location.longitude, p.location.latitude] } }); }
+  }
+  return out;
+}
+function ctxPanel() {
+  const el = $('#ctxbox'); if (!el) return; const k = CTX.key, gp = k && GKEY && CTX.on.g && CTX.goo[k];
+  el.innerHTML = `<b>Context</b><label><input type="checkbox" id="ctx-o" ${CTX.on.o ? 'checked' : ''}> Roads, rail, water, areas</label><label><input type="checkbox" id="ctx-g" ${CTX.on.g ? 'checked' : ''}> Named places${GKEY ? ' (Google)' : ''}</label>${!GKEY && k ? '<a href="#" id="ctx-key">Add Google key for named places</a>' : ''}${!k ? '<div class="ga-small">No ready context for this box: draw near a listed place.</div>' : ''}<div class="ga-small rs-ctxsrc">${k ? '© OpenStreetMap contributors' : ''}${gp ? ' · Places: Google Maps' : ''}</div>`;
+  $('#ctx-o').onchange = e => { CTX.on.o = e.target.checked; loadContext(); }; $('#ctx-g').onchange = e => { CTX.on.g = e.target.checked; loadContext(); };
+  const a = $('#ctx-key'); if (a) a.onclick = async ev => { ev.preventDefault(); if (await needKey()) { keyStatus(); loadContext(); } };
+}
 
 // ---------- area of interest ----------
 function setAOI(b, fit = false) {
@@ -108,7 +188,7 @@ function setAOI(b, fit = false) {
   map.getSource('aoi').setData(FC([{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } }]));
   if (fit) { map.fitBounds([[w, s], [e, n]], { padding: 40, duration: 0 }); if (map.getZoom() < 9) map.setZoom(9); }
   const km = bboxKm(S.bbox); $('#aoi-info').innerHTML = `Box ${km[0].toFixed(1)} × ${km[1].toFixed(1)} km · ${w.toFixed(3)}, ${s.toFixed(3)} to ${e.toFixed(3)}, ${n.toFixed(3)}`;
-  S.view = null;
+  S.view = null; loadContext();
 }
 function bboxKm([w, s, e, n]) { const lat = (s + n) / 2 * Math.PI / 180; return [(e - w) * 111.32 * Math.cos(lat), (n - s) * 110.57]; }
 const poly = ([w, s, e, n]) => ({ type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] });
@@ -144,9 +224,10 @@ const s2 = {
   idx: (k, lo, hi, pal) => off => ({ expression: ndExpr(INDEX[k].a, INDEX[k].b, off), asset_as_band: true, rescale: `${lo},${hi}`, colormap_name: pal, nodata: 0 }),
   idxRaw: k => off => ({ expression: ndExpr(INDEX[k].a, INDEX[k].b, off), asset_as_band: true, rescale: '-1,1', nodata: 0 })};
 async function s2URL(params, { d0 = S.d0, d1 = S.d1, cloud = S.cloud, agg = S.agg, bbox = S.bbox } = {}) {
-  const id = await mosaic('sentinel-2-l2a', d0, d1, { cloud, bbox, sortCloud: agg === 'first' });
+  const id = await mosaic('sentinel-2-l2a', d0, d1, { cloud, bbox, sortCloud: true }); // clearest scenes first; a median uses at most 24 of them per tile so the server never times out
   const p = typeof params === 'function' ? params(offFor(d0, d1)) : params;
-  return mosaicURL(id, { collection: 'sentinel-2-l2a', ...p, pixel_selection: agg, ...(agg === 'first' ? {} : { skipcovered: 'false', exitwhenfull: 'false' }) });
+  const u = mosaicURL(id, { collection: 'sentinel-2-l2a', ...p, pixel_selection: agg, ...(agg === 'first' ? {} : { skipcovered: 'false', exitwhenfull: 'false', items_limit: 24 }) });
+  URLKEY.set(u, JSON.stringify([bbox, d0, d1, cloud])); return u;
 }
 async function stacSearch(col, { bbox = S.bbox, d0 = S.d0, d1 = S.d1, cloud = null, max = 500, intersects = null } = {}) {
   const out = []; let body = { collections: [col], datetime: `${d0}T00:00:00Z/${d1}T23:59:59Z`, limit: 250, ...(intersects ? { intersects } : { bbox }), ...(cloud != null ? { query: { 'eo:cloud_cover': { lte: cloud } } } : {}) };
@@ -211,12 +292,13 @@ function show(t) {
   S.tab = t; $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $$('.ga-pane').forEach(p => p.hidden = p.id !== 'p-' + t);
   if (!window.__ready) return; if (t === 'exp') return;
   legend(null); if (!['nl', 'sens'].includes(t)) setTiles('over', null); if (t !== 'res' && map.getSource('pgrid')) pixelGrid(null); if (!['yards', 'pm'].includes(t) && map.getSource('case')) map.getSource('case').setData(FC([]));
-  if (!['scenes', 'nl'].includes(t) && map.getZoom() < 8.6) { const [w, s, e, n] = S.bbox; map.fitBounds([[w, s], [e, n]], { padding: 40, duration: 0 }); if (map.getZoom() < 9) map.setZoom(9); } $('#swatch').hidden = true; stopPlay();
+  const vb = map.getBounds(), offBox = vb.getEast() < S.bbox[0] || vb.getWest() > S.bbox[2] || vb.getNorth() < S.bbox[1] || vb.getSouth() > S.bbox[3];
+  if (!['scenes', 'nl', 'insar', 'vhr', 'yards', 'pm', 'res', 'sens', 'exp'].includes(t) && (map.getZoom() < 8.6 || offBox)) { const [w, s, e, n] = S.bbox; map.fitBounds([[w, s], [e, n]], { padding: 40, duration: 0 }); if (map.getZoom() < 9) map.setZoom(9); } $('#swatch').hidden = true; stopPlay();
   if (t !== 'tl') hideFrames(); if (t !== 'scenes') map.getSource('foot').setData(FC([])); if (t !== 'ts' && t !== 'cls') map.getSource('pts').setData(FC([]));
   if (t === 'ts') drawTsPts(); if (t === 'cls') drawClsPts();
   if (!['cls', 'eu'].includes(t)) aerial(false);
   if (!['chg', 'cls', 'eu', 'exp'].includes(t)) setImage('img', null);
-  (TABFN[t] || (() => {}))();
+  (TABFN[t] || (() => {}))(); zoomHelp();
 }
 async function guard(fn, out) { try { await fn(); } catch (e) { console.error(e); busy(false); if (out) $(out).innerHTML = `<b>Could not load:</b> ${e.message || e}. Check your internet connection, then try again (the satellite server can be slow for large boxes or long periods).`; } }
 function onMapClick(e) {
@@ -266,7 +348,7 @@ function drawFoot() {
 }
 function showScene(id) {
   const col = SC.sat; let p;
-  if (col === 'sentinel-2-l2a') p = s2.tc(); else if (col === 'sentinel-1-rtc') p = CFG.s1.vvItem; else p = CFG.landsat.tc;
+  const it = SC.items.find(x => x.id === id); if (col === 'sentinel-2-l2a') p = s2.tc()(it && it.properties['s2:processing_baseline'] >= '04.00' ? 1000 : 0); else if (col === 'sentinel-1-rtc') p = CFG.s1.vvItem; else p = CFG.landsat.tc;
   setTiles('main', itemURL(col, id, p), { attr: 'Copernicus Sentinel / USGS Landsat · Microsoft Planetary Computer' });
   const f = SC.items.find(x => x.id === id); map.getSource('foot').setData(FC(f ? [{ type: 'Feature', properties: { id, col: '#ffd400' }, geometry: f.geometry }] : []));
   $('#sc-prog').innerHTML = `Showing one scene: <b>${f ? f.properties.datetime.slice(0, 10) : ''}</b>${f && f.properties['eo:cloud_cover'] != null ? ', ' + fmt(f.properties['eo:cloud_cover'], 0) + '% cloud' : ''}. Press Find scenes to see all outlines again.`;
@@ -384,17 +466,25 @@ function periods() {
 async function buildFrames() {
   hideFrames(true); stopPlay(); const P = periods(); busy(true, 'Building frames…'); TL.frames = [];
   const params = TL.v === 'tc' ? s2.tc() : TL.v === 'fc' ? s2.rgb(COMP.fc) : s2.idx('ndvi', -0.2, 0.9, 'rdylgn');
-  const cloud = Math.max(S.cloud, TL.m === 'month' ? 60 : 30);
-  for (let k = 0; k < P.length; k++) { const [a, b, lab] = P[k]; $('#tl-prog').textContent = `frame ${k + 1} of ${P.length}`; const url = await s2URL(params, { d0: a, d1: b, cloud }); TL.frames.push({ lab, url, slot: 'f' + k }); setTiles('f' + k, url, { opacity: 0, fade: 0, before: 'foot-fill' }); }
-  busy(false); $('#tl-prog').textContent = ''; $('#tl-f').max = TL.frames.length - 1; $('#tl-f').value = 0; $('#tl-play').disabled = $('#tl-gif').disabled = !TL.frames.length; clearSlots('main'); showFrame(0);
-  $('#tl-out').innerHTML = `${TL.frames.length} frames, each the ${S.agg} of the scenes in its period (cloud ≤ ${cloud}%). Press Play, or drag the frame slider. Empty frame = no clear scene that period.`;
-  legend(TL.v === 'ndvi' ? `<b>NDVI</b><div class="ramp" style="background:${rampCSS('rdylgn')}"></div><div class="rl"><span>−0.2</span><span>0.9</span></div>` : `<b>${TL.v === 'tc' ? 'True colour' : 'False colour (NIR red)'}</b>one frame per ${TL.m}`);
+  const cloud = Math.max(S.cloud, TL.m === 'month' ? 60 : 30); const g = tooBig(planGrid(S.bbox, 16, 14)); TL.g = g;
+  $('#tl-play').disabled = $('#tl-gif').disabled = true; clearSlots('main'); TL.i = 0;
+  $('#tl-out').innerHTML = `Each frame is fetched in full (${g.nx * g.ny} tiles, ${Math.round(pxSize(g))} m pixels) and kept in memory, so playback never waits for the server.`;
+  TL.frames = P.map((q, k) => ({ lab: q[2], slot: 'f' + k, ready: false })); $('#tl-f').max = P.length - 1; let nReady = 0;
+  await pool(P.map((q, k) => k), 3, async k => { // three frames at a time, each fetched in full before it can be shown
+    const [a, b] = P[k]; const url = await s2URL(params, { d0: a, d1: b, cloud }); const R = await renderView(url, g);
+    const f = TL.frames[k]; f.url = url; f.empty = !R.got; f.blob = await setImageBlob(f.slot, R.canvas, g, 0); f.ready = true; nReady++;
+    $('#tl-prog').textContent = `${nReady} of ${P.length} frames ready`; if (k === TL.i || nReady === 1) showFrame(k); if (nReady > 1) $('#tl-play').disabled = false;
+  });
+  busy(false); $('#tl-prog').textContent = ''; $('#tl-f').value = 0; $('#tl-gif').disabled = !TL.frames.length; showFrame(0); S.imgPx = pxSize(g); zoomHelp();
+  const nE = TL.frames.filter(f => f.empty).length;
+  $('#tl-out').innerHTML = `${TL.frames.length} frames ready, each the ${S.agg} of the scenes in its period (cloud ≤ ${cloud}%), ${Math.round(pxSize(g))} m pixels. Press Play, or drag the frame slider.${nE ? ` ${nE} period(s) had no clear scene and are marked “no clear scene”.` : ''} Zoomed in? Use “Redo for this view” on the map for finer pixels.`;
+  legend((TL.v === 'ndvi' ? `<b>NDVI</b><div class="ramp" style="background:${rampCSS('rdylgn')}"></div><div class="rl"><span>−0.2</span><span>0.9</span></div>` : `<b>${TL.v === 'tc' ? 'True colour' : 'False colour (NIR red)'}</b>one frame per ${TL.m}`) + '<div class="ga-small">Contains modified Copernicus Sentinel-2 data</div>');
 }
 function frameTag(t) { let el = $('#frame'); if (!el) { el = document.createElement('div'); el.id = 'frame'; el.className = 'rs-frame'; $('.ga-mapwrap').appendChild(el); } el.hidden = !t; el.textContent = t || ''; }
-function showFrame(i) { TL.i = i; TL.frames.forEach((f, k) => { if (map.getLayer('r-' + f.slot)) map.setPaintProperty('r-' + f.slot, 'raster-opacity', k === i ? 1 : 0); }); const f = TL.frames[i]; $('#tl-f').value = i; $('#tl-fv').textContent = f ? f.lab : ''; frameTag(f ? f.lab : ''); }
-function hideFrames(remove = false) { TL.frames.forEach(f => { if (remove) setTiles(f.slot, null); else if (map.getLayer('r-' + f.slot)) map.setPaintProperty('r-' + f.slot, 'raster-opacity', 0); }); frameTag(''); if (remove) TL.frames = []; }
+function showFrame(i) { TL.i = i; TL.frames.forEach((f, k) => { if (map.getLayer('r-' + f.slot)) map.setPaintProperty('r-' + f.slot, 'raster-opacity', k === i ? 1 : 0); }); const f = TL.frames[i]; $('#tl-f').value = i; $('#tl-fv').textContent = f ? f.lab : ''; frameTag(f ? f.lab + (f.ready === false ? ' · loading' : f.empty ? ' · no clear scene' : '') : ''); }
+function hideFrames(remove = false) { TL.frames.forEach(f => { if (remove) { setTiles(f.slot, null); if (f.blob) URL.revokeObjectURL(f.blob); } else if (map.getLayer('r-' + f.slot)) map.setPaintProperty('r-' + f.slot, 'raster-opacity', 0); }); frameTag(''); if (remove) TL.frames = []; }
 function stopPlay() { if (TL.timer) { clearInterval(TL.timer); TL.timer = null; $('#tl-play').textContent = '▶ Play'; } }
-function play() { if (TL.timer) return stopPlay(); $('#tl-play').textContent = '❚❚ Pause'; TL.timer = setInterval(() => showFrame((TL.i + 1) % TL.frames.length), 1100); }
+function play() { if (TL.timer) return stopPlay(); $('#tl-play').textContent = '❚❚ Pause'; TL.timer = setInterval(() => { let k = TL.i; for (let n = 0; n < TL.frames.length; n++) { k = (k + 1) % TL.frames.length; if (TL.frames[k].ready) break; } showFrame(k); }, 1100); }
 const idle = () => new Promise(r => { if (map.loaded() && map.areTilesLoaded()) setTimeout(r, 150); else map.once('idle', () => setTimeout(r, 150)); setTimeout(r, 15000); });
 async function exportGif() {
   if (!TL.frames.length) { $('#ex-out').textContent = 'Build a time-lapse in tab 6 first.'; return; }
@@ -418,7 +508,7 @@ async function addTsPoint(ll) {
     const seen = new Set(), uniq = it.filter(f => { const d = f.properties.datetime.slice(0, 10); if (seen.has(d)) return false; seen.add(d); return true; });
     let n = 0; await pool(uniq, 8, async f => { try { const v = await itemPoint('sentinel-2-l2a', f.id, ll, ['B04', 'B08', 'B11', 'SCL']); n++; $('#ts-prog').textContent = `scene ${n} of ${uniq.length}`;
       if (!v || BADSCL.includes(v.SCL)) return; const off = f.properties['s2:processing_baseline'] >= '04.00' ? 1000 : 0; const r = v.B04 - off, nir = v.B08 - off, sw1 = v.B11 - off;
-      p.s.push({ t: Date.parse(f.properties.datetime), ndvi: (nir - r) / (nir + r), ndmi: (nir - sw1) / (nir + sw1) }); if (n % 10 === 0) drawTsChart(); } catch (e) { n++; } });
+      p.s.push({ t: Date.parse(f.properties.datetime), ndvi: (nir - r) / (nir + r), ndmi: (nir - sw1) / (nir + sw1), id: f.id, off }); if (n % 10 === 0) drawTsChart(); } catch (e) { n++; } });
     p.s.sort((a, b) => a.t - b.t); p.done = true; $('#ts-prog').textContent = ''; drawTsChart();
   }, '#ts-out');
 }
@@ -431,8 +521,45 @@ function drawTsChart() {
   g.save(); g.translate(16, (P.t + H - P.b) / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText(INDEX[TSS.i].n, 0, 0); g.restore();
   g.textAlign = 'left'; g.font = '13px Segoe UI, Arial'; g.fillStyle = '#b26a00'; g.fillText('■ dry season (Feb–Apr)', P.l + 4, H - 10); g.fillStyle = '#1f5fa8'; g.fillText('■ monsoon (Jul–Sep)', P.l + 190, H - 10);
   TSS.pts.forEach((p, i) => { const s = p.s.filter(x => isFinite(x[TSS.i]) && x.t >= t0 && x.t < t1); g.strokeStyle = TSC[i]; g.fillStyle = TSC[i]; g.lineWidth = 2; g.beginPath(); s.forEach((x, k) => k ? g.lineTo(X(x.t), Y(x[TSS.i])) : g.moveTo(X(x.t), Y(x[TSS.i]))); g.stroke(); s.forEach(x => { g.beginPath(); g.arc(X(x.t), Y(x[TSS.i]), 3, 0, 7); g.fill(); }); g.font = 'bold 14px Segoe UI, Arial'; g.fillText(`Place ${i + 1}${p.done ? '' : ' …'}`, W - P.r - 90, P.t + 18 + i * 18); });
-  g.lineWidth = 1;
+  g.lineWidth = 1; if (TSV.i >= 0 && TSV.list[TSV.i]) { const xs = X(TSV.list[TSV.i].t); g.setLineDash([5, 4]); g.strokeStyle = '#14213d'; g.beginPath(); g.moveTo(xs, P.t); g.lineTo(xs, H - P.b); g.stroke(); g.setLineDash([]); }
   if (TSS.pts.length) $('#ts-out').innerHTML = TSS.pts.map((p, i) => { const s = p.s.filter(x => isFinite(x[TSS.i])); if (!s.length) return `<div><b style="color:${TSC[i]}">Place ${i + 1}</b>: ${p.done ? 'no clear scenes' : 'loading…'}</div>`; const dry = s.filter(x => [1, 2, 3].includes(new Date(x.t).getUTCMonth())).map(x => x[TSS.i]), wet = s.filter(x => [8, 9, 10].includes(new Date(x.t).getUTCMonth())).map(x => x[TSS.i]); const md = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : NaN; let drop = 0; for (let k = 5; k < s.length - 2; k++) { const before = md(s.slice(k - 5, k).map(x => x[TSS.i])), after = md(s.slice(k, k + 3).map(x => x[TSS.i])); if (before >= 0.55) drop = Math.min(drop, after - before); } return `<div><b style="color:${TSC[i]}">Place ${i + 1}</b>: ${s.length} clear looks · dry-season median ${fmt(md(dry))} · post-monsoon median ${fmt(md(wet))}${drop < -0.3 ? ` · <b>sustained drop of ${fmt(-drop)}</b> from a green level (harvest or clearing?)` : ''}</div>`; }).join('');
+}
+
+// see the actual scene behind any point on the chart (each scene is rendered once and kept, neighbours fetched ahead)
+const TSV = { list: [], i: -1, cache: new Map() };
+function tsScenes() { const m = new Map(); TSS.pts.forEach(p => p.s.forEach(x => { if (isFinite(x[TSS.i]) && !m.has(x.id)) m.set(x.id, x); })); return [...m.values()].sort((a, b) => a.t - b.t); }
+function viewBox() { const b = map.getBounds(); const v = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; return [Math.max(v[0], S.bbox[0] - 0.05), Math.max(v[1], S.bbox[1] - 0.05), Math.min(v[2], S.bbox[2] + 0.05), Math.min(v[3], S.bbox[3] + 0.05)]; }
+async function tsRender(x, g) {
+  const key = x.id + '|' + g.z + '|' + g.x0 + '|' + g.y0; if (TSV.cache.has(key)) return TSV.cache.get(key);
+  const pr = renderView(itemURL('sentinel-2-l2a', x.id, s2.tc()(x.off)), g); TSV.cache.set(key, pr); if (TSV.cache.size > 24) TSV.cache.delete(TSV.cache.keys().next().value); return pr;
+}
+async function tsShow(i) {
+  TSV.list = tsScenes(); if (!TSV.list.length) return; i = Math.max(0, Math.min(TSV.list.length - 1, i)); TSV.i = i; const x = TSV.list[i], g = planGrid(viewBox(), 12, 14);
+  $('#ts-scene').textContent = `Loading the scene of ${iso(new Date(x.t))}…`; const R = await tsRender(x, g);
+  if (TSV.i !== i) return; await setImageBlob('img', R.canvas, g, 1); S.imgPx = null; zoomHelp(); frameTag(iso(new Date(x.t)));
+  $('#ts-scene').innerHTML = `Showing the Sentinel-2 scene of <b>${iso(new Date(x.t))}</b> (scene ${i + 1} of ${TSV.list.length}); the dashed line on the chart marks it. ◀ ▶ step through scenes, already-loaded ones appear at once.`; drawTsChart();
+  [i + 1, i - 1, i + 2].forEach(k => { if (TSV.list[k]) tsRender(TSV.list[k], g); });
+}
+function tsChartClick(e) {
+  const c = $('#ts-c'), r = c.getBoundingClientRect(), px = (e.clientX - r.left) * c.width / r.width, P = { l: 64, r: 16 };
+  const y0 = Math.min(+$('#ts-y0').value, +$('#ts-y1').value), y1 = Math.max(+$('#ts-y0').value, +$('#ts-y1').value), t0 = Date.UTC(y0, 0, 1), t1 = Date.UTC(y1 + 1, 0, 1);
+  const t = t0 + (px - P.l) / (c.width - P.l - P.r) * (t1 - t0); const L = tsScenes(); if (!L.length) return;
+  let best = 0; L.forEach((x, k) => { if (Math.abs(x.t - t) < Math.abs(L[best].t - t)) best = k; }); guard(() => tsShow(best), '#ts-out');
+}
+
+// ---------- zoom helper: say what zooming in can and cannot show, and offer to recompute for the view ----------
+const RERUN = { chg: '#ch-run', tl: '#tl-build', sar: '#sr-run', cls: '#cs-run', eu: '#eu-run' };
+function zoomHelp() {
+  let el = $('#zhelp'); if (!el) { el = document.createElement('div'); el.id = 'zhelp'; el.className = 'rs-zhelp'; el.hidden = true; $('.ga-mapwrap').appendChild(el); }
+  if (!window.__ready) return; const z = map.getZoom(), b = map.getBounds(), A = S.bbox;
+  const ix = Math.max(0, Math.min(b.getEast(), A[2]) - Math.max(b.getWest(), A[0])) * Math.max(0, Math.min(b.getNorth(), A[3]) - Math.max(b.getSouth(), A[1])), frac = ix / ((A[2] - A[0]) * (A[3] - A[1]));
+  const imgOn = (map.getLayer('r-img') || (S.tab === 'tl' && TL.frames.length)) && S.imgPx, parts = [];
+  if (imgOn && S.imgPx > 12 && RERUN[S.tab] && frac < 0.45 && ix > 0) parts.push(`This layer was computed for your whole box at <b>${Math.round(S.imgPx)} m</b> pixels, so it looks blocky up close. <button id="zh-redo" class="ga-chip">Redo for this view</button>`);
+  const satOn = (map.getLayer('r-main') && /sentinel|landsat|hls/.test(S.main || '')) || (S.tab === 'tl' && TL.frames.length) || (S.tab === 'ts' && map.getLayer('r-img'));
+  if (z >= 14.6 && satOn && !parts.length) parts.push(`Satellite pixels here are ${/landsat/.test(S.main || '') ? 30 : 10} m: zooming further only enlarges them. <button id="zh-hr" class="ga-chip">${S.aerial ? 'Back to satellite' : 'Compare with sharp aerial photo'}</button>`);
+  el.hidden = !parts.length; el.innerHTML = parts.join('<div style="height:6px"></div>');
+  const r = $('#zh-redo'); if (r) r.onclick = () => { const v = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(x => +x.toFixed(4)); setAOI([Math.max(v[0], A[0]), Math.max(v[1], A[1]), Math.min(v[2], A[2]), Math.min(v[3], A[3])]); el.hidden = true; $(RERUN[S.tab]).click(); };
+  const h = $('#zh-hr'); if (h) h.onclick = () => { aerial(!S.aerial); zoomHelp(); };
 }
 
 // ---------- 8 change ----------
@@ -522,7 +649,7 @@ function drawClsButtons() { $('#cs-c').innerHTML = CS.cls.map(([n, col], i) => `
 function drawClsPts() { map.getSource('pts').setData(FC(CS.pts.map(p => ({ type: 'Feature', properties: { col: CS.cls[p.c][1], n: '' }, geometry: { type: 'Point', coordinates: p.ll } })))); clsCount(); }
 function clsCount() { if (CS.map) return; const n = CS.cls.map((_, i) => CS.pts.filter(p => p.c === i).length); $('#cs-out').innerHTML = `Examples: ${CS.cls.map(([nm, col], i) => `<span style="color:${col};font-weight:700">${nm.split(' (')[0]}</span> ${n[i]}`).join(' · ')}. ${n.filter(x => x >= 3).length < 2 ? 'Add at least 3 examples for two or more classes.' : 'Press Train and classify when ready.'}`; }
 function addTrain(ll) { CS.pts.push({ ll, c: CS.c }); CS.map = null; drawClsPts(); }
-TABFN.cls = () => guard(async () => { drawClsButtons(); drawClsPts(); const bg = $('#cs-bg .on').dataset.b; aerial(bg === 'hr'); if (!isS2Main()) setTiles('main', await s2URL(s2.tc())); if (CS.canvas) { setImage('img', CS.canvas, CS.R.g, +$('#cs-a').value / 100); clsLegend(); } else setImage('img', null); }, '#cs-out');
+TABFN.cls = () => guard(async () => { if (!nearEU()) setAOI(CFG.euBox, true); drawClsButtons(); drawClsPts(); const bg = $('#cs-bg .on').dataset.b; aerial(bg === 'hr'); if (!isS2Main()) setTiles('main', await s2URL(s2.tc())); if (CS.canvas) { setImage('img', CS.canvas, CS.R.g, +$('#cs-a').value / 100); clsLegend(); } else setImage('img', null); }, '#cs-out');
 function seasons() { const y = +(S.d1 || '').slice(0, 4) || LASTFULL; const yy = Math.min(y, LASTFULL); return { dry: [`${yy}-02-01`, `${yy}-04-30`], wet: [`${yy - 1}-10-01`, `${yy - 1}-12-15`] }; }
 async function featureStack(g, prog, useS1) {
   const { dry, wet } = seasons(), cl = Math.max(S.cloud, 30), L = [];
@@ -614,9 +741,36 @@ const EUSTEPS = [
   ['Teach the map: label examples of each class, classify, read the accuracy.', 'Classify', () => show('cls')],
   ['Find harvests: dry-season NDVI loss between two years.', 'Change', () => { const y = LASTFULL; $('#ch-a0').value = `${y - 1}-02-01`; $('#ch-a1').value = `${y - 1}-04-30`; $('#ch-b0').value = `${y}-02-01`; $('#ch-b1').value = `${y}-04-30`; show('chg'); }],
   ['Export maps and numbers for XYZ Paper Co.', 'Export', () => show('exp')]];
+// ---------- one worked example per tab: the place where that concept shows best ----------
+const P_ = k => PRESETS.find(p => p.k === k);
+const EXAMPLES = {
+  scenes: [{ n: 'Songadh, one month of passes', k: 'eu', d: [`${YNOW}-01-01`, `${YNOW}-01-31`], run: '#sc-run' }],
+  clouds: [{ n: 'Ludhiana in the monsoon (Jul–Sep 2025)', k: 'lud', d: ['2025-07-01', '2025-09-30'] }],
+  bands: [{ n: 'Ludhiana wheat (Feb–Mar)', k: 'lud', d: [`${YNOW}-02-01`, `${YNOW}-03-31`], pt: [75.743, 30.776] }],
+  comp: [{ n: 'Palisades fire, Jan 2025 (SWIR)', k: 'pal', set: () => { CP.p = 'sw'; segOn('#cp-p', 'sw'); } }, { n: 'Ludhiana wheat (false colour)', k: 'lud', d: [`${YNOW}-02-01`, `${YNOW}-03-31`], set: () => { CP.p = 'fc'; segOn('#cp-p', 'fc'); } }],
+  idx: [{ n: 'Ludhiana wheat (NDVI)', k: 'lud', d: [`${YNOW}-02-01`, `${YNOW}-03-31`], run: '#ix-run' }, { n: 'Palisades burn scar (NBR)', k: 'pal', set: () => $('#ix-i [data-i="nbr"]')?.click() }],
+  tl: [{ n: 'Navi Mumbai airport being built (2017–now)', k: 'nmia', d: ['2017-01-01', '2017-04-30'], set: () => { $('#tl-y0').value = 2017; $('#tl-y1').value = YNOW; }, run: '#tl-build' }, { n: 'Bhadla solar park growing (2017–now)', k: 'bha', d: ['2017-01-01', '2017-04-30'], set: () => { $('#tl-y0').value = 2017; $('#tl-y1').value = YNOW; }, run: '#tl-build' }],
+  ts: [{ n: 'Ludhiana: a wheat–paddy field', k: 'lud', set: () => { $('#ts-y0').value = YNOW - 2; $('#ts-y1').value = YNOW; }, pt: [75.743, 30.776] }],
+  chg: [{ n: 'Navi Mumbai airport: 2017 vs now', k: 'nmia', set: () => { $('#ch-a0').value = '2017-01-01'; $('#ch-a1').value = '2017-04-30'; $('#ch-b0').value = `${YNOW}-01-01`; $('#ch-b1').value = `${YNOW}-04-30`; $('#ch-i [data-i="ndbi"]')?.click(); }, run: '#ch-run' }],
+  sar: [{ n: 'Kaziranga flood, July 2024', k: 'kaz', d: ['2024-07-01', '2024-07-31'], run: '#sr-run' }],
+  nl: [{ n: 'Delhi NCR at night (zoomed out)', k: 'mdi', after: () => map.jumpTo({ center: [77.15, 28.55], zoom: 8.2 }) }],
+  lc: [{ n: 'Gurugram: city meets the Aravallis', k: 'mdi', run: '#lc-run' }],
+  emb: [{ n: 'Bhadla solar park (2018 vs now)', k: 'bha', run: '#em-run' }],
+  places: [{ n: 'Gurugram', k: 'mdi' }] };
+function exampleChips() {
+  for (const [t, L] of Object.entries(EXAMPLES)) { const pane = $('#p-' + t); if (!pane || pane.querySelector('.rs-ex')) continue; const d = document.createElement('div'); d.className = 'ga-row rs-ex';
+    d.innerHTML = '<span class="ga-lab">Example</span>' + L.map((x, i) => `<button class="ga-chip" data-i="${i}">${x.n}</button>`).join(''); pane.querySelector('h2').after(d);
+    d.querySelectorAll('button').forEach(b => b.onclick = () => runExample(t, L[+b.dataset.i])); }
+}
+async function runExample(t, x) {
+  const p = P_(x.k); setTiles('main', null); setImage('img', null); setAOI(p.b, true); setDates(x.d || p.d || [S.d0, S.d1]); if (x.set) x.set(); show(t);
+  if (x.pt && t === 'ts') { TSS.pts = []; addTsPoint(x.pt); } else if (x.pt && t === 'bands') guard(() => spectrum(x.pt), '#bd-out');
+  if (x.after) x.after(); if (x.run && $(x.run)) setTimeout(() => $(x.run).click(), 400);
+}
 function setDates([a, b]) { $('#d0').value = a; $('#d1').value = b; readForm(); }
 function segOn(sel, v) { $$(sel + ' button').forEach(b => b.classList.toggle('on', Object.values(b.dataset)[0] === v)); }
-TABFN.eu = () => { drawRings(); if (!isTCmos()) guard(async () => setTiles('main', await s2URL(s2.tc())), '#eu-out'); if (S.euCanvas) { setImage('img', S.euCanvas, S.euR.g, 0.9); euLegend(); } else { setImage('img', null); $('#eu-out').innerHTML = `The mill: <b>${EU.name}</b> (${EU.lat.toFixed(3)}, ${EU.lon.toFixed(3)}). ${EU.note}`; } };
+const nearEU = () => { const b = S.bbox, c = CFG.euBox; return Math.min(b[2], c[2]) > Math.max(b[0], c[0]) && Math.min(b[3], c[3]) > Math.max(b[1], c[1]); };
+TABFN.eu = () => { if (!nearEU()) setAOI(CFG.euBox, true); drawRings(); if (!isTCmos()) guard(async () => setTiles('main', await s2URL(s2.tc())), '#eu-out'); if (S.euCanvas) { setImage('img', S.euCanvas, S.euR.g, 0.9); euLegend(); } else { setImage('img', null); $('#eu-out').innerHTML = `The mill: <b>${EU.name}</b> (${EU.lat.toFixed(3)}, ${EU.lon.toFixed(3)}). ${EU.note}`; } };
 function euLegend() { legend(`<b>Evergreen tree cover (candidate eucalyptus)</b>${sw('#ff00aa', 'Green in the dry season and after the monsoon')}<div class="ga-small">background: dry-season true colour · dashed: distance rings from the mill</div>`); }
 async function runEU() {
   show('eu'); const t1 = +$('#eu-t1').value, t2 = +$('#eu-t2').value, { dry, wet } = seasons(), g = tooBig(planGrid(S.bbox, 16, 13));
@@ -675,7 +829,7 @@ function exportPts() { if (!CS.pts.length) { $('#ex-out').textContent = 'Add exa
 // Managers' toolkit: resolution, sensors, cloud-native speed, open data, Places, embeddings, cases
 // ======================================================================
 let GKEY = null, GSESS = null; // Google key lives only in this variable (never stored)
-function askKey() { return new Promise(res => { const m = $('#keybox'); m.hidden = false; $('#kb-in').value = ''; $('#kb-in').focus(); const done = v => { m.hidden = true; $('#kb-ok').onclick = $('#kb-cancel').onclick = null; res(v); }; $('#kb-ok').onclick = () => { const v = $('#kb-in').value.trim(); $('#kb-in').value = ''; if (v) { GKEY = v; GSESS = null; keyStatus(); } done(GKEY); }; $('#kb-cancel').onclick = () => done(GKEY); }); }
+function askKey() { return new Promise(res => { const m = $('#keybox'); m.hidden = false; $('#kb-in').value = ''; $('#kb-in').focus(); const done = v => { m.hidden = true; $('#kb-ok').onclick = $('#kb-cancel').onclick = null; res(v); }; $('#kb-ok').onclick = () => { const v = $('#kb-in').value.trim(); $('#kb-in').value = ''; if (v) { GKEY = v; GSESS = null; keyStatus(); CTX.goo = {}; setTimeout(loadContext, 0); } done(GKEY); }; $('#kb-cancel').onclick = () => done(GKEY); }); }
 function keyStatus() { $('#pl-ks').textContent = GKEY ? 'Key held in this tab only (until reload).' : 'No key in this tab.'; }
 async function needKey() { return GKEY || await askKey(); }
 async function googleTiles() {
@@ -1061,7 +1215,7 @@ function wire() {
   $('#ix-run').onclick = () => guard(measureIdx, '#ix-out');
   yearsSel('#tl-y0', '#tl-y1', Math.max(CFG.firstYear, LASTFULL - 7), LASTFULL); seg('#tl-m', b => { TL.m = b.dataset.m; TABFN.tl(); }); seg('#tl-v', b => TL.v = b.dataset.v); $('#tl-y1').onchange = () => TABFN.tl();
   $('#tl-build').onclick = () => guard(buildFrames, '#tl-out'); $('#tl-play').onclick = play; $('#tl-f').oninput = e => { stopPlay(); showFrame(+e.target.value); }; $('#tl-gif').onclick = () => guard(exportGif, '#tl-out');
-  yearsSel('#ts-y0', '#ts-y1', LASTFULL - 3, YNOW); seg('#ts-i', b => { TSS.i = b.dataset.i; drawTsChart(); }); $('#ts-clr').onclick = () => { TSS.pts = []; drawTsPts(); drawTsChart(); $('#ts-out').textContent = 'Click a place on the map.'; }; $('#ts-y0').onchange = $('#ts-y1').onchange = drawTsChart;
+  yearsSel('#ts-y0', '#ts-y1', LASTFULL - 3, YNOW); seg('#ts-i', b => { TSS.i = b.dataset.i; drawTsChart(); }); $('#ts-prev').onclick = () => guard(() => tsShow(TSV.i < 0 ? 0 : TSV.i - 1), '#ts-out'); $('#ts-next').onclick = () => guard(() => tsShow(TSV.i + 1), '#ts-out'); $('#ts-c').onclick = tsChartClick; $('#ts-c').style.cursor = 'pointer'; $('#ts-clr').onclick = () => { TSV.i = -1; setImage('img', null); frameTag(''); TSS.pts = []; drawTsPts(); drawTsChart(); $('#ts-out').textContent = 'Click a place on the map.'; }; $('#ts-y0').onchange = $('#ts-y1').onchange = drawTsChart;
   const y = LASTFULL; $('#ch-a0').value = `${y - 1}-02-01`; $('#ch-a1').value = `${y - 1}-04-30`; $('#ch-b0').value = `${y}-02-01`; $('#ch-b1').value = `${y}-04-30`;
   seg('#ch-i', () => {}); $('#ch-t').oninput = e => $('#ch-tv').textContent = e.target.value; $('#ch-run').onclick = () => guard(runChange, '#ch-out');
   seg('#sr-v', b => { SR.v = b.dataset.v; TABFN.sar(); }); seg('#sr-o', b => { SR.o = b.dataset.o; TABFN.sar(); }); $('#sr-run').onclick = () => guard(radarWater, '#sr-out'); $('#sr-ship').onclick = () => guard(findShips, '#sr-out'); $('#sr-go').innerHTML = PORTS.map((p, i) => `<button class="ga-chip" data-i="${i}">${p.n}</button>`).join(''); $$('#sr-go button').forEach(b => b.onclick = () => { const p = PORTS[+b.dataset.i]; setAOI(p.b); map.fitBounds([[p.b[0], p.b[1]], [p.b[2], p.b[3]]], { padding: 30, duration: 0 }); });
@@ -1076,7 +1230,7 @@ function wire() {
   map.on('moveend', () => { if (S.tab === 'res') pixelGrid($('#re-grid').checked && RES[RE.s].m >= 10 ? RES[RE.s].m : null); });
   siteChips('#se-go', () => TABFN.sens()); $('#se-fx').innerHTML = FX.map((x, i) => `<button class="ga-chip" data-i="${i}">${x[1]}</button>`).join(''); $$('#se-fx button').forEach(b => b.onclick = () => guard(() => showFx(+b.dataset.i), '#se-out')); seg('#se-s', b => { SE.s = b.dataset.s; if (SE.s === 'no2') $('#se-d').value = '2024-11-20'; else if (SE.s === 'nl') $('#se-d').value = ''; TABFN.sens(); }); $('#se-d').onchange = () => TABFN.sens();
   $('#sp-run').onclick = () => guard(speedTest, '#sp-out'); $('#da-q').oninput = () => OD && drawData();
-  $('#pl-key').onclick = askKey; $('#pl-forget').onclick = () => { GKEY = null; GSESS = null; keyStatus(); if ((S.main || '').includes('googleapis')) setTiles('main', null); };
+  $('#pl-key').onclick = askKey; $('#pl-forget').onclick = () => { GKEY = null; GSESS = null; CTX.goo = {}; keyStatus(); loadContext(); if ((S.main || '').includes('googleapis')) setTiles('main', null); };
   $('#kb-in').onkeydown = e => { if (e.key === 'Enter') $('#kb-ok').click(); if (e.key === 'Escape') $('#kb-cancel').click(); };
   $('#pl-chips').innerHTML = ['car dealer', 'warehouse', 'hospital', 'school', 'shopping mall', 'petrol pump'].map(q => `<button class="ga-chip">${q}</button>`).join(''); $$('#pl-chips button').forEach(b => b.onclick = () => { $('#pl-q').value = b.textContent; });
   $('#pl-run').onclick = () => guard(placesSearch, '#pl-out'); $('#pl-goo').onchange = e => guard(async () => { if (e.target.checked) setTiles('main', await googleTiles(), { attr: GOOATTR, maxzoom: 20, minzoom: 0 }); else setTiles('main', await s2URL(s2.tc())); }, '#pl-out');

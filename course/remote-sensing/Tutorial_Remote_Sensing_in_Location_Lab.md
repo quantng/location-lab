@@ -10,6 +10,8 @@ You will use two pages of Location Lab. **Learn** ([quantng.github.io/location-l
 
 Start every session in **tab 0 · Area and time**. Press a place chip (Gurugram, Delhi Airport, Kaziranga, Mumbai, Ludhiana farms, Navi Mumbai airport, Bhadla solar park, Palisades fire and others) or draw a box on the map, set the dates and the maximum cloud cover, and press Show true colour. Every other tab uses that box and those dates, so a small box (a few kilometres across) keeps the tabs fast. When a tab is reading data, a grey busy bar shows at the top; wait for it to clear before clicking again.
 
+Three helpers sit on every map. Most tabs have an **Example** row under the title: one click sets the place and dates where that concept shows best and runs it. The **Context** panel (top left of the map) draws roads, rail, rivers and named areas from OpenStreetMap and, once you add your Google key, a few named places from Google Maps; untick either to see the bare image. When you zoom in past what a layer can show, a note at the bottom of the map offers to **redo the analysis for this view** at full 10 m detail, or to compare with a sharp aerial photo.
+
 One tab needs a key. **Tab 17 · Places + imagery** uses Google Maps Platform; the page asks for your own API key in a password box, keeps it only in the tab's memory and forgets it when you close the tab or press Forget key. Google imagery is for viewing only: do not trace it, save it or feed it to a model. Every other tab uses open data from Copernicus (ESA), USGS, NASA, ISRO-NASA NISAR, COMET LiCSAR, USDA NAIP and Google DeepMind's open AlphaEarth embeddings.
 
 Keep a short notebook as you go. For each exercise write two lines: the number you read and what decision it would change for a business. The capstone at the end asks you to turn those notes into a one-page monitoring brief.
@@ -90,7 +92,7 @@ Worked example with the wheat pixel from A3: (0.37 − 0.02) ÷ (0.37 + 0.02) = 
 
 ### C4 · Time series and phenology (tabs 6 and 7)
 
-In tab 7 · Time series, keep Ludhiana and click four places: a wheat–paddy field, a sugarcane field, a forest patch and a built-up block. Each clear Sentinel-2 date adds one NDVI point. You should see two crop peaks a year for wheat and paddy, one long season for sugarcane, a flat high line for forest and a flat low line for roofs. Then build a yearly time-lapse in tab 6 over Gurugram or Navi Mumbai airport and export the GIF. Question: how would a lender use the field's calendar to check that a crop loan was actually sown?
+In tab 7 · Time series, keep Ludhiana and click four places: a wheat–paddy field, a sugarcane field, a forest patch and a built-up block. Each clear Sentinel-2 date adds one NDVI point. You should see two crop peaks a year for wheat and paddy, one long season for sugarcane, a flat high line for forest and a flat low line for roofs. Click anywhere on the chart to see that date's image on the map, and use ◀ ▶ to step through the scenes. Then open tab 6 and press the example Navi Mumbai airport being built (2017–now): every frame is fetched in full before it plays, so no year shows a blank map. Export the GIF. Question: how would a lender use the field's calendar to check that a crop loan was actually sown?
 
 ### C5 · Change detection (tab 8)
 
