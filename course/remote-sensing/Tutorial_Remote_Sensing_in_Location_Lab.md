@@ -1,6 +1,6 @@
 # LMGB Remote Sensing Walkthrough: Follow-on Tutorial in Location Lab
 
-5 December 2026 · Nakul Gupta, MDI Gurgaon
+6 December 2026 · Nakul Gupta, MDI Gurgaon
 
 This tutorial repeats the workshop's 42 concepts with your own hands, entirely in a web browser. It takes about three hours, in seven parts that follow the deck: A Physics, B Sensors and data, C Optical analytics, D Beyond optical, E Radar and InSAR, F AI frontier and G Space economy. Nothing needs installing, and no programming is required.
 
@@ -8,7 +8,7 @@ This tutorial repeats the workshop's 42 concepts with your own hands, entirely i
 
 You will use two pages of Location Lab. **Learn** ([quantng.github.io/location-lab/rs/learn](https://quantng.github.io/location-lab/rs/learn/)) has eleven small interactive explainers, each built on one equation; it teaches the idea. The **Remote sensing lab** ([quantng.github.io/location-lab/rs](https://quantng.github.io/location-lab/rs/)) has tabs 0 to 20 plus cases C1 and C2, all reading live open satellite archives; it is where you apply the idea to a real place. Every exercise below names the page, the section or tab, what to press, what you should see, and a question to answer in your own words.
 
-Start every session in **tab 0 · Area and time**. Pick a place from the list or draw a box on the map, set the dates and the maximum cloud cover, and press Show true colour. Every other tab uses that box and those dates, so a small box (a few kilometres across) keeps the tabs fast. When a tab is reading data, a grey busy bar shows at the top; wait for it to clear before clicking again.
+Start every session in **tab 0 · Area and time**. Press a place chip (Gurugram, Delhi Airport, Kaziranga, Mumbai, Ludhiana farms, Navi Mumbai airport, Bhadla solar park, Palisades fire and others) or draw a box on the map, set the dates and the maximum cloud cover, and press Show true colour. Every other tab uses that box and those dates, so a small box (a few kilometres across) keeps the tabs fast. When a tab is reading data, a grey busy bar shows at the top; wait for it to clear before clicking again.
 
 One tab needs a key. **Tab 17 · Places + imagery** uses Google Maps Platform; the page asks for your own API key in a password box, keeps it only in the tab's memory and forgets it when you close the tab or press Forget key. Google imagery is for viewing only: do not trace it, save it or feed it to a model. Every other tab uses open data from Copernicus (ESA), USGS, NASA, ISRO-NASA NISAR, COMET LiCSAR, USDA NAIP and Google DeepMind's open AlphaEarth embeddings.
 
@@ -32,7 +32,7 @@ You should see about 9.7 µm for the Earth, 3.6 µm for a fire and 0.50 µm (gre
 
 ### A3 · Spectral fingerprints (Learn §3, then tab 3)
 
-In Learn section 3, switch on healthy wheat, bare soil, water, roofs and snow; these curves are real Sentinel-2 pixels. Find the red edge: healthy wheat reflects about 0.02 of red light and about 0.37 of near-infrared. Then open the Remote sensing lab, tab 3 · Bands and spectra, choose a farming area in tab 0 (Punjab in February works well) and click a field, a village roof and a canal. Each click draws that pixel's signature. Change the dates to May (after harvest) and click the same field again: the red edge collapses.
+In Learn section 3, switch on healthy wheat, bare soil, water, roofs and snow; these curves are real Sentinel-2 pixels. Find the red edge: healthy wheat reflects about 0.02 of red light and about 0.37 of near-infrared. Then open the Remote sensing lab, tab 3 · Bands and spectra, press the Ludhiana farms (Punjab) chip in tab 0 (February works well) and click a field, a village roof and a canal. Each click draws that pixel's signature. Change the dates to May (after harvest) and click the same field again: the red edge collapses.
 
 Question: which two bands separate a green field from a bare one most clearly, and why is that the basis of most crop insurance and agri-lending models?
 
@@ -62,7 +62,7 @@ Sentinel-2 stores each pixel as a whole number. Since 2022 the conversion to sur
 
 $$\rho = \frac{DN - 1000}{10000}$$
 
-Worked example: a near-infrared pixel stored as 4,700 gives (4,700 − 1,000) ÷ 10,000 = 0.37, the healthy-wheat value from A3. In tab 3, tick Stretch to reflectance × 10,000 and click a field to check the numbers yourself. Question: what goes wrong if one archive has already removed the 1,000 offset and another has not?
+Worked example: a near-infrared pixel stored as 4,700 gives (4,700 − 1,000) ÷ 10,000 = 0.37, the healthy-wheat value from A3. In tab 3, click a field: the readout has already applied this conversion and shows red, near-infrared and NDVI as reflectance. Question: what goes wrong if one archive has already removed the 1,000 offset and another has not?
 
 ### B5 · Cloud-native data (tabs 15 and 16)
 
@@ -74,11 +74,11 @@ Pixels become business answers through four moves: show the right bands, compres
 
 ### C1 · Clouds and composites (tab 2)
 
-Set tab 0 to Ludhiana, Punjab, July to September, and open tab 2 · Clouds and composites. Compare Cloudy scene, Clearest scene and Composite. The composite takes the median of every pixel across all scenes, so a cloud that sits on a pixel in one or two dates is outvoted. Question: in a four-month monsoon, how many clear looks did the clearest month give you, and what would a crop insurer do about the gap?
+In tab 0, press the Ludhiana farms (Punjab) chip and set the dates to July–September, and open tab 2 · Clouds and composites. Compare Cloudy scene, Clearest scene and Composite. The composite takes the median of every pixel across all scenes, so a cloud that sits on a pixel in one or two dates is outvoted. Question: in a four-month monsoon, how many clear looks did the clearest month give you, and what would a crop insurer do about the gap?
 
 ### C2 · Colour composites (tab 4)
 
-At any farm or forest, switch True colour, False colour (near-infrared), SWIR and Agriculture. In false colour, healthy plants glow red because they reflect near-infrared strongly. Try the Palisades fire area near Los Angeles in January 2025: the SWIR view separates fresh burn scar from shadow. Question: which composite would you hand an analyst checking whether a site has been cleared?
+At any farm or forest, switch True colour, False colour (near-infrared), SWIR and Agriculture. In false colour, healthy plants glow red because they reflect near-infrared strongly. Then press the Palisades fire (Los Angeles) chip in tab 0, which sets January 2025: the SWIR view separates fresh burn scar from shadow. Question: which composite would you hand an analyst checking whether a site has been cleared?
 
 ### C3 · Indices (Learn §4, then tab 5)
 
@@ -94,11 +94,11 @@ In tab 7 · Time series, keep Ludhiana and click four places: a wheat–paddy fi
 
 ### C5 · Change detection (tab 8)
 
-Set period A and period B a year apart over a growing town edge (Navi Mumbai airport, 2017 against 2025, works well) and press Compute change with NDVI, then NDBI. Red marks lost green cover, green marks gain; raise and lower the threshold from 0.25 and watch false alarms appear and vanish. Question: which threshold would you defend in front of a client, and how would you check it?
+Press the Navi Mumbai airport chip in tab 0, then in tab 8 set period A to January–April 2017 and period B to January–April 2025 and press Compute change with NDVI, then NDBI. Red marks lost green cover, green marks gain; raise and lower the threshold from 0.25 and watch false alarms appear and vanish. Question: which threshold would you defend in front of a client, and how would you check it?
 
 ### C6 · Classification and honest accuracy (tabs 11 and 12)
 
-In tab 12 · Classify, pick classes (water, built-up, crops, trees, bare ground), switch the background to Sharp aerial and click at least five examples of each. Press Train and classify: a random forest learns from two seasons of colours and labels every pixel. Then open tab 11 · Land cover, show ESA WorldCover for the same year, press Area by class and compare it with yours. Two rules from the deck apply here. First, test on places the model has never seen: random splits of neighbouring pixels flatter accuracy (in the Chandigarh example, 95.0% fell to 87.6% under spatial blocks). Second, never report area by counting pixels; correct it for the map's known errors and give a range. Question: which of your classes would you trust for a bank's land-use covenant, and why?
+In tab 12 · Classify, pick classes (water, built-up, crops, trees, bare ground), switch the background to Sharp aerial and click at least five examples of each. Press Train and classify: a random forest learns from two seasons of colours and labels every pixel. Then open tab 11 · Land cover and terrain, show ESA WorldCover for the same year, press Area by class and compare it with yours. Two rules from the deck apply here. First, test on places the model has never seen: random splits of neighbouring pixels flatter accuracy (in the Chandigarh example, 95.0% fell to 87.6% under spatial blocks). Second, never report area by counting pixels; correct it for the map's known errors and give a range. Question: which of your classes would you trust for a bank's land-use covenant, and why?
 
 ### C7 · Very-high-resolution objects: oil in tanks (tab 20)
 
@@ -150,7 +150,7 @@ So every 10 dB is a factor of ten in returned energy. Question: why does a 12 m 
 
 ### E2 · Floods and crops (tab 9)
 
-Set tab 0 to Kaziranga, Assam, for July 2024, open tab 9 · Radar and switch VV, VH and the VV · VH · ratio colour view. Tick Water (VH below −20 dB) and press Measure water area; repeat for March of the same year and subtract. The deck's answer was about 330 km² of new water. Then try Ludhiana from June to October and watch paddy fields brighten in VH as the crop grows. Question: what would an insurer pay to know flooded area within a day of a storm, through cloud?
+Press the Kaziranga chip in tab 0 and set July 2024, open tab 9 · Radar and switch VV, VH and the VV · VH · ratio colour view. Tick Water (VH below −20 dB) and press Measure water area; repeat for March of the same year and subtract. The deck's answer was about 330 km² of new water. Then try Ludhiana from June to October and watch paddy fields brighten in VH as the crop grows. Question: what would an insurer pay to know flooded area within a day of a storm, through cloud?
 
 ### E3 · Ships in one pass (tab 9)
 
@@ -162,7 +162,7 @@ In Learn section 9, set 8 cm of sinking in 12 days. One full colour cycle (a fri
 
 $$\Delta d = \frac{\lambda}{4\pi}\,\Delta\varphi \qquad \text{one fringe} = \frac{\lambda}{2}$$
 
-The radar looks sideways at about 39°, so 8 cm of sinking is about 8 × cos 39° = 6.2 cm along its line of sight. C-band therefore shows 6.2 ÷ 2.8 = 2.2 fringes and L-band (NISAR) 6.2 ÷ 12 = 0.5 of one. Lower the coherence (vegetation, longer gap): C-band breaks up first and L-band survives. Load the Joshimath, Mexico City and mine-collapse presets. Question: why does NISAR's longer wave suit farmland and forest better, while Sentinel-1 suits cities?
+The simulator's radar looks sideways at 37°, so 8 cm of sinking is 8 × cos 37° = 6.4 cm along its line of sight. C-band therefore shows 6.4 ÷ 2.8 = 2.3 fringes and L-band (NISAR) 6.4 ÷ 12 = 0.5 of one. Lower the coherence (vegetation, longer gap): C-band breaks up first and L-band survives. Load the Joshimath, Mexico City and mine-collapse presets. Question: why does NISAR's longer wave suit farmland and forest better, while Sentinel-1 suits cities?
 
 ### E5 · Real interferograms (tab 19)
 
@@ -174,7 +174,7 @@ Foundation models compress a year of optical, radar and terrain data into a shor
 
 ### F1 · Read embeddings (tab 18)
 
-Set tab 0 to Bhadla Solar Park, Rajasthan (or any 10 km box), open tab 18 · Embeddings, choose two years (2018 and 2024 for Bhadla) and press Read embeddings for my box. Each 10 m pixel carries 64 numbers from Google DeepMind's AlphaEarth Foundations. What is where turns three summaries of those numbers into colour: new land uses appear as new colours.
+Press the Bhadla solar park chip in tab 0, open tab 18 · Embeddings, choose two years (2018 and 2024 for Bhadla) and press Read embeddings for my box. Each 10 m pixel carries 64 numbers from Google DeepMind's AlphaEarth Foundations. What is where turns three summaries of those numbers into colour: new land uses appear as new colours.
 
 ### F2 · What changed, and look-alikes (tab 18)
 
@@ -206,11 +206,11 @@ In Learn section 10, set 100 km², twelve images a year and Pléiades Neo 30 cm 
 
 ### G2 · Licences (tab 16, tab 17 and the deck's licence ladder)
 
-In tab 16 · Open data sources, note each archive's licence. Copernicus and Landsat data may be used, resold and used to train models with credit; commercial imagery under an end-user licence usually may not be passed on; Google imagery may only be viewed. Question: your analytics start-up wants to sell a model trained on satellite images. Which sources can you build it on?
+In tab 16 · Open data sources, note each archive's licence. Copernicus and Landsat data may be used, resold and used to train models with credit; commercial imagery under an end-user licence usually may not be passed on; Google imagery may only be viewed. Free data is a strategy: when Landsat went free in 2008, use rose from 25,000 scenes in its best paid year (FY2001) to more than 100 million downloads by March 2020, and USGS valued the benefit at $3.45 bn a year (2017). Question: your analytics start-up wants to sell a model trained on satellite images. Which sources can you build it on?
 
 ### G3 · India's policy and players (deck)
 
-India's space economy is about $8.4 bn and targets $44 bn by 2033, roughly 20% growth a year. The Indian Space Policy 2023 opened Earth observation to private firms with IN-SPACe authorisation for data at 30 cm or finer, and the EO public-private partnership went to the Pixxel-led Allied Orbits. Question: which two policy changes would matter most for an Indian EO firm's customers?
+India's space economy was about $8.4 bn in 2022 and targets $44 bn by 2033, roughly 16% growth a year; an industry estimate (FICCI-EY) puts Earth observation at about $8 bn of that. The Indian Space Policy 2023 opened Earth observation to private firms with IN-SPACe authorisation for data at 30 cm or finer, and the EO public-private partnership went to the Pixxel-led Allied Orbits. Question: which two policy changes would matter most for an Indian EO firm's customers?
 
 ### G4 · Use cases and limits (tabs C1 and C2, deck)
 
@@ -222,7 +222,7 @@ Pick one real business decision and write a one-page brief that a manager could 
 
 The brief has five short paragraphs. First, the decision and what a wrong answer costs. Second, the measurement: which energy, which sensor, which index or model, with one number you read in the lab and the tab it came from. Third, the trade: spatial, spectral, temporal and radiometric resolution chosen, and why cheaper would fail and dearer would not pay. Fourth, the cost for a year, priced in Learn §10, and the licence that applies. Fifth, how you will check it on the ground and what would make you stop.
 
-A strong brief starts from the decision, uses free 10 m data to find where to look, buys detail only where it changes the answer, and says how far the number can be trusted.
+A strong brief answers the deck's four manager questions (what was measured, how sharp and how often, how sure, who owns it), starts from the decision, uses free 10 m data to find where to look, buys detail only where it changes the answer, and says how far the number can be trusted.
 
 ## Concept-to-lab map
 

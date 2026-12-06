@@ -45,7 +45,11 @@ const PRESETS = [
   { k: 'del', n: 'Delhi Airport', b: [77.03, 28.52, 77.17, 28.60] },
   { k: 'kaz', n: 'Kaziranga', b: [93.10, 26.52, 93.62, 26.78] },
   { k: 'piv', n: 'Desert pivots (Egypt)', b: [28.45, 22.35, 28.85, 22.65] },
-  { k: 'mum', n: 'Mumbai', b: [72.78, 18.88, 73.02, 19.12] }];
+  { k: 'mum', n: 'Mumbai', b: [72.78, 18.88, 73.02, 19.12] },
+  { k: 'lud', n: 'Ludhiana farms (Punjab)', b: [75.70, 30.78, 75.90, 30.92] },
+  { k: 'nmia', n: 'Navi Mumbai airport', b: [73.03, 18.96, 73.12, 19.03] },
+  { k: 'bha', n: 'Bhadla solar park', b: [71.85, 27.47, 72.02, 27.60] },
+  { k: 'pal', n: 'Palisades fire (Los Angeles)', b: [-118.62, 34.02, -118.50, 34.10], d: ['2025-01-12', '2025-01-31'] }];
 const S = { bbox: PRESETS[0].b, d0: PRESETS[0].d[0], d1: PRESETS[0].d[1], cloud: 20, agg: 'median', tab: 'area', last: null, view: null };
 
 // ---------- map ----------

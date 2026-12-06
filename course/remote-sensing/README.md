@@ -4,7 +4,7 @@ A 3-hour workshop for managers: 42 concepts in seven parts, from the physics of 
 
 | File | What it is |
 | --- | --- |
-| `LMGB_Remote_Sensing_First_Principles.pptx` | The deck, 104 slides: one idea per slide, real places, equations and worked examples, "Try it in Location Lab" slides, speaker notes with each slide's key message |
+| `LMGB_Remote_Sensing_First_Principles.pptx` | The deck, 106 slides: one idea per slide, real places, equations and worked examples, "Try it in Location Lab" slides, speaker notes with each slide's key message |
 | `LMGB_Remote_Sensing_First_Principles.pdf` | The same deck as PDF |
 | `Tutorial_Remote_Sensing_in_Location_Lab.docx` / `.md` | Follow-on tutorial: about 3 hours of exercises (A1–G4 plus a capstone brief), each naming the Learn section or lab tab, what to press, what you should see, and a question; ends with a concept-to-lab map of all 42 concepts |
 
