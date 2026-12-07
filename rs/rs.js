@@ -50,15 +50,22 @@ const PRESETS = [
   { k: 'nmia', n: 'Navi Mumbai airport', b: [73.03, 18.96, 73.12, 19.03] },
   { k: 'bha', n: 'Bhadla solar park', b: [71.85, 27.47, 72.02, 27.60] },
   { k: 'pal', n: 'Palisades fire (Los Angeles)', b: [-118.62, 34.02, -118.50, 34.10], d: ['2025-01-12', '2025-01-31'] }];
-const S = { bbox: PRESETS[0].b, d0: PRESETS[0].d[0], d1: PRESETS[0].d[1], cloud: 20, agg: 'median', tab: 'area', last: null, view: null };
+const S = { bbox: PRESETS[0].b, d0: PRESETS[0].d[0], d1: PRESETS[0].d[1], cloud: 20, agg: 'first', tab: 'area', last: null, view: null };
 
 // ---------- map ----------
 let map; const ROWS = [];
-// map tiles from Planetary Computer mosaics go through this handler: retry once, and if a full median still fails, fall back to the quicker mosaic so the map never shows a hole
+// fetch with a time limit; also stops when the map no longer needs the tile
+async function fetchT(url, ms = 12000, outer = null) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms), stop = () => c.abort();
+  if (outer) { if (outer.aborted) c.abort(); else outer.addEventListener('abort', stop, { once: true }); }
+  try { return await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); if (outer) outer.removeEventListener('abort', stop); }
+}
+const quick = u => u.replace(/&skipcovered=false|&exitwhenfull=false|&items_limit=\d+/g, '');
+// map tiles from Planetary Computer mosaics go through this handler: one try (12 s limit), then one retry of the quicker mosaic, so the map never waits long or shows a hole
 maplibregl.addProtocol('pcm', async (req, ac) => {
   const u = req.url.replace('pcm://', 'https://');
-  for (const url of [u, u, u.replace(/&skipcovered=false|&exitwhenfull=false|&items_limit=\d+/g, '')]) {
-    try { const r = await fetch(url, { signal: ac.signal }); if (r.status === 404 || r.status === 204) return { data: new ArrayBuffer(0) }; if (r.ok) return { data: await r.arrayBuffer() }; } catch (e) { if (ac.signal.aborted) throw e; }
+  for (const url of [u, quick(u)]) {
+    try { const r = await fetchT(url, 12000, ac.signal); if (r.status === 404 || r.status === 204) return { data: new ArrayBuffer(0) }; if (r.ok) return { data: await r.arrayBuffer() }; } catch (e) { if (ac.signal.aborted) throw e; }
   }
   throw new Error('tile failed');
 });
@@ -125,7 +132,7 @@ async function renderView(tpl, g, prog) {
   let got = 0, done = 0;
   await pool(tiles, 6, async ([i, j]) => {
     const url = tpl.replace('{z}', g.z).replace('{x}', g.x0 + i).replace('{y}', g.y0 + j).replace('@1x.', '@2x.');
-    let bmp = null; for (let t = 0; t < 3 && !bmp; t++) { try { const r = await fetch(t < 2 ? url : url.replace(/&skipcovered=false|&exitwhenfull=false|&items_limit=\d+/g, '')); if (r.status === 404 || r.status === 204) break; if (!r.ok) throw 0; bmp = await createImageBitmap(await r.blob()); } catch (e) { await new Promise(r => setTimeout(r, 700 * (t + 1))); } }
+    let bmp = null; for (let t = 0; t < 2 && !bmp; t++) { try { const r = await fetchT(t ? quick(url) : url, 15000); if (r.status === 404 || r.status === 204) break; if (!r.ok) throw 0; bmp = await createImageBitmap(await r.blob()); } catch (e) { await new Promise(r => setTimeout(r, 300)); } }
     if (bmp) { x.drawImage(bmp, i * TS, j * TS, TS, TS); got++; } done++; prog && prog(done, tiles.length);
   });
   return { canvas: c, got, n: tiles.length };
@@ -224,11 +231,12 @@ const s2 = {
   idx: (k, lo, hi, pal) => off => ({ expression: ndExpr(INDEX[k].a, INDEX[k].b, off), asset_as_band: true, rescale: `${lo},${hi}`, colormap_name: pal, nodata: 0 }),
   idxRaw: k => off => ({ expression: ndExpr(INDEX[k].a, INDEX[k].b, off), asset_as_band: true, rescale: '-1,1', nodata: 0 })};
 async function s2URL(params, { d0 = S.d0, d1 = S.d1, cloud = S.cloud, agg = S.agg, bbox = S.bbox } = {}) {
-  const id = await mosaic('sentinel-2-l2a', d0, d1, { cloud, bbox, sortCloud: true }); // clearest scenes first; a median uses at most 24 of them per tile so the server never times out
+  const id = await mosaic('sentinel-2-l2a', d0, d1, { cloud, bbox, sortCloud: true }); // clearest scenes first; 'first' paints the least cloudy scene and fills gaps from the next (fast); a median or mean uses at most 6 scenes per tile (several seconds per tile)
   const p = typeof params === 'function' ? params(offFor(d0, d1)) : params;
-  const u = mosaicURL(id, { collection: 'sentinel-2-l2a', ...p, pixel_selection: agg, ...(agg === 'first' ? {} : { skipcovered: 'false', exitwhenfull: 'false', items_limit: 24 }) });
+  const u = mosaicURL(id, { collection: 'sentinel-2-l2a', ...p, pixel_selection: agg, ...(agg === 'first' ? {} : { skipcovered: 'false', exitwhenfull: 'false', items_limit: 6 }) });
   URLKEY.set(u, JSON.stringify([bbox, d0, d1, cloud])); return u;
 }
+const aggTxt = (n, a = S.agg) => a === 'first' ? `least-cloudy view from ${n} scene${n === 1 ? '' : 's'}` : `${a} of ${n} scene${n === 1 ? '' : 's'} (up to 6 per spot)`;
 async function stacSearch(col, { bbox = S.bbox, d0 = S.d0, d1 = S.d1, cloud = null, max = 500, intersects = null } = {}) {
   const out = []; let body = { collections: [col], datetime: `${d0}T00:00:00Z/${d1}T23:59:59Z`, limit: 250, ...(intersects ? { intersects } : { bbox }), ...(cloud != null ? { query: { 'eo:cloud_cover': { lte: cloud } } } : {}) };
   let url = STAC + '/search';
@@ -264,7 +272,7 @@ async function readGrid(tpl, ranges, g, prog) {
   let done = 0, fails = 0;
   await pool(tiles, 6, async ([i, j]) => {
     const url = tpl.replace('{z}', g.z).replace('{x}', g.x0 + i).replace('{y}', g.y0 + j).replace('@1x.webp', '@2x.png').replace('@1x.png', '@2x.png');
-    let bmp = null; for (let t = 0; t < 3 && !bmp; t++) { try { const r = await fetch(url); if (r.status === 404 || r.status === 204) break; if (!r.ok) throw 0; bmp = await createImageBitmap(await r.blob()); } catch (e) { await new Promise(r => setTimeout(r, 600 * (t + 1))); } }
+    let bmp = null; for (let t = 0; t < 2 && !bmp; t++) { try { const r = await fetchT(url, 20000); if (r.status === 404 || r.status === 204) break; if (!r.ok) throw 0; bmp = await createImageBitmap(await r.blob()); } catch (e) { await new Promise(r => setTimeout(r, 400)); } }
     if (!bmp) { fails++; done++; return; }
     cx.clearRect(0, 0, TS, TS); cx.drawImage(bmp, 0, 0, TS, TS); const d = cx.getImageData(0, 0, TS, TS).data;
     for (let r = 0; r < TS; r++) for (let c = 0; c < TS; c++) { const p = (r * TS + c) * 4, a = d[p + 3]; if (!a) continue; const k = (j * TS + r) * g.W + i * TS + c; ok[k] = 1;
@@ -321,7 +329,7 @@ function seasonChips() {
 }
 function readForm() { S.d0 = $('#d0').value; S.d1 = $('#d1').value; S.cloud = +$('#cloud').value; }
 TABFN.area = () => guard(async () => { readForm(); busy(true, 'Combining scenes…'); const url = await s2URL(s2.tc()); setTiles('main', url); busy(false);
-  const n = await countScenes(); $('#area-out').innerHTML = `<b>True colour</b>, ${S.agg} of <b>${n}</b> Sentinel-2 scene${n === 1 ? '' : 's'} from ${S.d0} to ${S.d1} with at most ${S.cloud}% cloud. Zoom in to see 10 m pixels.`; legend(`<b>Sentinel-2 true colour</b>${S.agg} of ${n} scenes · ${S.d0} to ${S.d1}`); }, '#area-out');
+  const n = await countScenes(); $('#area-out').innerHTML = `<b>True colour</b>, ${S.agg === 'first' ? 'least cloudy scene on top, gaps filled from the next' : S.agg + ' of the clearest scenes (slower)'}; <b>${n}</b> Sentinel-2 scene${n === 1 ? '' : 's'} from ${S.d0} to ${S.d1} with at most ${S.cloud}% cloud. Zoom in to see 10 m pixels.`; legend(`<b>Sentinel-2 true colour</b>${aggTxt(n)} · ${S.d0} to ${S.d1}`); }, '#area-out');
 async function countScenes(cloud = S.cloud, col = 'sentinel-2-l2a') { const it = await stacSearch(col, { cloud, max: 500 }); return it.length; }
 
 // ---------- 1 scenes & coverage ----------
@@ -358,11 +366,12 @@ function showScene(id) {
 let CL = { v: 'comp' };
 TABFN.clouds = () => guard(async () => {
   const cl = +$('#cl-cloud').value; busy(true, 'Searching scenes…');
+  const pre = CL.v === 'comp' ? s2URL(s2.tc(), { cloud: cl }).then(u => (setTiles('main', u), u)) : null; // composite: draw first, count in parallel
   const all = await stacSearch('sentinel-2-l2a', { max: 500 }); busy(false);
   const pass = all.filter(f => f.properties['eo:cloud_cover'] <= cl), srt = [...all].sort((a, b) => a.properties['eo:cloud_cover'] - b.properties['eo:cloud_cover']);
   if (!all.length) { $('#cl-out').textContent = 'No scenes in these dates. Widen the dates in tab 0.'; return; }
   let html = `<b>${all.length}</b> scenes cover your box between ${S.d0} and ${S.d1}; <b>${pass.length}</b> have at most ${cl}% cloud.`;
-  if (CL.v === 'comp') { if (!pass.length) { $('#cl-out').innerHTML = html + ' Raise the limit.'; return; } setTiles('main', await s2URL(s2.tc(), { cloud: cl })); html += `<br>Showing the <b>${S.agg}</b> of those ${pass.length} scenes: each pixel takes the middle value of its clear looks, so passing clouds drop out.`; legend(`<b>Composite</b>${S.agg} of ${pass.length} scenes ≤ ${cl}% cloud`); }
+  if (CL.v === 'comp') { if (!pass.length) { $('#cl-out').innerHTML = html + ' Raise the limit.'; return; } await pre; html += S.agg === 'first' ? `<br>Showing a composite of those ${pass.length} scenes: the least cloudy scene goes on top and any gap is filled from the next clearest, so passing clouds drop out. For a per-pixel median choose Median in tab 0 (slower).` : `<br>Showing the <b>${S.agg}</b> of those scenes (up to 6 clearest per spot): each pixel takes the ${S.agg === 'median' ? 'middle' : 'average'} value of its clear looks, so passing clouds drop out.`; legend(`<b>Composite</b>${aggTxt(pass.length)} ≤ ${cl}% cloud`); }
   else { const cloudy = srt.filter(f => f.properties['eo:cloud_cover'] <= 85), f = CL.v === 'worst' ? (cloudy.length ? cloudy[cloudy.length - 1] : srt[srt.length - 1]) : srt[0]; setTiles('main', itemURL('sentinel-2-l2a', f.id, s2.tc())); html += `<br>Showing one scene: <b>${f.properties.datetime.slice(0, 10)}</b>, ${fmt(f.properties['eo:cloud_cover'], 0)}% cloud over the whole scene (${f.properties['s2:mgrs_tile'] || ''}).`; legend(`<b>Single scene</b>${f.properties.datetime.slice(0, 10)} · ${fmt(f.properties['eo:cloud_cover'], 0)}% cloud`); }
   $('#cl-out').innerHTML = html + '<p class="ga-small">Fewer scenes pass a strict limit; a cloudy region needs a longer period to collect enough clear pixels.</p>';
 }, '#cl-out');
@@ -470,14 +479,14 @@ async function buildFrames() {
   $('#tl-play').disabled = $('#tl-gif').disabled = true; clearSlots('main'); TL.i = 0;
   $('#tl-out').innerHTML = `Each frame is fetched in full (${g.nx * g.ny} tiles, ${Math.round(pxSize(g))} m pixels) and kept in memory, so playback never waits for the server.`;
   TL.frames = P.map((q, k) => ({ lab: q[2], slot: 'f' + k, ready: false })); $('#tl-f').max = P.length - 1; let nReady = 0;
-  await pool(P.map((q, k) => k), 3, async k => { // three frames at a time, each fetched in full before it can be shown
-    const [a, b] = P[k]; const url = await s2URL(params, { d0: a, d1: b, cloud }); const R = await renderView(url, g);
+  await pool(P.map((q, k) => k), 4, async k => { // four frames at a time, each fetched in full before it can be shown
+    const [a, b] = P[k]; const url = await s2URL(params, { d0: a, d1: b, cloud, agg: 'first' }); const R = await renderView(url, g);
     const f = TL.frames[k]; f.url = url; f.empty = !R.got; f.blob = await setImageBlob(f.slot, R.canvas, g, 0); f.ready = true; nReady++;
     $('#tl-prog').textContent = `${nReady} of ${P.length} frames ready`; if (k === TL.i || nReady === 1) showFrame(k); if (nReady > 1) $('#tl-play').disabled = false;
   });
   busy(false); $('#tl-prog').textContent = ''; $('#tl-f').value = 0; $('#tl-gif').disabled = !TL.frames.length; showFrame(0); S.imgPx = pxSize(g); zoomHelp();
   const nE = TL.frames.filter(f => f.empty).length;
-  $('#tl-out').innerHTML = `${TL.frames.length} frames ready, each the ${S.agg} of the scenes in its period (cloud ≤ ${cloud}%), ${Math.round(pxSize(g))} m pixels. Press Play, or drag the frame slider.${nE ? ` ${nE} period(s) had no clear scene and are marked “no clear scene”.` : ''} Zoomed in? Use “Redo for this view” on the map for finer pixels.`;
+  $('#tl-out').innerHTML = `${TL.frames.length} frames ready, each the least cloudy scene of its period (gaps filled from the next) (cloud ≤ ${cloud}%), ${Math.round(pxSize(g))} m pixels. Press Play, or drag the frame slider.${nE ? ` ${nE} period(s) had no clear scene and are marked “no clear scene”.` : ''} Zoomed in? Use “Redo for this view” on the map for finer pixels.`;
   legend((TL.v === 'ndvi' ? `<b>NDVI</b><div class="ramp" style="background:${rampCSS('rdylgn')}"></div><div class="rl"><span>−0.2</span><span>0.9</span></div>` : `<b>${TL.v === 'tc' ? 'True colour' : 'False colour (NIR red)'}</b>one frame per ${TL.m}`) + '<div class="ga-small">Contains modified Copernicus Sentinel-2 data</div>');
 }
 function frameTag(t) { let el = $('#frame'); if (!el) { el = document.createElement('div'); el.id = 'frame'; el.className = 'rs-frame'; $('.ga-mapwrap').appendChild(el); } el.hidden = !t; el.textContent = t || ''; }
@@ -582,7 +591,7 @@ async function runChange() {
 
 // ---------- 9 radar ----------
 let SR = { v: 'vv', o: 'any' };
-async function s1URL(params) { const id = await mosaic('sentinel-1-rtc', S.d0, S.d1, { orbit: SR.o === 'any' ? null : SR.o }); return mosaicURL(id, { collection: 'sentinel-1-rtc', ...params, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false' }); }
+async function s1URL(params) { const id = await mosaic('sentinel-1-rtc', S.d0, S.d1, { orbit: SR.o === 'any' ? null : SR.o }); return mosaicURL(id, { collection: 'sentinel-1-rtc', ...params, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false', items_limit: 6 }); }
 TABFN.sar = () => guard(async () => {
   busy(true, 'Combining radar scenes…'); setTiles('main', await s1URL(CFG.s1[SR.v]), { attr: 'Contains modified Copernicus Sentinel-1 data · Microsoft Planetary Computer (RTC)' }); busy(false);
   const L = { vv: '<b>VV backscatter (dB)</b><div class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="rl"><span>−25 dark: smooth water</span><span>0 bright: buildings</span></div>', vh: '<b>VH backscatter (dB)</b><div class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="rl"><span>−30 smooth</span><span>−5 canopy, volume</span></div>', rgb: `<b>Radar composite</b>${sw('#e41a1c', 'Red: VV')}${sw('#4daf4a', 'Green: VH (trees, crops)')}${sw('#377eb8', 'Blue: VV ÷ VH')}`, water: `<b>Water from radar</b>${sw('#005aff', 'VH below −20 dB: open water')}` };
@@ -840,7 +849,7 @@ async function googleTiles() {
 const GOOATTR = 'Imagery © Google, Google Maps Platform (view only)';
 const SITES = [{ n: 'Car yard, Chennai', ll: [80.0086, 12.9957], z: 16.4 }, { n: 'Maruti Manesar plant', ll: [76.9000, 28.3640], z: 15.6 }, { n: 'Mill, Songadh', ll: [73.5745, 21.2085], z: 15.6 }, { n: 'DLF Cyber City', ll: [77.0888, 28.4950], z: 15.8 }, { n: 'Mundra port', ll: [69.7155, 22.7420], z: 14.8 }];
 function siteChips(sel, after) { $(sel).innerHTML = SITES.map((s, i) => `<button class="ga-chip" data-i="${i}">${s.n}</button>`).join(''); $$(sel + ' button').forEach(b => b.onclick = () => { const s = SITES[+b.dataset.i]; const d = 0.03; setAOI([s.ll[0] - d, s.ll[1] - d, s.ll[0] + d, s.ll[1] + d]); map.jumpTo({ center: s.ll, zoom: s.z }); after && after(); }); }
-async function landsatURL(params, { d0 = S.d0, d1 = S.d1, cloud = 30 } = {}) { const id = await mosaic('landsat-c2-l2', d0, d1, { cloud, extra: [{ op: 'in', args: [{ property: 'platform' }, ['landsat-8', 'landsat-9']] }] }); return mosaicURL(id, { collection: 'landsat-c2-l2', ...params, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false' }); }
+async function landsatURL(params, { d0 = S.d0, d1 = S.d1, cloud = 30 } = {}) { const id = await mosaic('landsat-c2-l2', d0, d1, { cloud, extra: [{ op: 'in', args: [{ property: 'platform' }, ['landsat-8', 'landsat-9']] }] }); return mosaicURL(id, { collection: 'landsat-c2-l2', ...params, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false', items_limit: 6 }); }
 function pixelGrid(m) { // grid of the sensor's pixels around the map centre
   if (!map.getSource('pgrid')) { map.addSource('pgrid', { type: 'geojson', data: FC([]) }); map.addLayer({ id: 'pgrid', type: 'line', source: 'pgrid', paint: { 'line-color': '#ffd400', 'line-width': 0.9, 'line-opacity': 0.6 } }); }
   if (!m) { map.getSource('pgrid').setData(FC([])); return; }
@@ -889,7 +898,7 @@ TABFN.sens = () => guard(async () => {
   if (k === 'swir') { setTiles_('main', await s2URL(s2.rgb(COMP.sw))); leg = `<b>Short-wave infrared composite</b>${sw('#c2569c', 'Built-up, bare, dry')}${sw('#4caf50', 'Vegetation')}${sw('#111', 'Water')}`; }
   if (k === 'lst') { const y = +S.d1.slice(0, 4); setTiles_('main', await landsatURL({ expression: 'lwir11*0.00341802+149.0-273.15', asset_as_band: true, rescale: '20,55', colormap_name: 'inferno', nodata: 0 }, { d0: `${y}-04-01`, d1: `${y}-05-31`, cloud: 20 }), { attr: 'Landsat 8/9 Collection 2 surface temperature, NASA/USGS · Microsoft Planetary Computer' }); leg = `<b>Land surface temperature, Apr–May ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#000004,#56106e,#bb3754,#f98c0a,#fcffa4)"></div><div class="rl"><span>20 °C</span><span>37 °C</span><span>55 °C</span></div>`; }
   if (k === 'nl') { const d = $('#se-d').value; setTiles_('over', CFG.gibs(d ? 'dnb' : 'bm2016', d), { maxzoom: 8, attr: 'NASA Black Marble / VIIRS via NASA GIBS', opacity: 0.95 }); leg = `<b>Night lights ${d || '2016'}</b><div class="ramp" style="background:linear-gradient(90deg,#000,#ffe08a,#fff)"></div><div class="rl"><span>dark</span><span>bright</span></div>`; }
-  if (k === 'sar') { const id = await mosaic('sentinel-1-rtc', S.d0, S.d1, {}); setTiles_('main', mosaicURL(id, { collection: 'sentinel-1-rtc', ...CFG.s1.vv, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false' }), { attr: 'Contains modified Copernicus Sentinel-1 data · Microsoft Planetary Computer (RTC)' }); leg = '<b>Radar VV (dB)</b><div class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="rl"><span>−25 smooth</span><span>0 metal, buildings</span></div>'; }
+  if (k === 'sar') { const id = await mosaic('sentinel-1-rtc', S.d0, S.d1, {}); setTiles_('main', mosaicURL(id, { collection: 'sentinel-1-rtc', ...CFG.s1.vv, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false', items_limit: 6 }), { attr: 'Contains modified Copernicus Sentinel-1 data · Microsoft Planetary Computer (RTC)' }); leg = '<b>Radar VV (dB)</b><div class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="rl"><span>−25 smooth</span><span>0 metal, buildings</span></div>'; }
   if (k === 'no2') { const d = $('#se-d').value || '2024-11-20'; setTiles_('over', `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/TROPOMI_L2_Nitrogen_Dioxide_Tropospheric_Column/default/${d}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`, { maxzoom: 6, attr: 'Copernicus Sentinel-5P TROPOMI NO₂ via NASA GIBS', opacity: 0.75 }); leg = `<b>Tropospheric NO₂, ${d}</b><div class="ramp" style="background:linear-gradient(90deg,#fff7bc,#fec44f,#ec7014,#cc4c02,#8c2d04)"></div><div class="rl"><span>low</span><span>high</span></div><div class="ga-small">daily overpass; gaps = cloud or no data</div>`; }
   if (stale()) return; legend(leg); const [t, m, v] = SENS[k];
   $('#se-out').innerHTML = `<b>${t}</b><br><b>Measures:</b> ${m}<br><b>Business value:</b> ${v}`;
@@ -1053,8 +1062,8 @@ function caseLayer(fc) {
 function polyBBox(rings) { let w = 180, s = 90, e = -180, n = -90; rings.flat(Infinity).forEach((v, i, a) => { if (i % 2) return; const x = a[i], y = a[i + 1]; w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }); return [w, s, e, n]; }
 async function caseImagery(C, ll, pad) {
   const q = C.q, [d0, d1] = qRange(q), b = [ll[0] - pad, ll[1] - pad, ll[0] + pad, ll[1] + pad]; let leg = '';
-  if (C.v === 'tc') { setTiles('main', await s2URL(s2.tc(), { d0, d1, cloud: 60, agg: 'median', bbox: b })); leg = `<b>Sentinel-2 true colour, ${q}</b>median of the clear scenes in the quarter`; }
-  if (C.v === 'sar') { const id = await mosaic('sentinel-1-rtc', d0, d1, { bbox: b }); setTiles('main', mosaicURL(id, { collection: 'sentinel-1-rtc', ...CFG.s1.vv, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false' }), { attr: 'Contains modified Copernicus Sentinel-1 data · Microsoft Planetary Computer (RTC)' }); leg = `<b>Radar VV, ${q}</b><div class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="rl"><span>smooth, empty</span><span>metal, parked cars</span></div>`; }
+  if (C.v === 'tc') { setTiles('main', await s2URL(s2.tc(), { d0, d1, cloud: 60, agg: 'first', bbox: b })); leg = `<b>Sentinel-2 true colour, ${q}</b>least cloudy scene of the quarter, gaps filled from the next`; }
+  if (C.v === 'sar') { const id = await mosaic('sentinel-1-rtc', d0, d1, { bbox: b }); setTiles('main', mosaicURL(id, { collection: 'sentinel-1-rtc', ...CFG.s1.vv, pixel_selection: 'median', skipcovered: 'false', exitwhenfull: 'false', items_limit: 6 }), { attr: 'Contains modified Copernicus Sentinel-1 data · Microsoft Planetary Computer (RTC)' }); leg = `<b>Radar VV, ${q}</b><div class="ramp" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="rl"><span>smooth, empty</span><span>metal, parked cars</span></div>`; }
   if (C.v === 'goo') { setTiles('main', await googleTiles(), { attr: GOOATTR, maxzoom: 20, minzoom: 0 }); leg = '<b>Google satellite</b>undated; for viewing only'; }
   return leg;
 }
@@ -1183,11 +1192,12 @@ async function isProfile(G) {
 // ---------- 20 very high resolution: Cushing oil tanks (NAIP 0.6 m, public domain) ----------
 let VH = { d: null, v: 'naip' };
 TABFN.vhr = () => guard(async () => {
-  try { if (!VH.d) VH.d = await (await fetch('vhr/cushing_tanks.geojson?v=1')).json(); } catch (e) { VH.d = null; }
+  const tanks = VH.d ? null : fetch('vhr/cushing_tanks.geojson?v=1').then(r => r.json()).catch(() => null); // fetched while the imagery is requested
   const b = [-96.765, 35.925, -96.705, 35.965];
+  if (S.tab === 'vhr' && map.getZoom() < 13) map.jumpTo({ center: [-96.735, 35.947], zoom: 14.3 });
   if (VH.v === 'naip') { const id = await mosaic('naip', '2019-01-01', '2024-12-31', { bbox: b }); setTiles('main', mosaicURL(id, { collection: 'naip', assets: 'image', asset_bidx: 'image|1,2,3', nodata: 0 }), { attr: 'NAIP, USDA Farm Service Agency (public domain) · Microsoft Planetary Computer', maxzoom: 19 }); }
   else setTiles('main', await s2URL(s2.tc(), { bbox: b }), {});
-  if (S.tab === 'vhr' && map.getZoom() < 13) map.jumpTo({ center: [-96.735, 35.947], zoom: 14.3 });
+  if (tanks) VH.d = await tanks;
   const F = VH.d ? VH.d.features : [];
   map.getSource('pts').setData(FC(F.map(f => ({ type: 'Feature', properties: { col: f.properties.fill_pct == null ? '#ffd400' : f.properties.fill_pct > 66 ? '#1a9641' : f.properties.fill_pct > 33 ? '#fdae61' : '#d7191c', n: '' }, geometry: { type: 'Point', coordinates: f.geometry.type === 'Point' ? f.geometry.coordinates : [f.properties.lon, f.properties.lat] } }))));
   legend(`<b>${VH.v === 'naip' ? 'NAIP aerial image, 0.6 m' : 'Sentinel-2, 10 m'}</b>${F.length ? sw('#1a9641', 'Tank more than two-thirds full') + sw('#fdae61', 'One- to two-thirds full') + sw('#d7191c', 'Under one-third full') + sw('#ffd400', 'Tank found, fill not estimated') : ''}`);
@@ -1204,7 +1214,7 @@ function wire() {
   $('#draw').onclick = startDraw; $('#useview').onclick = () => { const b = map.getBounds(); setAOI([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]); };
   $('#d0').value = S.d0; $('#d1').value = S.d1; seasonChips(); $('#d0').onchange = $('#d1').onchange = readForm;
   $('#cloud').oninput = e => { $('#cloudv').textContent = e.target.value + '%'; readForm(); };
-  seg('#agg', b => S.agg = b.dataset.a); $('#go').onclick = () => TABFN.area();
+  seg('#agg', b => { S.agg = b.dataset.a; $('#area-prog').textContent = S.agg === 'first' ? '' : `${b.textContent.split(' (')[0]} is slower: each map tile combines up to 6 scenes on the server (several seconds per tile). Press Show true colour.`; }); $('#go').onclick = () => TABFN.area();
   seg('#sc-sat', b => { SC.sat = b.dataset.s; SC.items = []; map.getSource('foot').setData(FC([])); }); seg('#sc-ext', b => SC.ext = b.dataset.e); $('#sc-run').onclick = () => guard(findScenes, '#sc-out'); $('#sc-day').oninput = drawFoot;
   seg('#cl-v', b => { CL.v = b.dataset.v; TABFN.clouds(); }); $('#cl-cloud').oninput = e => $('#cl-cloudv').textContent = e.target.value + '%'; $('#cl-cloud').onchange = () => TABFN.clouds();
   $('#bd-b').innerHTML = BANDS.map(b => `<button data-b="${b[0]}" class="${b[0] === 'B04' ? 'on' : ''}" title="${b[1]}, ${b[2]} nm">${b[0]}</button>`).join(''); seg('#bd-b', b => { BD.b = b.dataset.b; const def = { B08: 5000, B8A: 5000, B07: 5000, B06: 4500, B11: 4500, B12: 3500 }[BD.b] || 3000; $('#bd-hi').value = def; TABFN.bands(); }); $('#bd-lo').onchange = $('#bd-hi').onchange = () => TABFN.bands();

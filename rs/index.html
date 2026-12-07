@@ -6,7 +6,7 @@
 <title>Remote sensing · Location Lab</title>
 <meta name="description" content="Remote sensing in the browser: Sentinel-2, Sentinel-1, Landsat, night lights and land cover. Bands, colour composites, NDVI and other indices, clouds and composites, time-lapse, time series, change, radar, classification, and the EUCA Detect eucalyptus workflow. Live data, no login.">
 <link rel="stylesheet" href="../lib/maplibre-gl.css">
-<link rel="stylesheet" href="rs.css?v=18">
+<link rel="stylesheet" href="rs.css?v=19">
 <script src="../lib/maplibre-gl.js"></script>
 <script src="../lib/geotiff.js"></script>
 <script src="../geofm/lib/fzstd.js"></script>
@@ -68,7 +68,7 @@
       <div class="ga-row"><span class="ga-lab">From</span><input type="date" id="d0"><span class="ga-lab" style="min-width:auto">to</span><input type="date" id="d1"></div>
       <div class="ga-row"><span class="ga-lab">Quick</span><span class="rs-chips" id="quick"></span></div>
       <div class="ga-row"><span class="ga-lab">Max cloud</span><input type="range" id="cloud" min="0" max="100" step="5" value="20"><b id="cloudv">20%</b></div>
-      <div class="ga-row"><span class="ga-lab">Combine scenes</span><div class="ga-seg" id="agg"><button data-a="median" class="on">Median</button><button data-a="mean">Mean</button><button data-a="first">Least cloudy on top</button></div></div>
+      <div class="ga-row"><span class="ga-lab">Combine scenes</span><div class="ga-seg" id="agg"><button data-a="first" class="on">Least cloudy on top (fast)</button><button data-a="median">Median (slower)</button><button data-a="mean">Mean (slower)</button></div></div>
       <div class="ga-row"><button id="go" class="ga-primary">Show true colour</button><span id="area-prog" class="ga-small"></span></div>
       <div id="area-out" class="ga-card">Choose a place, then press Show true colour.</div>
       <details class="yd-help"><summary>Where does the data come from?</summary>
@@ -329,6 +329,6 @@
     <div id="swatch" class="rs-tag" hidden></div>
   </div>
 </main>
-<script type="module" src="rs.js?v=18"></script>
+<script type="module" src="rs.js?v=19"></script>
 </body>
 </html>
