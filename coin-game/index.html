@@ -57,7 +57,7 @@ table{width:100%;border-collapse:collapse;background:#fff;margin:14px 0}td,th{bo
 <div id="bd"></div><button class="plain" id="again" type="button" hidden>Play again</button></section>
 <p class="err" id="e0" role="alert"></p><button class="plain" id="retry" type="button" hidden>Try again</button>
 </main><script src="config.js"></script><script>
-const $=i=>document.getElementById(i),API=window.COIN_API,live=!!API;
+const $=i=>document.getElementById(i),DB=window.COIN_DB,live=!!DB.url;
 const usd=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 let S,P=null,call='',hist=[],coins=[],endAt=0,busy=false,timer,over=false;
 
@@ -67,7 +67,8 @@ const local={st:null,
  join(q){if(!/^\S+@\S+\.\S+$/.test(q.email))return{ok:false,message:'Please enter a valid email address.'};
   this.st={email:q.email,balance:2500,n:0,done:'',tails:0,sum:0,max:0,t:Date.now(),last:null};return{...this.v(),token:'x'}},
  v(){const s=this.st;return{ok:true,...s,avg:s.n?s.sum/s.n:0,left:Math.max(0,Math.round(1800-(Date.now()-s.t)/1000))}},
- flip(q){const s=this.st;if(s.done)return this.v();const r=crypto.getRandomValues(new Uint32Array(1))[0]/2**32,coin=r<.6?'Heads':'Tails',b=s.balance;
+ bet(q){this.q=q;return{ok:true}},
+ flip(){const s=this.st,q=this.q;if(s.done)return this.v();const r=crypto.getRandomValues(new Uint32Array(1))[0]/2**32,coin=r<.6?'Heads':'Tails',b=s.balance;
   s.sum+=q.bet/b;s.max=Math.max(s.max,q.bet/b);s.balance+=coin===q.call?q.bet:-q.bet;s.n++;if(q.call==='Tails')s.tails++;
   if(s.balance<1)s.done='Bust';else if(s.n>=100)s.done='All flips used';
   s.last={n:s.n,call:q.call,bet:q.bet,coin,gain:s.balance-b,balance:s.balance};return this.v()},
@@ -75,11 +76,11 @@ const local={st:null,
 
 async function ask(action,q={}){
  if(!live)return local[action](q);
- const body=JSON.stringify({action,...q});
- for(let i=0;;i++){ // text/plain avoids a preflight, which Apps Script cannot answer. Repeats are safe: the server answers each flip once.
+ const body=JSON.stringify({q:{action,...q}});
+ for(let i=0;;i++){ // Repeats are safe: the database flips each coin only once.
   try{const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
-   const r=await fetch(API,{method:'POST',body,headers:{'Content-Type':'text/plain;charset=utf-8'},signal:c.signal});
-   const j=await r.json();clearTimeout(t);if(j.code==='server'&&i<2)throw 0;return j}
+   const r=await fetch(DB.url+'/rest/v1/rpc/coin_game',{method:'POST',body,headers:{'Content-Type':'application/json',apikey:DB.key},signal:c.signal});
+   const j=await r.json();clearTimeout(t);if(!r.ok)throw 0;return j}
   catch(e){if(i>=2)return{ok:false,code:'net',message:'Could not reach the game server. Check your connection and try again.'};
    await new Promise(r=>setTimeout(r,700*(i+1)+Math.random()*600))}}}
 const store={get(){try{return JSON.parse(localStorage.getItem('coin-game'))}catch(e){return null}},set(v){try{localStorage.setItem('coin-game',JSON.stringify(v))}catch(e){}}};
@@ -95,20 +96,20 @@ function paint(){ $('bal').textContent=usd(P.balance);$('fn').textContent=Math.m
  $('sl').max=P.balance/100;$('sl').step=P.balance>=2000?.25:.01;$('bet').max=P.balance/100;
  if(+$('bet').value>P.balance/100)$('bet').value=(P.balance/100).toFixed(2);$('sl').value=+$('bet').value||0;
  $('log').innerHTML=coins.slice(-28).map(c=>`<span class="${c==='Tails'?'t':''}" title="${c}">${c[0]}</span>`).join('');
- draw('ch');store.set({email:P.email,token:P.token,hist,coins,live})}
+ draw('ch');store.set({email:P.email,token:P.token,live})}
 function tick(){const s=Math.max(0,Math.ceil((endAt-Date.now())/1000));$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  if(s<=0&&!busy&&!over)finish()}
 function take(r){const t=P&&P.token;P={...r,token:r.token||t};endAt=Date.now()+r.left*1000}
-function begin(r,old){take(r);over=false;hist=old&&old.hist&&old.hist.length?old.hist:[[0,S.start]];coins=(old&&old.coins)||[];
- if(hist[hist.length-1][0]!==P.n||hist[hist.length-1][1]!==P.balance){hist=hist.filter(x=>x[0]<P.n);hist.push([P.n,P.balance])}
+function begin(r){take(r);over=false;hist=r.hist||[[0,S.start]];coins=r.coins||[];
  if(P.done)return finished();show('play');$('coin').textContent='?';$('coin').className='';$('msg').className='';$('msg').textContent='Make your call and place a bet.';
  $('stop').disabled=$('flip').disabled=false;paint();clearInterval(timer);timer=setInterval(tick,500);tick()}
 function gone(m){clearInterval(timer);store.set(null);P=null;show('in');$('e1').textContent=m}
 
 $('f').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('e1').textContent='';$('start').disabled=true;$('start').textContent='Starting…';
  const em=$('em').value.trim().toLowerCase(),o=store.get(),same=o&&o.email===em&&o.live===live?o:null;
- const r=await ask('join',{email:em,token:same?same.token:''});busy=false;$('start').disabled=false;$('start').textContent='Start the game';
- if(!r.ok)return $('e1').textContent=r.message;begin(r,live?same&&same.token===r.token?same:null:null)};
+ const tok=same?same.token:([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+ if(live)store.set({email:em,token:tok,live});const r=await ask('join',{email:em,token:tok});busy=false;$('start').disabled=false;$('start').textContent='Start the game';
+ if(!r.ok)return $('e1').textContent=r.message;begin(r)};
 document.querySelectorAll('.c').forEach(b=>b.onclick=()=>{call=b.dataset.c;document.querySelectorAll('.c').forEach(x=>x.setAttribute('aria-pressed',x===b));$('e2').textContent=''});
 $('sl').oninput=()=>{$('bet').value=(+$('sl').value).toFixed(2);$('e2').textContent=''};$('bet').oninput=()=>{$('sl').value=+$('bet').value||0;$('e2').textContent=''};
 
@@ -118,13 +119,13 @@ $('g').onsubmit=async e=>{e.preventDefault();if(busy||over)return;const bet=Math
  if(bet>P.balance)return $('e2').textContent='You only have '+usd(P.balance)+' to bet.';
  busy=true;$('flip').disabled=$('stop').disabled=true;$('e2').textContent='';$('msg').className='';$('msg').textContent='Bet locked. The coin is in the air…';
  $('coin').className='spin';$('coin').textContent='';const n=P.n+1;
- const [r]=await Promise.all([ask('flip',{...me(),n,call,bet}),new Promise(z=>setTimeout(z,560))]);
+ const [r]=await Promise.all([ask('bet',{...me(),n,call,bet}).then(b=>b.ok?ask('flip',{...me(),n}):b),new Promise(z=>setTimeout(z,560))]);
  busy=false;$('flip').disabled=$('stop').disabled=false;$('coin').className='';
  if(!r.ok){$('coin').textContent='?';$('msg').textContent='That flip did not go through.';if(r.code==='gone')return gone(r.message);return $('e2').textContent=r.message}
  take(r);const l=r.last;
  if(l&&l.n===n&&r.n===n){coins.push(l.coin);hist.push([n,l.balance]);$('coin').textContent=l.coin;$('coin').className=l.coin==='Tails'?'t':'';
   const w=l.coin===l.call;$('msg').className=w?'w':'l';$('msg').textContent=`${l.coin}. You ${w?'won':'lost'} ${usd(Math.abs(l.gain))}.`}
- else if(!r.done){hist=hist.filter(x=>x[0]<P.n);hist.push([P.n,P.balance]);coins=coins.slice(0,P.n);$('coin').textContent='?';$('msg').textContent='Your game was brought back to the last saved flip.'}
+ else{hist=r.hist;coins=r.coins;$('coin').textContent='?';$('msg').textContent='Your game was brought back to the last saved flip.'}
  paint();if(P.done){over=true;setTimeout(finished,l&&l.n===n?1300:0)}};
 
 async function finish(){if(busy||over)return;busy=true;$('flip').disabled=$('stop').disabled=true;$('msg').className='';$('msg').textContent='Saving your result…';
@@ -135,17 +136,15 @@ async function finished(){over=true;clearInterval(timer);show('end');scrollTo(0,
  $('eh').textContent=P.done==='Bust'?'You went bust.':'You finished with '+usd(P.balance)+'.';
  $('ep').textContent=({Bust:'Your balance reached zero.','Time up':'Time ran out.','All flips used':'You used every flip.','Maximum reached':'You reached the maximum payout.',Stopped:'You chose to stop.'})[P.done]+(live?' Your result is saved. Your instructor will discuss it in class.':' This was a practice game, so nothing was saved.');
  $('et').innerHTML=[['Started with',usd(S.start)],['Flips played',P.n],['Average bet, share of balance',Math.round(P.avg*100)+'%'],['Largest bet, share of balance',Math.round(P.max*100)+'%'],['Times you called Tails',P.tails]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
- draw('ch2');$('again').hidden=live;store.set({email:P.email,token:P.token,hist,coins,live});
+ draw('ch2');$('again').hidden=live;store.set({email:P.email,token:P.token,live});
  (async function board(){const b=await ask('board');if(b.ok&&b.show)$('bd').innerHTML='<h2 style="font-size:21px;margin-top:26px">Leaderboard</h2><table>'+b.top.map((x,i)=>`<tr><td>${i+1}. <span></span></td><td>${usd(x.balance)}</td></tr>`).join('')+'</table>',[...$('bd').querySelectorAll('span')].forEach((s,i)=>s.textContent=b.top[i].who);
   if(live&&!$('end').hidden)setTimeout(board,20000)})()}
 $('again').onclick=()=>{store.set(null);show('in')};
-addEventListener('pagehide',()=>{if(live&&P&&!P.done&&!over)navigator.sendBeacon(API,new Blob([JSON.stringify({action:'save',...me()})],{type:'text/plain'}))});
-
 async function init(){$('retry').hidden=true;$('e0').textContent='';$('mode').hidden=live;S=await ask('info');
  if(!S.ok){$('e0').textContent=S.message;$('retry').hidden=false;return}
  const pc=Math.round(S.p*100);
  $('rules').innerHTML=[`You start with ${usd(S.start)}.`,`The coin lands Heads ${pc}% of the time and Tails ${100-pc}%.`,'Call Heads or Tails, then bet any part of your balance.','A correct call adds your bet to your balance. A wrong call takes it away.',`You have ${S.flips} flips and ${S.minutes} minutes.`+(S.cap?` The most you can win is ${usd(S.cap)}.`:'')].map(x=>`<li>${x}</li>`).join('');
  $('note').textContent=live?'Your email and every bet are recorded for your instructor. You can play once.':'In practice mode your email stays in this browser.';
- show('in');const o=store.get();if(live&&o&&o.live&&o.token){$('em').value=o.email;const r=await ask('join',{email:o.email,token:o.token});if(r.ok&&r.token===o.token)begin(r,o);else if(!r.ok&&r.code!=='taken')$('e1').textContent=r.message;else store.set(null)}}
+ show('in');const o=store.get();if(live&&o&&o.live&&o.token){$('em').value=o.email;const r=await ask('join',{email:o.email,token:o.token});if(r.ok&&r.token===o.token)begin(r);else if(!r.ok&&r.code!=='taken')$('e1').textContent=r.message;else store.set(null)}}
 $('retry').onclick=init;init();
 </script></body></html>
