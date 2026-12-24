@@ -8,7 +8,7 @@ header{background:#1F3864;color:#fff;padding:16px 20px}h1{margin:0;font-size:21p
 <header><h1>Biased Coin Game: class results</h1></header><main><p id="m" role="alert"></p><div id="a" hidden>
 <div class="sum" id="s"></div><div class="bar"><button class="go" id="x1">Download results</button><button id="x2">Download every bet</button><button id="b1"></button><button id="b2"></button><button id="b3">Start a new round</button></div>
 <div class="w"><table><thead><tr><th>Rank</th><th>Email</th><th>Final balance</th><th>Flips</th><th>Average bet</th><th>Largest bet</th><th>Tails calls</th><th>Status</th><th></th></tr></thead><tbody id="t"></tbody></table></div>
-<p id="n" style="color:#56617a"></p></div></main><script src="config.js"></script><script>
+<p id="n" style="color:#56617a"></p></div></main><script src="config.js?v=2"></script><script>
 const $=i=>document.getElementById(i),k=location.hash.slice(1),DB=window.COIN_DB;let D;
 const usd=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),pc=x=>Math.round(x*100)+'%';
 async function go(action,x={}){try{const r=await fetch(DB.url+'/rest/v1/rpc/coin_admin',{method:'POST',headers:{'Content-Type':'application/json',apikey:DB.key},body:JSON.stringify({k,q:{action,...x}})});if(!r.ok)throw 0;const j=await r.json();$('m').textContent=j.ok?'':j.message;return j.ok?j:null}catch(e){$('m').textContent='Could not reach the database. Trying again shortly.';return null}}

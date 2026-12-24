@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse;background:#fff;margin:14px 0}td,th{bo
 <section id="end" hidden><h2 id="eh"></h2><p id="ep"></p><table id="et"></table><svg id="ch2" viewBox="0 0 480 170" role="img" aria-label="Balance after each flip"></svg>
 <div id="bd"></div><button class="plain" id="again" type="button" hidden>Play again</button></section>
 <p class="err" id="e0" role="alert"></p><button class="plain" id="retry" type="button" hidden>Try again</button>
-</main><script src="config.js"></script><script>
+</main><script src="config.js?v=2"></script><script>
 const $=i=>document.getElementById(i),DB=window.COIN_DB,live=!!DB.url;
 const usd=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 let S,P=null,call='',hist=[],coins=[],endAt=0,busy=false,timer,over=false;
