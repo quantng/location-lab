@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>The Biased Coin Game</title>
+<style>
+:root{--navy:#1F3864;--mid:#2F5597;--pale:#E9EEF7;--line:#CBD5E6;--ink:#1c2536;--soft:#56617a;--win:#2c6e3f;--winbg:#E2F0D9;--loss:#a13224;--lossbg:#FBE3DF}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:17px/1.5 Arial,Helvetica,sans-serif;color:var(--ink);background:#f6f8fc}
+header{background:var(--navy);color:#fff;padding:16px 20px}header h1{margin:0;font-size:21px}
+#mode{background:#FFF3CD;color:#5b4500;padding:9px 20px;font-size:15px;border-bottom:1px solid #ead9a0}
+main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+h2{color:var(--navy);font-size:27px;line-height:1.2;margin:8px 0 12px}p{margin:0 0 14px}
+label,legend{font-weight:bold;color:var(--navy);display:block;margin:0 0 6px;padding:0}
+input[type=email],input[type=number]{width:100%;font:inherit;font-size:20px;padding:12px;border:1.5px solid #8a97b1;border-radius:8px;background:#fff;color:var(--ink)}
+button{font:inherit;font-weight:bold;min-height:50px;border-radius:8px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;width:100%;padding:8px 14px}
+button.go{background:var(--navy);color:#fff;font-size:19px;min-height:56px;margin-top:14px}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #7ea2dd;outline-offset:2px}
+.err{color:var(--loss);min-height:25px;margin:8px 0 0;font-weight:bold;font-size:16px}
+ul{padding-left:20px;margin:0 0 20px}li{margin-bottom:6px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+#bal{font-size:46px;font-weight:bold;color:var(--navy);line-height:1.05;font-variant-numeric:tabular-nums}
+.meta{text-align:right;color:var(--soft);font-size:16px;font-variant-numeric:tabular-nums}.meta b{color:var(--ink)}
+.stage{height:154px;display:flex;align-items:center;justify-content:center;perspective:700px}
+#coin{width:116px;height:116px;border-radius:50%;background:#F4DDA0;border:7px double #a57a1c;color:#5b430b;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:23px}
+#coin.t{background:#DDE3EC;border-color:#6d7a92;color:#333f55}
+#coin.spin{animation:s .28s linear infinite}@keyframes s{to{transform:rotateX(360deg)}}
+@media(prefers-reduced-motion:reduce){#coin.spin{animation:none;opacity:.5}}
+#msg{text-align:center;font-weight:bold;border-radius:8px;padding:9px;margin-bottom:16px;background:var(--pale);color:var(--navy)}
+#msg.w{background:var(--winbg);color:var(--win)}#msg.l{background:var(--lossbg);color:var(--loss)}
+fieldset{border:0;padding:0;margin:0 0 14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two button[aria-pressed=true]{background:var(--mid);color:#fff;border-color:var(--mid)}
+input[type=range]{width:100%;height:36px;accent-color:var(--mid);margin:4px 0 0}
+.plain{border-color:var(--line);font-weight:normal;margin-top:12px}
+svg{width:100%;display:block;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:22px}
+#log{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}#log span{width:27px;height:27px;border-radius:50%;font-size:14px;font-weight:bold;display:grid;place-items:center;background:#F4DDA0;color:#5b430b}#log .t{background:#DDE3EC;color:#333f55}
+table{width:100%;border-collapse:collapse;background:#fff;margin:14px 0}td,th{border-bottom:1px solid var(--line);padding:10px 6px;text-align:left}td:last-child,th:last-child{text-align:right;font-weight:bold;font-variant-numeric:tabular-nums}
+</style></head><body>
+<header><h1>The Biased Coin Game</h1></header>
+<div id="mode" hidden>Practice mode. Nothing is recorded or sent to an instructor.</div>
+<main>
+<section id="in" hidden><h2>This coin favours Heads. How much can you make?</h2>
+<ul id="rules"></ul>
+<form id="f" novalidate><label for="em">Your email</label><input id="em" type="email" autocomplete="email" autocapitalize="none" required>
+<p style="font-size:15px;color:var(--soft);margin:8px 0 0" id="note"></p>
+<p class="err" id="e1" role="alert"></p><button class="go" id="start">Start the game</button></form></section>
+
+<section id="play" hidden><div class="top"><div><div style="color:var(--soft);font-size:16px">Your balance</div><div id="bal"></div></div>
+<div class="meta"><div>Flip <b id="fn"></b></div><div>Time left <b id="tm"></b></div></div></div>
+<div class="stage"><div id="coin">?</div></div><div id="msg" aria-live="polite">Make your call and place a bet.</div>
+<fieldset><legend>Your call</legend><div class="two"><button type="button" class="c" data-c="Heads" aria-pressed="false">Heads</button><button type="button" class="c" data-c="Tails" aria-pressed="false">Tails</button></div></fieldset>
+<form id="g" novalidate><label for="bet">Your bet ($)</label><input id="bet" type="number" inputmode="decimal" step="0.01" min="0.01">
+<input id="sl" type="range" min="0" aria-label="Bet slider"><p class="err" id="e2" role="alert"></p>
+<button class="go" id="flip" style="margin-top:4px">Flip the coin</button></form>
+<svg id="ch" viewBox="0 0 480 170" role="img" aria-label="Balance after each flip"></svg><div id="log"></div>
+<button class="plain" id="stop" type="button">Stop and keep my balance</button></section>
+
+<section id="end" hidden><h2 id="eh"></h2><p id="ep"></p><table id="et"></table><svg id="ch2" viewBox="0 0 480 170" role="img" aria-label="Balance after each flip"></svg>
+<div id="bd"></div><button class="plain" id="again" type="button" hidden>Play again</button></section>
+<p class="err" id="e0" role="alert"></p><button class="plain" id="retry" type="button" hidden>Try again</button>
+</main><script src="config.js"></script><script>
+const $=i=>document.getElementById(i),API=window.COIN_API,live=!!API;
+const usd=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let S,P=null,call='',hist=[],coins=[],endAt=0,busy=false,timer,over=false;
+
+/* Practice mode: same rules, played entirely in this browser. */
+const local={st:null,
+ info:()=>({ok:true,start:2500,p:.6,flips:100,minutes:30,cap:0,open:true,domain:''}),
+ join(q){if(!/^\S+@\S+\.\S+$/.test(q.email))return{ok:false,message:'Please enter a valid email address.'};
+  this.st={email:q.email,balance:2500,n:0,done:'',tails:0,sum:0,max:0,t:Date.now(),last:null};return{...this.v(),token:'x'}},
+ v(){const s=this.st;return{ok:true,...s,avg:s.n?s.sum/s.n:0,left:Math.max(0,Math.round(1800-(Date.now()-s.t)/1000))}},
+ flip(q){const s=this.st;if(s.done)return this.v();const r=crypto.getRandomValues(new Uint32Array(1))[0]/2**32,coin=r<.6?'Heads':'Tails',b=s.balance;
+  s.sum+=q.bet/b;s.max=Math.max(s.max,q.bet/b);s.balance+=coin===q.call?q.bet:-q.bet;s.n++;if(q.call==='Tails')s.tails++;
+  if(s.balance<1)s.done='Bust';else if(s.n>=100)s.done='All flips used';
+  s.last={n:s.n,call:q.call,bet:q.bet,coin,gain:s.balance-b,balance:s.balance};return this.v()},
+ finish(){if(!this.st.done)this.st.done=this.v().left<2?'Time up':'Stopped';return this.v()},save:()=>({ok:true}),board:()=>({ok:true,show:false})};
+
+async function ask(action,q={}){
+ if(!live)return local[action](q);
+ const body=JSON.stringify({action,...q});
+ for(let i=0;;i++){ // text/plain avoids a preflight, which Apps Script cannot answer. Repeats are safe: the server answers each flip once.
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+   const r=await fetch(API,{method:'POST',body,headers:{'Content-Type':'text/plain;charset=utf-8'},signal:c.signal});
+   const j=await r.json();clearTimeout(t);if(j.code==='server'&&i<2)throw 0;return j}
+  catch(e){if(i>=2)return{ok:false,code:'net',message:'Could not reach the game server. Check your connection and try again.'};
+   await new Promise(r=>setTimeout(r,700*(i+1)+Math.random()*600))}}}
+const store={get(){try{return JSON.parse(localStorage.getItem('coin-game'))}catch(e){return null}},set(v){try{localStorage.setItem('coin-game',JSON.stringify(v))}catch(e){}}};
+const show=i=>['in','play','end'].forEach(x=>$(x).hidden=x!==i);
+const me=()=>({email:P.email,token:P.token});
+
+function draw(id){const h=hist,m=Math.max(...h.map(x=>x[1]),S.start)*1.12,X=n=>52+n/Math.max(10,h[h.length-1][0])*414,Y=v=>140-v/m*122;
+ const ln=(v,t)=>`<line x1="52" x2="466" y1="${Y(v)}" y2="${Y(v)}" stroke="#CBD5E6" ${v===S.start?'stroke-dasharray="4 4"':''}/><text x="46" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="#56617a">${t}</text>`;
+ const top=Math.max(...h.map(x=>x[1])),sh=v=>'$'+Math.round(v/100).toLocaleString('en-US'),L=h[h.length-1];
+ $(id).innerHTML=ln(0,'$0')+ln(S.start,sh(S.start))+(top>S.start*1.35?ln(top,sh(top)):'')+
+ `<polyline fill="none" stroke="#2F5597" stroke-width="2.5" stroke-linejoin="round" points="${h.map(x=>X(x[0])+','+Y(x[1])).join(' ')}"/><circle cx="${X(L[0])}" cy="${Y(L[1])}" r="4.5" fill="#1F3864"/><text x="259" y="161" text-anchor="middle" font-size="13" fill="#56617a">Flips played: ${L[0]}</text>`}
+function paint(){ $('bal').textContent=usd(P.balance);$('fn').textContent=Math.min(P.n+1,S.flips)+' of '+S.flips;
+ $('sl').max=P.balance/100;$('sl').step=P.balance>=2000?.25:.01;$('bet').max=P.balance/100;
+ if(+$('bet').value>P.balance/100)$('bet').value=(P.balance/100).toFixed(2);$('sl').value=+$('bet').value||0;
+ $('log').innerHTML=coins.slice(-28).map(c=>`<span class="${c==='Tails'?'t':''}" title="${c}">${c[0]}</span>`).join('');
+ draw('ch');store.set({email:P.email,token:P.token,hist,coins,live})}
+function tick(){const s=Math.max(0,Math.ceil((endAt-Date.now())/1000));$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ if(s<=0&&!busy&&!over)finish()}
+function take(r){const t=P&&P.token;P={...r,token:r.token||t};endAt=Date.now()+r.left*1000}
+function begin(r,old){take(r);over=false;hist=old&&old.hist&&old.hist.length?old.hist:[[0,S.start]];coins=(old&&old.coins)||[];
+ if(hist[hist.length-1][0]!==P.n||hist[hist.length-1][1]!==P.balance){hist=hist.filter(x=>x[0]<P.n);hist.push([P.n,P.balance])}
+ if(P.done)return finished();show('play');$('coin').textContent='?';$('coin').className='';$('msg').className='';$('msg').textContent='Make your call and place a bet.';
+ $('stop').disabled=$('flip').disabled=false;paint();clearInterval(timer);timer=setInterval(tick,500);tick()}
+function gone(m){clearInterval(timer);store.set(null);P=null;show('in');$('e1').textContent=m}
+
+$('f').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('e1').textContent='';$('start').disabled=true;$('start').textContent='Starting…';
+ const em=$('em').value.trim().toLowerCase(),o=store.get(),same=o&&o.email===em&&o.live===live?o:null;
+ const r=await ask('join',{email:em,token:same?same.token:''});busy=false;$('start').disabled=false;$('start').textContent='Start the game';
+ if(!r.ok)return $('e1').textContent=r.message;begin(r,live?same&&same.token===r.token?same:null:null)};
+document.querySelectorAll('.c').forEach(b=>b.onclick=()=>{call=b.dataset.c;document.querySelectorAll('.c').forEach(x=>x.setAttribute('aria-pressed',x===b));$('e2').textContent=''});
+$('sl').oninput=()=>{$('bet').value=(+$('sl').value).toFixed(2);$('e2').textContent=''};$('bet').oninput=()=>{$('sl').value=+$('bet').value||0;$('e2').textContent=''};
+
+$('g').onsubmit=async e=>{e.preventDefault();if(busy||over)return;const bet=Math.round(parseFloat($('bet').value)*100);
+ if(!call)return $('e2').textContent='Choose Heads or Tails.';
+ if(!(bet>=1))return $('e2').textContent='Enter a bet of at least $0.01.';
+ if(bet>P.balance)return $('e2').textContent='You only have '+usd(P.balance)+' to bet.';
+ busy=true;$('flip').disabled=$('stop').disabled=true;$('e2').textContent='';$('msg').className='';$('msg').textContent='Bet locked. The coin is in the air…';
+ $('coin').className='spin';$('coin').textContent='';const n=P.n+1;
+ const [r]=await Promise.all([ask('flip',{...me(),n,call,bet}),new Promise(z=>setTimeout(z,560))]);
+ busy=false;$('flip').disabled=$('stop').disabled=false;$('coin').className='';
+ if(!r.ok){$('coin').textContent='?';$('msg').textContent='That flip did not go through.';if(r.code==='gone')return gone(r.message);return $('e2').textContent=r.message}
+ take(r);const l=r.last;
+ if(l&&l.n===n&&r.n===n){coins.push(l.coin);hist.push([n,l.balance]);$('coin').textContent=l.coin;$('coin').className=l.coin==='Tails'?'t':'';
+  const w=l.coin===l.call;$('msg').className=w?'w':'l';$('msg').textContent=`${l.coin}. You ${w?'won':'lost'} ${usd(Math.abs(l.gain))}.`}
+ else if(!r.done){hist=hist.filter(x=>x[0]<P.n);hist.push([P.n,P.balance]);coins=coins.slice(0,P.n);$('coin').textContent='?';$('msg').textContent='Your game was brought back to the last saved flip.'}
+ paint();if(P.done){over=true;setTimeout(finished,l&&l.n===n?1300:0)}};
+
+async function finish(){if(busy||over)return;busy=true;$('flip').disabled=$('stop').disabled=true;$('msg').className='';$('msg').textContent='Saving your result…';
+ const r=await ask('finish',me());busy=false;$('flip').disabled=$('stop').disabled=false;
+ if(!r.ok){if(r.code==='gone')return gone(r.message);clearInterval(timer);$('msg').textContent='Your result is not saved yet.';return $('e2').textContent=r.message}take(r);finished()}
+$('stop').onclick=()=>{if(confirm('Stop now with '+usd(P.balance)+'? You cannot continue afterwards.'))finish()};
+async function finished(){over=true;clearInterval(timer);show('end');scrollTo(0,0);
+ $('eh').textContent=P.done==='Bust'?'You went bust.':'You finished with '+usd(P.balance)+'.';
+ $('ep').textContent=({Bust:'Your balance reached zero.','Time up':'Time ran out.','All flips used':'You used every flip.','Maximum reached':'You reached the maximum payout.',Stopped:'You chose to stop.'})[P.done]+(live?' Your result is saved. Your instructor will discuss it in class.':' This was a practice game, so nothing was saved.');
+ $('et').innerHTML=[['Started with',usd(S.start)],['Flips played',P.n],['Average bet, share of balance',Math.round(P.avg*100)+'%'],['Largest bet, share of balance',Math.round(P.max*100)+'%'],['Times you called Tails',P.tails]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+ draw('ch2');$('again').hidden=live;store.set({email:P.email,token:P.token,hist,coins,live});
+ (async function board(){const b=await ask('board');if(b.ok&&b.show)$('bd').innerHTML='<h2 style="font-size:21px;margin-top:26px">Leaderboard</h2><table>'+b.top.map((x,i)=>`<tr><td>${i+1}. <span></span></td><td>${usd(x.balance)}</td></tr>`).join('')+'</table>',[...$('bd').querySelectorAll('span')].forEach((s,i)=>s.textContent=b.top[i].who);
+  if(live&&!$('end').hidden)setTimeout(board,20000)})()}
+$('again').onclick=()=>{store.set(null);show('in')};
+addEventListener('pagehide',()=>{if(live&&P&&!P.done&&!over)navigator.sendBeacon(API,new Blob([JSON.stringify({action:'save',...me()})],{type:'text/plain'}))});
+
+async function init(){$('retry').hidden=true;$('e0').textContent='';$('mode').hidden=live;S=await ask('info');
+ if(!S.ok){$('e0').textContent=S.message;$('retry').hidden=false;return}
+ const pc=Math.round(S.p*100);
+ $('rules').innerHTML=[`You start with ${usd(S.start)}.`,`The coin lands Heads ${pc}% of the time and Tails ${100-pc}%.`,'Call Heads or Tails, then bet any part of your balance.','A correct call adds your bet to your balance. A wrong call takes it away.',`You have ${S.flips} flips and ${S.minutes} minutes.`+(S.cap?` The most you can win is ${usd(S.cap)}.`:'')].map(x=>`<li>${x}</li>`).join('');
+ $('note').textContent=live?'Your email and every bet are recorded for your instructor. You can play once.':'In practice mode your email stays in this browser.';
+ show('in');const o=store.get();if(live&&o&&o.live&&o.token){$('em').value=o.email;const r=await ask('join',{email:o.email,token:o.token});if(r.ok&&r.token===o.token)begin(r,o);else if(!r.ok&&r.code!=='taken')$('e1').textContent=r.message;else store.set(null)}}
+$('retry').onclick=init;init();
+</script></body></html>
